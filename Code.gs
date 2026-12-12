@@ -215,7 +215,7 @@ function push(ss, body) {
   if (body.v2) {
     writeSnapshot(ss, SHEET_FUND, FUND_HEADER, (body.v2.funds || []).map(function (f) { return [String(f.id), f.name || '', f.kindLabel || '', Number(f.target) || 0, Number(f.balance) || 0, !!f.archived]; }));
     writeSnapshot(ss, SHEET_FMOVE, FMOVE_HEADER, (body.v2.fundMoves || []).map(function (m) { return [String(m.id), toDate(m.date), m.fund || '', Number(m.amount) || 0, m.source || '', m.note || '', !!m.deleted]; }));
-    if (body.v2.settings) writeSnapshot(ss, SHEET_SET, SET_HEADER, body.v2.settings.map(function (r) { return [String(r[0]), r[1] == null ? '' : r[1]]; }));
+    if (body.v2.settings) writeSnapshot(ss, SHEET_SET, SET_HEADER, body.v2.settings.map(function (r) { var v = r[1] == null ? '' : r[1]; if (typeof v === 'string' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(v)) v = "'" + v; return [String(r[0]), v]; })); // ngày giữ dạng chữ YYYY-MM-DD
     writeSnapshot(ss, SHEET_LOAN, LOAN_HEADER, (body.v2.loans || []).map(function (l) { return [String(l.id), l.name || '', l.lender || '', Number(l.principal) || 0, Number(l.rate) || 0, Number(l.termMonths) || 0, l.startDate ? toDate(l.startDate) : '', Number(l.payDay) || '', Number(l.monthly) || 0, Number(l.balance) || 0, l.prepay || '']; }));
   }
   return { ok: true, added: appendRows.length, updated: updated };
