@@ -1,0 +1,27 @@
+SỔ TIỀN 2.0 – CÁCH CẬP NHẬT
+
+1. ĐƯA BẢN MỚI LÊN WEB (GitHub Pages)
+   Tải tất cả file trong thư mục này lên ĐÚNG kho (repo) cũ, ghi đè file cũ.
+   Giữ nguyên địa chỉ web thì dữ liệu trên iPhone vẫn còn.
+   Mở app trên iPhone, đóng hẳn rồi mở lại 1–2 lần để nhận bản mới
+   (Khác → cuối trang hiện "Sổ Tiền 2.0").
+
+   KHÔNG tải file "sodu-dau-ky.json" lên GitHub: trang web là công khai,
+   ai có địa chỉ cũng xem được file trên đó.
+
+2. NẠP SỐ DƯ ĐẦU KỲ (làm một lần)
+   - Lưu file sodu-dau-ky.json vào app Tệp (Files) trên iPhone.
+   - Mở Sổ Tiền → trang chủ → "Chọn file số dư đầu kỳ" → chọn file đó → Nạp.
+   - App mở màn Đối chiếu số dư: nhập số dư thật theo app ngân hàng
+     (thẻ, khoản vay nhập số đang nợ). Chênh từ 300.000 đ cần ghi lý do.
+   - Dư nợ hai khoản vay ngân hàng là số ƯỚC TÍNH: đối chiếu với app ngân hàng.
+   - Giá trị vàng là số tạm: Khác → Tài sản và nợ → Vàng → cập nhật giá.
+   - Nạp xong có thể xóa file khỏi điện thoại.
+
+3. GOOGLE SHEETS
+   Đã cài xong ngày 12/12/2026 (Apps Script "Sổ Tiền – đồng bộ" gắn với Sheet "Sổ Tiền – dữ liệu đồng bộ",
+   đã chạy setup và triển khai Ứng dụng web).
+   - Trong app: Khác → Đồng bộ Google Sheets → dán địa chỉ /exec Claude gửi trong chat → để trống ô mã bí mật
+     → bật Tự đồng bộ → Kiểm tra kết nối. App tự tạo mã bí mật ở lần kết nối đầu, Sheet ghi nhớ mã đó.
+   - Đổi điện thoại hoặc cài lại app: mở Apps Script, chọn hàm resetToken → Chạy, rồi kết nối lại.
+   - Sửa mã Apps Script sau này: Triển khai → Quản lý triển khai → bút chì → Phiên bản: Mới → Triển khai.
