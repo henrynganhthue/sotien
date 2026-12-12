@@ -8,7 +8,7 @@
  *     từ đó chỉ app có mã này mới đọc, ghi được. Đổi điện thoại hoặc cài lại app: chạy hàm resetToken một lần rồi kết nối lại.
  *  4. Trên thanh công cụ chọn hàm "setup" → Chạy → Cấp quyền truy cập (chọn tài khoản Google của anh,
  *     nếu hiện "Google chưa xác minh ứng dụng này" thì bấm Nâng cao → Đi tới … (không an toàn)).
- *     Hàm setup tạo các tab: GiaoDich, TaiKhoan, HangMuc, ChoNhap, TongHop, TheTinDung, UuDai, Quy, QuyGiaoDich, NoVay.
+ *     Hàm setup tạo các tab: GiaoDich, TaiKhoan, HangMuc, ChoNhap, TongHop, TheTinDung, UuDai, Quy, QuyGiaoDich, NoVay, CaiDat.
  *     (Nâng cấp từ bản cũ: chạy lại setup một lần để có các tab và định dạng mới.)
  *  5. Triển khai → Tùy chọn triển khai mới → biểu tượng bánh răng → Ứng dụng web:
  *       - Thực thi dưới dạng: Tôi
@@ -49,6 +49,8 @@ var TX_HEADER = ['Mã', 'Ngày', 'Loại', 'Số tiền', 'Tài khoản', 'Đế
 var SHEET_FUND = 'Quy';
 var SHEET_FMOVE = 'QuyGiaoDich';
 var SHEET_LOAN = 'NoVay';
+var SHEET_SET = 'CaiDat';
+var SET_HEADER = ['Mục', 'Giá trị'];
 var FUND_HEADER = ['Mã', 'Quỹ', 'Loại', 'Mục tiêu', 'Số dư', 'Đã ẩn'];
 var FMOVE_HEADER = ['Mã', 'Ngày', 'Quỹ', 'Số tiền', 'Nguồn', 'Ghi chú', 'Đã xóa'];
 var LOAN_HEADER = ['Mã', 'Khoản vay', 'Bên cho vay', 'Số tiền vay', 'Lãi suất %/năm', 'Kỳ hạn tháng', 'Giải ngân', 'Ngày trả', 'Trả mỗi tháng', 'Dư nợ', 'Trả trước hạn'];
@@ -83,6 +85,7 @@ function setup() {
   ln.getRange('D2:D').setNumberFormat('#,##0');
   ln.getRange('I2:J').setNumberFormat('#,##0');
   ln.getRange('G2:G').setNumberFormat('dd/mm/yyyy');
+  getOrCreate(ss, SHEET_SET, SET_HEADER);
 
   var inbox = getOrCreate(ss, SHEET_INBOX, INBOX_HEADER);
   inbox.getRange('B2:B').setNumberFormat('dd/mm/yyyy');
@@ -195,10 +198,14 @@ function push(ss, body) {
   if (appendRows.length) {
     sh.getRange(sh.getLastRow() + 1, 1, appendRows.length, TX_HEADER.length).setValues(appendRows);
   }
-  var accs = (body.accounts || []).map(function (a) { return [String(a.id), a.name || '', a.typeLabel || '', Number(a.openingBalance) || 0, !!a.archived]; });
-  writeSnapshot(ss, SHEET_ACC, ACC_HEADER, accs);
-  var cats = (body.categories || []).map(function (c) { return [String(c.id), c.name || '', c.kindLabel || '', c.parentName || '', !!c.archived]; });
-  writeSnapshot(ss, SHEET_CAT, CAT_HEADER, cats);
+  if (body.accounts) {
+    var accs = body.accounts.map(function (a) { return [String(a.id), a.name || '', a.typeLabel || '', Number(a.openingBalance) || 0, !!a.archived]; });
+    writeSnapshot(ss, SHEET_ACC, ACC_HEADER, accs);
+  }
+  if (body.categories) {
+    var cats = body.categories.map(function (c) { return [String(c.id), c.name || '', c.kindLabel || '', c.parentName || '', !!c.archived]; });
+    writeSnapshot(ss, SHEET_CAT, CAT_HEADER, cats);
+  }
   if (body.cards) {
     var cardRows = body.cards.map(function (c) { return [String(c.id), c.name || '', Number(c.limit) || 0, Number(c.stmtDay) || '', Number(c.dueDay) || '', c.issueDate ? toDate(c.issueDate) : '', Number(c.annualFee) || 0, Number(c.feeWaiverMin) || 0, c.cbPeriodLabel || '', Number(c.cbCap) || 0, Number(c.cbMin) || 0, c.note || '', !!c.archived]; });
     writeSnapshot(ss, SHEET_CARD, CARD_HEADER, cardRows);
@@ -208,6 +215,7 @@ function push(ss, body) {
   if (body.v2) {
     writeSnapshot(ss, SHEET_FUND, FUND_HEADER, (body.v2.funds || []).map(function (f) { return [String(f.id), f.name || '', f.kindLabel || '', Number(f.target) || 0, Number(f.balance) || 0, !!f.archived]; }));
     writeSnapshot(ss, SHEET_FMOVE, FMOVE_HEADER, (body.v2.fundMoves || []).map(function (m) { return [String(m.id), toDate(m.date), m.fund || '', Number(m.amount) || 0, m.source || '', m.note || '', !!m.deleted]; }));
+    if (body.v2.settings) writeSnapshot(ss, SHEET_SET, SET_HEADER, body.v2.settings.map(function (r) { return [String(r[0]), r[1] == null ? '' : r[1]]; }));
     writeSnapshot(ss, SHEET_LOAN, LOAN_HEADER, (body.v2.loans || []).map(function (l) { return [String(l.id), l.name || '', l.lender || '', Number(l.principal) || 0, Number(l.rate) || 0, Number(l.termMonths) || 0, l.startDate ? toDate(l.startDate) : '', Number(l.payDay) || '', Number(l.monthly) || 0, Number(l.balance) || 0, l.prepay || '']; }));
   }
   return { ok: true, added: appendRows.length, updated: updated };
