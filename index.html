@@ -251,7 +251,7 @@ textarea{min-height:72px;resize:vertical}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2.0';
+var APP_VERSION='2.0.1';
 var GS_CODE=`/**
  * SỔ TIỀN – mã Apps Script đồng bộ app với Google Sheets
  *
@@ -1258,7 +1258,9 @@ function api(payload){
  if(!navigator.onLine)return Promise.reject(new Error('Không có mạng'));
  var tk=S.settings.token||'';if(!tk){var a=new Uint8Array(16);(window.crypto||window.msCrypto).getRandomValues(a);tk=Array.prototype.map.call(a,function(x){return ('0'+x.toString(16)).slice(-2);}).join('');S.settings.token=tk;DBX.put('settings',{key:'token',value:tk});} /* app tự tạo mã bí mật ở lần kết nối đầu */
  var body=JSON.stringify(Object.assign({token:tk},payload));
- return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,redirect:'follow'}).then(function(res){return res.text();}).then(function(txt){var j;try{j=JSON.parse(txt);}catch(e){throw new Error('Phản hồi không phải JSON. Kiểm tra URL (phải kết thúc bằng /exec) và quyền truy cập "Bất kỳ ai".');}if(!j.ok)throw new Error(j.error||'Lỗi không rõ');return j;});
+ /* iPhone đôi khi báo "Load failed" dù máy chủ đã xử lý xong; các lệnh đều ghi đè theo mã nên gửi lại an toàn: thử lại tối đa 2 lần */
+ var go=function(n){return fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:body,redirect:'follow',cache:'no-store'}).then(function(res){return res.text();},function(err){if(n<2)return new Promise(function(r){setTimeout(r,1500*(n+1));}).then(function(){return go(n+1);});throw new Error('Không nhận được phản hồi từ Google Sheets ('+(err&&err.message||err)+'). Thử lại sau ít phút.');});};
+ return go(0).then(function(txt){var j;try{j=JSON.parse(txt);}catch(e){throw new Error('Phản hồi không phải JSON. Kiểm tra URL (phải kết thúc bằng /exec) và quyền truy cập "Bất kỳ ai".');}if(!j.ok)throw new Error(j.error||'Lỗi không rõ');return j;});
 }
 function cardsPayload(){
  var cbl={month:'Tháng dương lịch',cycle:'Kỳ sao kê'};var list=cards(true).filter(function(a){return a.card;});
