@@ -124,8 +124,8 @@ function setup() {
     sum.getRange('J3').setValue('Còn phải thu');
     sum.getRange('K3').setValue('Còn phải trả');
     sum.getRange('I4').setFormula('=IFERROR(SORT(UNIQUE(FILTER(' + SHEET_TX + '!$G:$G,' + SHEET_TX + '!$G:$G<>"",' + SHEET_TX + '!$N:$N=FALSE))),"")');
-    sum.getRange('J4').setFormula('=ARRAYFORMULA(IF(I4:I="",,SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$G:$G,I4:I,' + SHEET_TX + '!$C:$C,"Cho vay",' + SHEET_TX + '!$N:$N,FALSE)-SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$G:$G,I4:I,' + SHEET_TX + '!$C:$C,"Thu nợ",' + SHEET_TX + '!$N:$N,FALSE)))');
-    sum.getRange('K4').setFormula('=ARRAYFORMULA(IF(I4:I="",,SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$G:$G,I4:I,' + SHEET_TX + '!$C:$C,"Đi vay",' + SHEET_TX + '!$N:$N,FALSE)-SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$G:$G,I4:I,' + SHEET_TX + '!$C:$C,"Trả nợ",' + SHEET_TX + '!$N:$N,FALSE)))');
+    sum.getRange('J4').setFormula('=MAP(I4:I,LAMBDA(p,IF(p="",,SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$G:$G,p,' + SHEET_TX + '!$C:$C,"Cho vay",' + SHEET_TX + '!$N:$N,FALSE)-SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$G:$G,p,' + SHEET_TX + '!$C:$C,"Thu nợ",' + SHEET_TX + '!$N:$N,FALSE))))');
+    sum.getRange('K4').setFormula('=MAP(I4:I,LAMBDA(p,IF(p="",,SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$G:$G,p,' + SHEET_TX + '!$C:$C,"Đi vay",' + SHEET_TX + '!$N:$N,FALSE)-SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$G:$G,p,' + SHEET_TX + '!$C:$C,"Trả nợ",' + SHEET_TX + '!$N:$N,FALSE))))');
     sum.getRange('J4:K').setNumberFormat('#,##0');
     sum.getRange('I3:K3').setFontWeight('bold');
   }
