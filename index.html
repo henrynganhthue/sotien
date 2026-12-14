@@ -1607,9 +1607,9 @@ function fundOfAccount(accId){if(!accId)return null;var f=S.funds.filter(functio
    Hạng mục có chi ở ít nhất 3/4 số kỳ: trung vị; ít hơn: trung bình, bỏ kỳ cao nhất (để khoản chi một lần không đẩy mức lên); chỉ 1 kỳ có chi: 0. */
 function usualSpend(cy,N){
  cy=cy||cycleAt();N=N||12;var pd=budget().payDay;
- var d=parseYMD(cy.from);var y=d.getFullYear(),m=d.getMonth()+1;var p=clampDay(y,m,pd);if(p>cy.from){m--;if(m<1){m=12;y--;}p=clampDay(y,m,pd);}
+ var lim=addDays(cy.from,7);var d=parseYMD(lim);var y=d.getFullYear(),m=d.getMonth()+1;var p=clampDay(y,m,pd);if(p>lim){m--;if(m<1){m=12;y--;}p=clampDay(y,m,pd);} /* lương về sớm tới 7 ngày: mốc kỳ vừa xong vẫn là ngày lương dự kiến của tháng này */
  var bnd=[p];for(var i=0;i<N;i++){m--;if(m<1){m=12;y--;}bnd.unshift(clampDay(y,m,pd));} /* kỳ i: bnd[i] tới trước bnd[i+1] */
- var first=null;var firstC={};var per={};var lo=bnd[0],hi=bnd[N];
+ var first=null;var firstC={};var per={};var lo=bnd[0],hi=bnd[N]<cy.from?bnd[N]:cy.from; /* khoản từ ngày bắt đầu kỳ hiện tại thuộc kỳ hiện tại */
  liveTx().forEach(function(t){if(t.type!=='expense')return;var ck=t.categoryId||'none';if(!first||t.date<first)first=t.date;if(t.fundId)return;if(!firstC[ck]||t.date<firstC[ck])firstC[ck]=t.date;if(t.date<lo||t.date>=hi)return;
   var k=0;while(k<N-1&&t.date>=bnd[k+1])k++;var key=t.categoryId||'none';var a=per[key]||(per[key]=[]);a[k]=(a[k]||0)+t.amount;});
  var n=0;if(first)for(var j=0;j<N;j++)if(bnd[j+1]>first)n++; /* chỉ tính các kỳ từ khi có dữ liệu */
@@ -1986,10 +1986,11 @@ function fundMoveForm(f,sign,m){
  if(isNew&&linked)fields.push({key:'from',label:sign>0?'Chuyển tiền từ (sang '+esc(accName(f.accountId))+')':'Chuyển tiền về (từ '+esc(accName(f.accountId))+')',type:'select',value:defAcc,options:opts.concat([['','Không chuyển tiền, chỉ ghi vào quỹ']])});
  if(!isNew)fields.push({key:'neg',label:'Đây là khoản rút',type:'check',value:m.amount<0});
  openForm({title:isNew?(sign>0?'Nạp vào ':'Rút từ ')+esc(f.name):'Sửa khoản nạp/rút',text:x?'Khoản này đi kèm khoản Chuyển '+esc(accName(x.accountId))+' → '+esc(accName(x.toAccountId))+'. Sửa ở đây thì khoản chuyển đổi theo; xóa thì xóa cả khoản chuyển.':'',fields:fields,
-  onSave:function(v){if(!v.amount)return toast('Nhập số tiền',true),false;if(!validYMD(v.date))return toast('Ngày không hợp lệ',true),false;var s=isNew?sign:(v.neg?-1:1);
+  onSave:function cfgSave(v){if(!v.amount)return toast('Nhập số tiền',true),false;if(!validYMD(v.date))return toast('Ngày không hợp lệ',true),false;var s=isNew?sign:(v.neg?-1:1);
    var add=function(){return addFundMoves([{fundId:f.id,amount:s*v.amount,date:v.date,note:v.note,source:'manual',from:v.from||null}]).then(function(){var fb=fundBalance(f);toast(fb<0?'Đã ghi. '+f.name+' đang âm '+grp(fb):'Đã ghi',fb<0);render();scheduleAutoSync();});};
    if(isNew&&s<0&&fundBalance(f)-v.amount<0)return confirmBox('Rút làm quỹ âm?',esc(f.name)+' đang có '+sgrp(fundBalance(f))+', rút '+grp(v.amount)+' sẽ còn '+sgrp(fundBalance(f)-v.amount)+'.','Vẫn rút').then(function(ok){if(!ok)return false;return add();});
    if(isNew)return add();
+   if(!v._ok&&fundBalance(f)-m.amount+s*v.amount<0&&s*v.amount<m.amount)return confirmBox('Quỹ sẽ âm?',esc(f.name)+' sau khi sửa còn '+sgrp(fundBalance(f)-m.amount+s*v.amount)+'.','Vẫn lưu').then(function(ok){if(!ok)return false;v._ok=1;return cfgSave(v);});
    var mb=Object.assign({},m);var xb=x?Object.assign({},x):null;var now=nowIso();m.amount=s*v.amount;m.date=v.date;m.note=v.note;m.updatedAt=now;m.synced=0;
    if(x){var fside=mb.amount>0?x.toAccountId:x.accountId;var other=v.other||(mb.amount>0?x.accountId:x.toAccountId);if(!fside||!other||other===fside){Object.assign(m,mb);return toast('Tài khoản bên kia phải khác '+accName(fside),true),false;}x.amount=v.amount;x.date=v.date;x.accountId=s>0?other:fside;x.toAccountId=s>0?fside:other;x.updatedAt=now;x.synced=0;} /* phía quỹ giữ theo khoản chuyển ban đầu, kể cả khi quỹ đã đổi tài khoản */
    return (x?DBX.multiPut({fundmoves:[m],transactions:[x]}):DBX.put('fundmoves',m)).catch(function(e){Object.keys(m).forEach(function(k){delete m[k];});Object.assign(m,mb);if(x){Object.keys(x).forEach(function(k){delete x[k];});Object.assign(x,xb);}throw e;}).then(function(){if(x)sortTx();toast('Đã lưu');render();scheduleAutoSync();});},
@@ -2138,7 +2139,7 @@ function quickForm(x){
 /* ---------- Màn hình ghi giao dịch (2.0) ---------- */
 function openEntry(t,preset){
  var firstAcc=S.accounts.filter(function(a){return !a.archived&&a.type!=='loan'&&a.type!=='asset'&&a.type!=='receivable';})[0];
- if(t){E={id:t.id,type:t.type,amount:t.amount,categoryId:t.categoryId,accountId:t.accountId,toAccountId:t.toAccountId,person:t.person||'',date:t.date,note:t.note||'',fee:0,forWho:t.forWho||(t.type==='expense'?catAttr(catById(t.categoryId)).forWho:'Cả nhà'),need:t.need||null,freq:t.freq||null,fundId:t.fundId||null,event:t.event||'',split:[],linkedId:t.linkedId||null};}
+ if(t){E={id:t.id,type:t.type,amount:t.amount,categoryId:t.categoryId,accountId:t.accountId,toAccountId:t.toAccountId,person:t.person||'',date:t.date,note:t.note||'',fee:0,forWho:t.forWho||(t.type==='expense'?catAttr(catById(t.categoryId)).forWho:'Cả nhà'),need:t.need||null,freq:t.freq||null,fundId:t.fundId||null,event:t.event||'',split:[],linkedId:t.linkedId||null,acc0:t.accountId,cat0:t.categoryId};}
  else{var lastAcc=accById(S.settings.lastAccount);var def=(lastAcc&&!lastAcc.archived)?lastAcc:firstAcc;E={id:null,type:'expense',amount:0,categoryId:null,accountId:def?def.id:null,toAccountId:null,person:'',date:todayStr(),note:'',fee:0,forWho:'Cả nhà',need:null,freq:null,fundId:null,event:'',split:[]};
   if(preset){E.type=preset.type||E.type;E.person=preset.person||'';E.amount=preset.amount||0;E.note=preset.note||'';
    if(preset.categoryId){E.categoryId=preset.categoryId;E.forWho=catAttr(catById(preset.categoryId)).forWho;}
@@ -2975,8 +2976,10 @@ function catForm(c,kind,parentId){
  }});
 }
 ACT2.edit=function(el){var t=S.transactions.filter(function(x){return x.id===el.getAttribute('data-id');})[0];if(!t)return;if(t.type==='adjust')adjustForm(t);else openEntry(t);};
-ACT2['e-cat']=function(){syncEntryFromDOM();openCatPicker(E.type,function(id){E.categoryId=id;if(E.type==='expense'){var a=catAttr(catById(id));E.forWho=a.forWho;E.need=null;E.freq=null;if(!E.id)entryAutoFund();else if(!E.fundPicked){var cf=catFund(catById(id));if(!E.fundId&&cf){E.fundId=cf;E.fundAuto=1;toast('Đã chọn chi từ '+fundName(cf)+' (quỹ mặc định của hạng mục)');}else if(E.fundAuto&&E.fundId!==(cf||fundOfAccount(E.accountId))){E.fundId=cf||fundOfAccount(E.accountId)||null;E.fundAuto=E.fundId?1:0;}}}renderEntry();});};
+ACT2['e-cat']=function(){syncEntryFromDOM();openCatPicker(E.type,function(id){E.categoryId=id;if(E.type==='expense'){var a=catAttr(catById(id));E.forWho=a.forWho;E.need=null;E.freq=null;if(!E.id)entryAutoFund();else entryEditAutoFund();}renderEntry();});};
 /* Quỹ tự chọn khi ghi mới: theo hạng mục (mặc định chi từ quỹ), không có thì theo tài khoản gắn quỹ. Chỉ thay quỹ do app tự chọn, không thay quỹ người dùng đã chọn. */
+/* Sửa khoản chi cũ: chỉ tự chọn quỹ khi hạng mục hoặc tài khoản khác với khoản gốc (quỹ hạng mục trước, rồi quỹ của tài khoản); không động tới quỹ có sẵn hoặc người dùng tự chọn */
+function entryEditAutoFund(){if(!E||!E.id||E.type!=='expense'||E.fundPicked||(E.fundId&&!E.fundAuto))return;var cf=E.categoryId!==E.cat0?catFund(catById(E.categoryId)):null;var fa=E.accountId!==E.acc0?fundOfAccount(E.accountId):null;var f=cf||fa||null;if(f&&f!==E.fundId)toast('Đã chọn chi từ '+fundName(f)+(cf?' (quỹ mặc định của hạng mục)':' (tài khoản gắn quỹ)'));E.fundId=f;E.fundAuto=f?1:0;}
 function entryAutoFund(){if(!E||E.id||E.type!=='expense'||E.fundPicked)return;if(E.fundId&&!E.fundAuto)return;var f=catFund(catById(E.categoryId))||fundOfAccount(E.accountId);E.fundId=f||null;E.fundAuto=f?1:0;}
 
 /* ---------- Sự kiện ---------- */
@@ -3020,7 +3023,7 @@ var ACT={
  'debt-person':function(el){UI.person=el.getAttribute('data-name');UI.sub='debt-person';render();window.scrollTo(0,0);},
  'debt-new':function(el){openEntry(null,{type:el.getAttribute('data-v'),person:el.getAttribute('data-name')||'',amount:Number(el.getAttribute('data-amt'))||0});},
  'e-cat':function(){syncEntryFromDOM();openCatPicker(E.type,function(id){E.categoryId=id;renderEntry();});},
- 'e-acc':function(){syncEntryFromDOM();openAccPicker(E.type==='transfer'?'Chuyển từ tài khoản':'Tài khoản',function(id){E.accountId=id;if(E.id){if(E.type==='expense'&&!E.fundPicked){var fa=fundOfAccount(id);if(!E.fundId&&fa){E.fundId=fa;E.fundAuto=1;toast('Đã chọn chi từ '+fundName(fa)+' (tài khoản gắn quỹ)');}else if(E.fundAuto&&E.fundId!==fa){E.fundId=fa||null;E.fundAuto=fa?1:0;}}}else entryAutoFund();renderEntry();},E.type==='expense'?'expense':'');},
+ 'e-acc':function(){syncEntryFromDOM();openAccPicker(E.type==='transfer'?'Chuyển từ tài khoản':'Tài khoản',function(id){E.accountId=id;if(E.id)entryEditAutoFund();else entryAutoFund();renderEntry();},E.type==='expense'?'expense':'');},
  'e-to':function(){syncEntryFromDOM();openAccPicker('Chuyển đến tài khoản',function(id){E.toAccountId=id;renderEntry();},'to');},
  'card-open':function(el){UI.cardId=el.getAttribute('data-id');UI.sub='card';render();window.scrollTo(0,0);},
  'card-form':function(el){var id=el.getAttribute('data-id');cardForm(id?accById(id):null);},
