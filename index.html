@@ -205,7 +205,7 @@ pre.code{font-family:var(--mono);font-size:12px;white-space:pre;overflow-x:auto;
 .status{font-size:14px;color:var(--ink2);margin-top:10px;line-height:1.5}
 .kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);font-size:15px}
 .kv>span:first-child{color:var(--ink2);flex:0 1 auto;min-width:0}
-.kv b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;min-width:0}
+.kv b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;min-width:min-content} /* min-content: số, ngày không bị ép hẹp rồi cắt mất đuôi */
 .card>.kv:last-child{border-bottom:0}
 button.kv{width:100%;text-align:left}
 .kv.bx .bx-ic{font-style:normal;display:inline-block;width:16px;color:var(--ink3);font-size:12px}
@@ -273,7 +273,7 @@ textarea{min-height:72px;resize:vertical}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2.5.0';
+var APP_VERSION='2.5.1';
 var GS_CODE=`/**
  * SỔ TIỀN – mã Apps Script đồng bộ app với Google Sheets
  *
@@ -2907,10 +2907,16 @@ function netByMonth(maxMonths){
 function lineChart(series,labels,noZero){
  var W=340,H=150,pl=6,pr=6,pt=10,pb=22;var all=[];series.forEach(function(s){all=all.concat(s.v);});if(!all.length)return '';
  var base=noZero?all:all.concat([0]);var mn=Math.min.apply(null,base),mx=Math.max.apply(null,base);var pad0=(mx-mn)*0.08;if(noZero){mn-=pad0;mx+=pad0;}if(mx===mn)mx=mn+1;var n=labels.length;
- var X=function(i){return pl+(n<2?0:i*(W-pl-pr)/(n-1));},Y=function(v){return pt+(mx-v)*(H-pt-pb)/(mx-mn);};
+ var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all); /* số bên trái: mốc 0, cao nhất, thấp nhất; mốc sát nhau thì bỏ bớt */
+ var yOf=function(v){return pt+(mx-v)*(H-pt-pb)/(mx-mn);};var ticks=[];(mn<=0&&mx>=0?[0,lo,hi]:[lo,hi]).forEach(function(v){if(!ticks.some(function(t){return Math.abs(yOf(t)-yOf(v))<13||mil(t)===mil(v);}))ticks.push(v);});
+ var tl=ticks.map(function(v){return mil(v);});pl=10+Math.ceil(5.6*Math.max.apply(null,tl.map(function(t){return t.length;})));
+ var X=function(i){return pl+(n<2?0:i*(W-pl-pr)/(n-1));},Y=yOf;
  var svg='<svg viewBox="0 0 '+W+' '+H+'" class="lchart" role="img">'+(mn<=0&&mx>=0?'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" stroke="var(--line)" stroke-dasharray="3 3"/>':'');
+ ticks.forEach(function(v,i){svg+='<text x="'+(pl-6)+'" y="'+(Y(v)+3.5).toFixed(1)+'" font-size="10" text-anchor="end" fill="var(--ink2)">'+tl[i]+'</text>';});
  series.forEach(function(s){svg+='<polyline fill="none" stroke="'+s.color+'" stroke-width="2" points="'+s.v.map(function(v,i){return X(i).toFixed(1)+','+Y(v).toFixed(1);}).join(' ')+'"/>';});
- var step=Math.max(1,Math.ceil(n/6));labels.forEach(function(l,i){if((i%step===0&&(n-1-i>step/2||i===0))||i===n-1)svg+='<text x="'+X(i).toFixed(1)+'" y="'+(H-6)+'" font-size="10" text-anchor="'+(i===0?'start':i===n-1?'end':'middle')+'" fill="var(--muted)">'+esc(l)+'</text>';});
+ var step=Math.max(1,Math.ceil(n/6)),lw=30,endX=-99; /* nhãn ngày rộng khoảng 30, không để chạm nhau */
+ labels.forEach(function(l,i){var last=i===n-1;if(!last&&i%step)return;var x=X(i),x0=i===0?x:last?x-lw:x-lw/2;if(!last&&i>0&&(x0<endX+3||x+lw/2+3>X(n-1)-lw))return;endX=x0+lw;
+  svg+='<text x="'+x.toFixed(1)+'" y="'+(H-6)+'" font-size="10" text-anchor="'+(i===0?'start':last?'end':'middle')+'" fill="var(--ink2)">'+esc(l)+'</text>';});
  return svg+'</svg>';
 }
 function subNetMonths(){
