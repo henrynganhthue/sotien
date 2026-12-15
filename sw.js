@@ -1,5 +1,5 @@
 /* Sổ Tiền – service worker. Đổi CACHE mỗi lần ra bản mới. Trang chính lấy từ mạng trước (để nhận bản mới), mất mạng thì dùng bản đã lưu. */
-const CACHE = 'sotien-2.4.1';
+const CACHE = 'sotien-2.5.0';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
