@@ -18,6 +18,7 @@
   --inc:#1f8a5b; --exp:#e34948; --inc-text:#176f49; --exp-text:#c23b35;
   --warn-bg:#fff3d6; --warn-text:#7a5200; --shadow:0 8px 20px rgba(20,25,30,.18);
   --c1:#2a78d6; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100; --c5:#e87ba4; --c6:#008300; --c7:#6250d6; --c-other:#9aa0a6;
+  --expb-text:#a92c27; --loan-text:#5a3fc0; --rem-text:#1c62b8;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --r:14px; --tab-h:62px;
@@ -29,6 +30,7 @@
     --inc:#1f9d67; --exp:#e66767; --inc-text:#4cc38a; --exp-text:#f0786b;
     --warn-bg:#3a2f12; --warn-text:#f1cf7a; --shadow:0 8px 20px rgba(0,0,0,.45);
     --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300; --c7:#9085e9; --c-other:#6f777f;
+    --expb-text:#f0786b; --loan-text:#b3a6ff; --rem-text:#74b3f7;
     color-scheme:dark;
   }
 }
@@ -38,6 +40,7 @@
   --inc:#1f9d67; --exp:#e66767; --inc-text:#4cc38a; --exp-text:#f0786b;
   --warn-bg:#3a2f12; --warn-text:#f1cf7a; --shadow:0 8px 20px rgba(0,0,0,.45);
   --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300; --c7:#9085e9; --c-other:#6f777f;
+  --expb-text:#f0786b; --loan-text:#b3a6ff; --rem-text:#74b3f7;
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -253,6 +256,32 @@ textarea{min-height:72px;resize:vertical}
 .sp-row button{color:var(--ink3);padding:4px 6px}
 .chips.quick{padding-top:12px} .drill .drill-x{width:40px;height:40px;font-size:22px;padding:0;color:var(--ink2);border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex:0 0 auto} .cat-row.d .nm{flex:0 1 118px;min-width:0} .cat-row.d .amt{flex:0 0 auto} .fwrap .fx{flex:0 0 40px!important;display:flex;align-items:center;justify-content:center} .modal.pull .modal-box::before{content:'';display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:-6px auto 8px} .drill .modal-box::before{position:relative;z-index:3} .chips.wrap{flex-wrap:wrap;overflow:visible} .drill-top{position:sticky;top:-12px;margin:-12px 0 0;padding-top:12px;background:var(--surface);z-index:2} .drill-x{width:40px;height:40px;font-size:22px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex:0 0 auto} .modal.pull .modal-box{overscroll-behavior:contain;overscroll-behavior-y:none;will-change:transform} .fwrap{display:flex;min-width:0;border-radius:12px;background:var(--surface2)} .fwrap.on{background:var(--accent);color:var(--accent-ink)} .fwrap .fbtn{flex:1;background:transparent} .fwrap .fx{flex:0 0 34px;color:inherit;font-size:14px;opacity:.9} .qbtn{min-height:64px} .qbtn .ql{word-break:normal!important;overflow-wrap:break-word} .qbtn.pin{position:relative} .qbtn.pin::after{content:'';position:absolute;top:5px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--accent)} .cat-row.d .crt{flex-basis:48px!important;border-left:1px solid var(--line)} .cat-row.d{padding:0;gap:0} .cat-row.d .crm{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:11px 4px 11px 14px;text-align:left} .cat-row.d .crt{flex:0 0 40px;align-self:stretch;color:var(--ink2);font-size:14px} .cat-sub button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:4px 0;text-align:left;font-variant-numeric:tabular-nums;color:var(--ink2)} button.kv{width:100%;text-align:left} .tbl [data-act]{cursor:pointer} .bars .hit{cursor:pointer} .modal.drill{z-index:25} .drill .modal-box{max-height:86vh;padding-top:12px} .drill-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px} .drill-h h3{margin:0 0 2px} .drill-h small{color:var(--ink2);font-size:12.5px} .drill-x{font-size:18px;color:var(--ink2);padding:2px 6px} .drill-tot{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--ink2);padding:10px 0 4px;font-variant-numeric:tabular-nums} .drill-tot b{font-size:17px} .drill-list .day:first-child{margin-top:6px} .hfilt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px} .fbtn{display:flex;align-items:center;gap:6px;min-width:0;padding:7px 10px;border-radius:12px;background:var(--surface2);text-align:left} .fbtn small{font-size:11.5px;color:var(--ink2);flex:0 0 auto} .fbtn span{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .fbtn i{font-style:normal;color:var(--ink2);font-size:12px} .fbtn.on{background:var(--accent);color:var(--accent-ink)} .fbtn.on small,.fbtn.on i{color:inherit;opacity:.85} .swipe-hint{position:fixed;left:0;top:50%;z-index:60;width:40px;height:40px;border-radius:50%;background:var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--ink2);pointer-events:none;transform:translate(-46px,-50%)} .swipe-hint.ok{background:var(--accent);color:var(--accent-ink)} .qgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px} .qbtn{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;min-width:0;padding:8px 2px 6px;border-radius:12px;background:var(--surface2);color:var(--ink)} .qbtn.pin{box-shadow:inset 0 0 0 1px var(--accent)} .qbtn .qi{font-size:20px;line-height:1.1} .qbtn .ql{font-size:11px;line-height:1.2;text-align:center;max-width:100%;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word} .qbtn small{font-size:10px;color:var(--ink2)} .debt-hl .debt-top{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-bottom:1px solid var(--line);text-align:left} .debt-hl .debt-top>span:not(.chev){flex:1;min-width:0} .debt-hl .debt-top small{display:block;font-size:12px;color:var(--ink2)} .debt-hl .debt-top b{display:block;font-size:20px;font-variant-numeric:tabular-nums} .debt-p{display:flex;align-items:baseline;gap:8px;width:100%;padding:12px 14px;border-bottom:1px solid var(--line);text-align:left} .debt-p:last-child{border-bottom:0} .debt-p .debt-n{font-size:17px;font-weight:600} .debt-p .debt-n{flex:1;min-width:0} .debt-p .dps{display:flex;flex-direction:column;align-items:flex-end;gap:2px} .debt-p .dp{display:flex;align-items:baseline;gap:8px} .debt-p small{color:var(--ink2);font-size:12.5px} .debt-p b{font-size:18px;font-variant-numeric:tabular-nums}
 .hero .meter{margin:8px 0 2px}
+/* 2.7: bốn ô Báo cáo, mỗi ô một màu */
+.kpi.four{grid-template-columns:1fr 1fr}
+.kpi.four>*{padding:10px 12px 9px;display:block;width:100%}
+.kpi.four small{font-size:12.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.four b{font-size:18px;margin:2px 0 1px}
+.kpi.four small.s{font-size:11.5px;white-space:normal;line-height:1.3}
+.kpi.four b.lg{font-size:15px}
+@media (max-width:350px){.kpi.four>*{padding:9px 9px 8px}.kpi.four b{font-size:15px}.kpi.four b.lg{font-size:13px}.kpi.four small.s{font-size:11px}}
+.kpi.four .k-inc{background:rgba(31,157,103,.10);border-color:rgba(31,157,103,.38)} .k-inc b{color:var(--inc-text)}
+.kpi.four .k-exp{background:rgba(227,73,72,.10);border-color:rgba(227,73,72,.38)} .k-exp b{color:var(--expb-text)}
+.kpi.four .k-loan{background:rgba(120,96,230,.12);border-color:rgba(120,96,230,.42)} .k-loan b,.c-loan{color:var(--loan-text)}
+.kpi.four .k-rem{background:rgba(42,120,214,.12);border-color:rgba(42,120,214,.42)} .k-rem b,.c-rem{color:var(--rem-text)}
+.capc{display:block;width:100%;text-align:left;padding:11px 14px;border-bottom:1px solid var(--line)}
+.capc .cl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px;font-variant-numeric:tabular-nums}
+.capc .cl b{font-weight:600;white-space:nowrap}
+.capc .cs{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink2);margin-top:5px;font-variant-numeric:tabular-nums}
+.capc .cs>span+span,.capc .cl>span+span{white-space:nowrap}
+.capc .exp{color:var(--exp-text)} .capc .inc{color:var(--inc-text)}
+.card>.capc:last-child{border-bottom:0} .tbl.tight{font-size:12.5px} .tbl.tight th,.tbl.tight td{padding:9px 4px} .tbl.tight th:first-child{padding-left:12px} .tbl.tight th:last-child,.tbl.tight td:last-child{padding-right:12px}
+.capc.hd{cursor:default} .capc.hd .cl{font-weight:600}
+.dsec{font-size:13px;font-weight:600;color:var(--ink2);margin:14px 2px 6px;display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}
+.swipe-hint.nx{left:auto;right:0;transform:translate(46px,-50%)}
+.slp{animation:slp .18s ease-out} .sln{animation:sln .18s ease-out}
+@keyframes slp{from{transform:translateX(-28px);opacity:.35}to{transform:none;opacity:1}}
+@keyframes sln{from{transform:translateX(28px);opacity:.35}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.slp,.sln{animation:none}}
 .recon{padding:10px 14px;border-bottom:1px solid var(--line)}
 .recon .rc-h{display:flex;justify-content:space-between;gap:8px;font-size:14.5px}
 .recon .rc-h small{color:var(--ink2)}
@@ -273,7 +302,7 @@ textarea{min-height:72px;resize:vertical}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2.6.1';
+var APP_VERSION='2.7.0';
 var GS_CODE=`/**
  * SỔ TIỀN – mã Apps Script đồng bộ app với Google Sheets
  *
@@ -375,24 +404,28 @@ function setup() {
   inbox.getRange('H1').setNote('Ghi "Hạng mục cha > Hạng mục con" hoặc chỉ tên hạng mục con. Tên phải khớp tab HangMuc. Bỏ trống với Chuyển và vay nợ.');
   inbox.getRange('J1').setNote('thêm (mặc định), sửa hoặc xóa. Với sửa/xóa, điền Mã giao dịch lấy từ cột A tab GiaoDich.');
 
-  var sum = getOrCreate(ss, SHEET_SUM, ['Tháng', 'Thu', 'Chi', 'Chênh lệch']);
-  if (sum.getLastRow() < 2) {
+  var sum = getOrCreate(ss, SHEET_SUM, ['Tháng', 'Thu', 'Chi tiêu', 'Trả nợ vay', 'Còn lại']);
+  var sumOld = sum.getLastRow() >= 2 && String(sum.getRange('C1').getValue()) === 'Chi'; // tab tạo trước bản 2.7: ghi lại tiêu đề và công thức
+  if (sumOld || sum.getLastRow() < 2) {
     sum.getRange('A2').setFormula('=DATE(YEAR(TODAY())-1,1,1)');
     for (var r = 3; r <= 25; r++) sum.getRange(r, 1).setFormula('=EDATE(A' + (r - 1) + ',1)');
+    // Chi tiêu không gồm trả nợ vay; trả nợ vay = gốc (Chuyển từ tài khoản khác vào tài khoản loại Khoản vay) + lãi (khoản Chi nhóm "Trả nợ")
     for (var i = 2; i <= 25; i++) {
-      sum.getRange(i, 2).setFormula('=SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$C:$C,"Thu",' + SHEET_TX + '!$N:$N,FALSE,' + SHEET_TX + '!$B:$B,">="&$A' + i + ',' + SHEET_TX + '!$B:$B,"<"&EDATE($A' + i + ',1))');
-      sum.getRange(i, 3).setFormula('=SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$C:$C,"Chi",' + SHEET_TX + '!$N:$N,FALSE,' + SHEET_TX + '!$B:$B,">="&$A' + i + ',' + SHEET_TX + '!$B:$B,"<"&EDATE($A' + i + ',1))');
-      sum.getRange(i, 4).setFormula('=B' + i + '-C' + i);
+      var per = SHEET_TX + '!$N:$N,FALSE,' + SHEET_TX + '!$B:$B,">="&$A' + i + ',' + SHEET_TX + '!$B:$B,"<"&EDATE($A' + i + ',1)';
+      sum.getRange(i, 2).setFormula('=SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$C:$C,"Thu",' + per + ')');
+      sum.getRange(i, 3).setFormula('=SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$C:$C,"Chi",' + SHEET_TX + '!$Q:$Q,"<>Trả nợ",' + per + ')');
+      sum.getRange(i, 4).setFormula('=LET(v,IFERROR(FILTER(' + SHEET_ACC + '!$B$2:$B,' + SHEET_ACC + '!$C$2:$C="Khoản vay"),"~"),SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$C:$C,"Chi",' + SHEET_TX + '!$Q:$Q,"Trả nợ",' + per + ')+SUMPRODUCT((' + SHEET_TX + '!$C$2:$C="Chuyển")*(' + SHEET_TX + '!$N$2:$N=FALSE)*(' + SHEET_TX + '!$B$2:$B>=$A' + i + ')*(' + SHEET_TX + '!$B$2:$B<EDATE($A' + i + ',1))*ISNUMBER(MATCH(' + SHEET_TX + '!$F$2:$F,v,0))*ISNA(MATCH(' + SHEET_TX + '!$E$2:$E,v,0)),' + SHEET_TX + '!$D$2:$D))');
+      sum.getRange(i, 5).setFormula('=B' + i + '-C' + i + '-D' + i);
     }
     sum.getRange('A2:A25').setNumberFormat('mm/yyyy');
-    sum.getRange('B2:D25').setNumberFormat('#,##0');
+    sum.getRange('B2:E25').setNumberFormat('#,##0');
     // Bảng chi theo hạng mục cha của một tháng chọn ở ô G1
     sum.getRange('F1').setValue('Tháng xem (sửa ô G1)');
     sum.getRange('G1').setFormula('=DATE(YEAR(TODAY()),MONTH(TODAY()),1)').setNumberFormat('mm/yyyy');
-    sum.getRange('F3').setValue('Hạng mục cha (Chi)');
+    sum.getRange('F3').setValue('Hạng mục cha (Chi tiêu)');
     sum.getRange('G3').setValue('Số tiền');
     sum.getRange('F4').setFormula('=IFERROR(SORT(UNIQUE(FILTER(' + SHEET_CAT + '!$B:$B,' + SHEET_CAT + '!$C:$C="Chi",' + SHEET_CAT + '!$D:$D="",' + SHEET_CAT + '!$E:$E=FALSE))),"")');
-    sum.getRange('G4').setFormula('=ARRAYFORMULA(IF(F4:F="",,SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$H:$H,F4:F,' + SHEET_TX + '!$C:$C,"Chi",' + SHEET_TX + '!$N:$N,FALSE,' + SHEET_TX + '!$B:$B,">="&$G$1,' + SHEET_TX + '!$B:$B,"<"&EDATE($G$1,1))))');
+    sum.getRange('G4').setFormula('=MAP(F4:F,LAMBDA(c,IF(c="",,SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$H:$H,c,' + SHEET_TX + '!$C:$C,"Chi",' + SHEET_TX + '!$Q:$Q,"<>Trả nợ",' + SHEET_TX + '!$N:$N,FALSE,' + SHEET_TX + '!$B:$B,">="&$G$1,' + SHEET_TX + '!$B:$B,"<"&EDATE($G$1,1)))))');
     sum.getRange('G4:G').setNumberFormat('#,##0');
     sum.getRange('F1:G3').setFontWeight('bold');
     // Vay nợ còn lại theo người
@@ -404,6 +437,7 @@ function setup() {
     sum.getRange('K4').setFormula('=MAP(I4:I,LAMBDA(p,IF(p="",,SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$G:$G,p,' + SHEET_TX + '!$C:$C,"Đi vay",' + SHEET_TX + '!$N:$N,FALSE)-SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$G:$G,p,' + SHEET_TX + '!$C:$C,"Trả nợ",' + SHEET_TX + '!$N:$N,FALSE))))');
     sum.getRange('J4:K').setNumberFormat('#,##0');
     sum.getRange('I3:K3').setFontWeight('bold');
+    if (sumOld) sum.getRange('A1:E1').setValues([['Tháng', 'Thu', 'Chi tiêu', 'Trả nợ vay', 'Còn lại']]).setFontWeight('bold'); // ghi sau cùng: lỡ dứt giữa chừng thì chạy lại vẫn sửa tiếp
   }
   // Xóa tab "Sheet1"/"Trang tính1" trống nếu có
   var first = ss.getSheets()[0];
@@ -799,11 +833,11 @@ function tabbar(){
  var t=function(id,label,icon){return '<button class="tab'+(UI.tab===id?' on':'')+'" data-act="tab" data-tab="'+id+'">'+icon+'<span>'+label+'</span></button>';};
  return '<nav class="tabbar">'+t('home','Tổng quan',I.home)+t('history','Lịch sử',I.list)+'<div class="fab-wrap"><button class="fab" data-act="add" aria-label="Thêm giao dịch">+</button></div>'+t('reports','Báo cáo',I.chart)+t('more','Khác',I.more)+'</nav>';
 }
-function txGrouped(txns){
+function txGrouped(txns,withPrin){
  if(!txns.length)return '<p class="empty">Chưa có giao dịch nào trong kỳ này.<br>Bấm nút + để ghi khoản đầu tiên.</p>';
  var groups=[],map={};
  txns.forEach(function(t){if(!map[t.date]){map[t.date]=[];groups.push(t.date);}map[t.date].push(t);});
- return groups.map(function(d){var arr=map[d];var inc=sumBy(arr,'income'),exp=sumBy(arr,'expense');return '<div class="day"><div class="day-h"><span>'+fmtDay(d)+'</span><span>'+(inc?'<i class="inc">+'+grp(inc)+'</i>':'')+(exp?'<i class="exp">−'+grp(exp)+'</i>':'')+'</span></div><div class="card">'+arr.map(function(t){return txRow(t,false);}).join('')+'</div></div>';}).join('');
+ return groups.map(function(d){var arr=map[d];var inc=sumBy(arr,'income'),exp=sumBy(arr,'expense')+(withPrin?sumBy(arr.filter(isLoanPrin),'transfer'):0);return '<div class="day"><div class="day-h"><span>'+fmtDay(d)+'</span><span>'+(inc?'<i class="inc">+'+grp(inc)+'</i>':'')+(exp?'<i class="exp">−'+grp(exp)+'</i>':'')+'</span></div><div class="card">'+arr.map(function(t){return txRow(t,false);}).join('')+'</div></div>';}).join('');
 }
 
 function histTxns(){
@@ -821,7 +855,7 @@ function histTxns(){
 function histPeriodHasAny(){var h=UI.hist,sv={q:h.q,type:h.type,acc:h.acc,cat:h.cat};h.q='';h.type='all';h.acc='all';h.cat=null;var n;try{n=histTxns().length;}finally{h.q=sv.q;h.type=sv.type;h.acc=sv.acc;h.cat=sv.cat;}return n>0;}
 function histList(){
  var txns=histTxns();var inc=sumBy(txns,'income'),exp=sumBy(txns,'expense'),net=inc-exp;
- return '<div class="sumrow"><span>Thu <b class="inc">'+grp(inc)+'</b></span><span>Chi <b class="exp">'+grp(exp)+'</b></span><span>Chênh lệch <b>'+(net<0?'−':'')+grp(net)+'</b></span></div>'+(!txns.length&&(UI.hist.q||UI.hist.type!=='all'||(UI.hist.acc&&UI.hist.acc!=='all')||UI.hist.cat)&&histPeriodHasAny()?'<p class="empty">Không có khoản nào khớp bộ lọc.</p><button class="btn ghost" data-act="hist-clear" style="display:block;margin:8px auto 0">Bỏ lọc</button>':txGrouped(txns));
+ return '<div class="sumrow"><span>Thu <b class="inc">'+grp(inc)+'</b></span><span>Chi'+(txns.some(isLoanInt)?' <small>(gồm lãi vay)</small>':'')+' <b class="exp">'+grp(exp)+'</b></span><span>Chênh lệch <b>'+(net<0?'−':'')+grp(net)+'</b></span></div>'+(!txns.length&&(UI.hist.q||UI.hist.type!=='all'||(UI.hist.acc&&UI.hist.acc!=='all')||UI.hist.cat)&&histPeriodHasAny()?'<p class="empty">Không có khoản nào khớp bộ lọc.</p><button class="btn ghost" data-act="hist-clear" style="display:block;margin:8px auto 0">Bỏ lọc</button>':txGrouped(txns));
 }
 function histFilterRow(){
  var h=UI.hist;var a=h.acc&&h.acc!=='all'?accById(h.acc):null;var pc=h.cat&&h.cat!=='none'?catById(h.cat):null;
@@ -859,30 +893,123 @@ function barsChart(months){
  var nice=function(v){var p=Math.pow(10,Math.floor(Math.log10(v)));var f=v/p;var n=f<=1?1:f<=2?2:f<=5?5:10;return n*p;};
  var ymax=nice(max);
  var y=function(v){return top+H-(v/ymax)*H;};
- var s='<svg class="bars" viewBox="0 0 '+W+' '+(H+top+20)+'" role="img" aria-label="Thu và chi theo tháng">';
+ var s='<svg class="bars" viewBox="0 0 '+W+' '+(H+top+20)+'" role="img" aria-label="Thu và chi tiêu theo tháng">';
  [0,0.5,1].forEach(function(f){var yy=y(ymax*f);s+='<line x1="'+x0+'" x2="'+(W-4)+'" y1="'+yy+'" y2="'+yy+'" stroke="var(--line)" stroke-width="1"/><text x="'+(W-4)+'" y="'+(yy-3)+'" text-anchor="end" font-size="9" fill="var(--ink3)">'+fmtCompact(ymax*f)+'</text>';});
  months.forEach(function(m,i){var x=x0+i*step;var hi=Math.max(0,top+H-y(m.inc)),he=Math.max(0,top+H-y(m.exp));
   s+='<rect x="'+x+'" y="'+(top+H-hi)+'" width="'+bw+'" height="'+hi+'" fill="var(--inc)" rx="2"><title>T'+(i+1)+' Thu: '+fmtMoney(m.inc)+'</title></rect>';
-  s+='<rect x="'+(x+bw+gap)+'" y="'+(top+H-he)+'" width="'+bw+'" height="'+he+'" fill="var(--exp)" rx="2"><title>T'+(i+1)+' Chi: '+fmtMoney(m.exp)+'</title></rect>';
+  s+='<rect x="'+(x+bw+gap)+'" y="'+(top+H-he)+'" width="'+bw+'" height="'+he+'" fill="var(--exp)" rx="2"><title>T'+(i+1)+' Chi tiêu: '+fmtMoney(m.exp)+'</title></rect>';
   s+='<text x="'+(x+bw+gap/2)+'" y="'+(top+H+14)+'" text-anchor="middle" font-size="9.5" fill="var(--ink2)">T'+(i+1)+'</text>';
   if(months.y)s+='<rect class="hit" x="'+(x-4)+'" y="0" width="'+step+'" height="'+(H+top+20)+'" fill="transparent" data-act="drill" data-k="month" data-y="'+months.y+'" data-v="'+(i+1)+'"></rect>';});
  return s+'</svg>';
+}
+/* ---------- 2.7: Báo cáo tách chi tiêu và trả nợ vay ----------
+   Chi tiêu = khoản Chi không thuộc nhóm Trả nợ (lãi, phí phạt thẻ vẫn là chi tiêu). Trả nợ vay = gốc (Chuyển từ tài khoản khác vào tài khoản Khoản vay) + lãi (khoản Chi nhóm Trả nợ).
+   Còn lại = Thu − Chi tiêu − Trả nợ vay. Vay mượn theo người không nằm ở đây (giống màn Ngân sách). */
+function isSpend(t){return t.type==='expense'&&txNeed(t)!=='NO';}
+function isLoanInt(t){return t.type==='expense'&&txNeed(t)==='NO';}
+function isLoanAcc(id){var a=accById(id);return !!(a&&a.type==='loan');}
+function isLoanPrin(t){return t.type==='transfer'&&isLoanAcc(t.toAccountId)&&!isLoanAcc(t.accountId);}
+function repStats(txns){
+ var r={inc:0,spend:0,prin:0,int:0,TY:0,LH:0,fund:0};
+ txns.forEach(function(t){if(t.type==='income')r.inc+=t.amount;else if(isLoanPrin(t))r.prin+=t.amount;else if(t.type==='expense'){if(txNeed(t)==='NO')r.int+=t.amount;else{r.spend+=t.amount;if(t.fundId)r.fund+=t.amount;else if(txNeed(t)==='TY')r.TY+=t.amount;else r.LH+=t.amount;}}});
+ r.repay=r.prin+r.int;r.rem=r.inc-r.spend-r.repay;return r;
+}
+/* Phần thiếu lấy từ đâu, phần dư đi đâu: so số dư đầu và cuối kỳ xem của mọi tài khoản trừ khoản vay. Tổng các dòng = −(Còn lại). */
+var SRC_LABEL={cash:['Tiền mặt, ngân hàng, ví giảm','Tiền mặt, ngân hàng, ví tăng'],savings:['Sổ tiết kiệm giảm','Sổ tiết kiệm tăng'],credit:['Nợ thẻ tín dụng tăng','Nợ thẻ tín dụng giảm'],receivable:['Khoản phải thu giảm','Khoản phải thu tăng'],asset:['Tài sản (vàng…) giảm','Tài sản (vàng…) tăng'],other:['Tài khoản khác giảm','Tài khoản khác tăng'],loan:['Vay thêm từ khoản vay','Khoản vay: ghi giảm nợ khác'],pin:['Thu nợ, đi vay theo người',''],pout:['','Cho vay, trả nợ theo người'],adj:['Điều chỉnh số dư','Điều chỉnh số dư']};
+function repSources(txns){
+ var v={};var add=function(k,x){v[k]=(v[k]||0)+x;};
+ var grpOf=function(id){var a=accById(id);var ty=a?a.type:'other';return ty==='bank'||ty==='ewallet'||ty==='cash'?'cash':SRC_LABEL[ty]?ty:'other';};
+ txns.forEach(function(t){
+  if(t.type==='transfer'){var fl=isLoanAcc(t.accountId),tl=isLoanAcc(t.toAccountId);if(fl&&tl)return;if(!fl)add(grpOf(t.accountId),t.amount);if(!tl)add(grpOf(t.toAccountId),-t.amount);if(fl)add('loan',t.amount);return;}
+  var f=flowDir(t)*t.amount;
+  if(isLoanAcc(t.accountId)){if(t.type==='income'||t.type==='expense')add('loan',-f);return;} /* lãi nhập thẳng vào dư nợ: như vay thêm */
+  add(grpOf(t.accountId),-f);
+  if(t.type==='adjust')add('adj',f);else if(DEBT[t.type])add(f>0?'pin':'pout',f);
+ });
+ var up=[],dn=[],su=0,sd=0;Object.keys(SRC_LABEL).forEach(function(k){var x=Math.round(v[k]||0);if(x>0){up.push([SRC_LABEL[k][0],x]);su+=x;}else if(x<0){dn.push([SRC_LABEL[k][1],-x]);sd-=x;}});
+ var by=function(a,b){return b[1]-a[1];};return {up:up.sort(by),dn:dn.sort(by),su:su,sd:sd};
+}
+/* Khoản lãi thuộc khoản vay nào: theo liên kết với khoản gốc, theo ghi chú, rồi mới tới khoản gốc duy nhất (chưa gắn với khoản lãi khác) cùng ngày cùng tài khoản trả */
+function loanOfInt(t,prins){
+ if(isLoanAcc(t.accountId))return t.accountId;
+ var base=function(x){return stripVN(String(x.note||'').replace(/\(phần.*$/,'')).trim();};
+ var l=prins.filter(function(p){return (t.linkedId&&p.id===t.linkedId)||(p.linkedId&&p.linkedId===t.id);});if(l.length)return l[0].toAccountId;
+ var same=prins.filter(function(p){return p.date===t.date&&p.accountId===t.accountId;});
+ var b=base(t);var bn=b?same.filter(function(p){return base(p)===b;}):[];if(bn.length&&bn.every(function(p){return p.toAccountId===bn[0].toAccountId;}))return bn[0].toAccountId;
+ var w=function(x){return ' '+stripVN(x).replace(/[^a-z0-9]+/g,' ').trim()+' ';},bw=w(b);var ln=S.accounts.filter(function(a){var k=w(a.name);return a.type==='loan'&&k.trim()&&bw.indexOf(k)>=0;}).sort(function(x,y){return stripVN(y.name).length-stripVN(x.name).length;});if(ln.length)return ln[0].id; /* tên khoản vay trong ghi chú; nhiều tên khớp thì lấy tên dài nhất */
+ var ids={};same.forEach(function(p){if(!p.linkedId)ids[p.toAccountId]=1;});var k=Object.keys(ids);return k.length===1?k[0]:'';
+}
+function repLoans(txns){
+ var pr=txns.filter(isLoanPrin),o={},ord=[];var get=function(id){if(!o[id]){o[id]={id:id,name:id?accName(id):'Lãi vay khác',prin:0,int:0};ord.push(id);}return o[id];};
+ pr.forEach(function(t){get(t.toAccountId).prin+=t.amount;});txns.forEach(function(t){if(isLoanInt(t))get(loanOfInt(t,pr)).int+=t.amount;});
+ return ord.map(function(i){return o[i];}).sort(function(a,b){return (b.prin+b.int)-(a.prin+a.int);});
+}
+function ymOf(d){return d.slice(0,7);}
+/* Mức thường chi mỗi tháng: trung vị tối đa 12 tháng có ghi chép trước tháng đang xem (bỏ tháng đầu nếu ghi từ giữa tháng), không tính khoản chi từ quỹ */
+function usualMonth(ym){
+ var first='',m={};liveTx().forEach(function(t){if(t.type!=='expense')return;if(!first||t.date<first)first=t.date;var k=ymOf(t.date);if(k>=ym)return;var x=m[k]||(m[k]={TY:0,LH:0});if(!t.fundId&&txNeed(t)!=='NO')x[txNeed(t)==='TY'?'TY':'LH']+=t.amount;});
+ if(first&&Number(first.slice(8))>5)delete m[ymOf(first)];
+ var ks=Object.keys(m).sort().slice(-12);if(ks.length<3)return null;
+ var med=function(f){var a=ks.map(function(k){return m[k][f];}).sort(function(x,y){return x-y;});var h=Math.floor(a.length/2);return a.length%2?a[h]:(a[h-1]+a[h])/2;};
+ return {TY:med('TY'),LH:med('LH'),n:ks.length};
+}
+/* Khung so với trần ngân sách. Trần là mức mỗi kỳ lương hiện nay; xem nhiều tháng thì nhân với số tháng có khoản chi. Khoảng ngày lẻ thì chỉ hiện số đã chi. */
+function repCaps(txns,st,p,rg){
+ if(!st.spend)return '';var b=budget();
+ var whole=p.unit!=='custom'||(rg.from.slice(8)==='01'&&addDays(rg.to,1).slice(8)==='01');
+ var ms={};txns.forEach(function(t){if(isSpend(t))ms[ymOf(t.date)]=1;});var n=Object.keys(ms).length;
+ var has=whole&&b.need>0&&b.flex>0,any=whole&&(b.need>0||b.flex>0);var one=n===1;
+ var u=p.unit==='month'?usualMonth(p.y+'-'+pad(p.m)):null;
+ var tot=st.TY+st.LH,cap=(b.need+b.flex)*n;
+ var diff=function(sp,c){var d=sp-c;if(mil(d)==='0 tr')d=0;return d>0?'<span class="exp">Vượt '+mil(d)+'</span>':d<0?'<span class="inc">Còn '+mil(-d)+'</span>':'<span>Vừa đủ</span>';};
+ var row=function(k,label,sp,c){var on=any&&c>0;var hi=Math.max(sp,c);
+  return '<button class="capc" data-act="drill" data-k="need" data-v="'+k+'||nf"><span class="cl"><span>'+label+' ›</span><b>'+grp(sp)+'</b></span>'+(on?'<span class="meter'+(sp>c?' over':'')+'" style="display:block"><i style="width:'+Math.min(100,Math.round(sp/hi*100))+'%"></i>'+(sp>c?'<span class="tm" style="left:'+Math.round(c/hi*100)+'%"></span>':'')+'</span>':'')+
+   '<span class="cs"><span>'+(on?'Trần '+mil(c):any?'Chưa đặt trần':'')+(u?(any?' · ':'')+'thường chi '+mil(u[k]):'')+'</span>'+(on?diff(sp,c):'<span></span>')+'</span></button>';};
+ return '<h2>'+(any?'Chi tiêu so với trần ngân sách':'Chi tiêu theo nhóm')+'</h2><div class="card">'+
+  (has?'<div class="capc hd"><div class="cl"><span>'+(st.fund?'Tổng (trừ chi từ quỹ)':'Tổng')+'</span><span>'+diff(tot,cap)+'</span></div><div class="cs"><span>Đã chi '+mil(tot)+' / trần '+mil(cap)+(one?'':' ('+mil(b.need+b.flex)+' × '+n+' tháng)')+'</span></div></div>':'')+
+  row('TY','Thiết yếu',st.TY,b.need*n)+row('LH','Linh hoạt',st.LH,b.flex*n)+
+  (st.fund?'<button class="capc" data-act="drill" data-k="fund" data-v="all"><span class="cl"><span>Chi từ quỹ ›</span><b>'+grp(st.fund)+'</b></span><span class="cs"><span>Không tính vào trần</span></span></button>':'')+'</div>'+
+  (any?'<p class="hint">Trần là mức hiện nay cho mỗi kỳ lương (từ ngày '+b.payDay+'), còn báo cáo theo tháng nên đây là so sánh gần đúng. Số đúng theo kỳ lương ở Khác → Ngân sách kỳ lương.</p>':'');
+}
+function repBoxes(st){
+ var num=function(n){var x=(n<0?'−':'')+grp(n);return '<b'+(x.length>13?' class="lg"':'')+'>'+x+'</b>';};
+ return '<div class="kpi four"><div class="k-inc"><small>Thu</small>'+num(st.inc)+'</div>'+
+  '<div class="k-exp"><small>Chi tiêu</small>'+num(st.spend)+'<small class="s">Không gồm trả nợ vay</small></div>'+
+  '<button class="k-loan" data-act="drill" data-k="loan" data-v="all"><small>Trả nợ vay ›</small>'+num(st.repay)+'<small class="s">'+(st.repay?'Gốc '+mil(st.prin)+' · Lãi '+mil(st.int):'Không có khoản trả')+'</small></button>'+
+  '<button class="k-rem" data-act="drill" data-k="rem" data-v="all"><small>Còn lại ›</small>'+num(st.rem)+'<small class="s">Thu − chi tiêu − trả nợ</small></button></div>';
+}
+function drillSpecial(d){
+ var rg=periodRange(UI.rep.p);var txns=liveTx().filter(function(t){return inRange(t,rg);});var st=repStats(txns);
+ var sg=function(n){return (n<0?'−':'')+grp(n);};var kv=function(l,v,c){return '<div class="kv"><span>'+l+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>';};
+ var top=function(t){return '<div class="drill-top"><div class="drill-h"><div><h3>'+t+'</h3><small>'+esc(rg.label)+'</small></div><button class="drill-x" data-act="drill-close" aria-label="Đóng">✕</button></div>';};
+ if(d.k==='loan'){
+  var ls=repLoans(txns);var list=txns.filter(function(t){return isLoanPrin(t)||isLoanInt(t);});
+  return top('Trả nợ vay')+'<div class="drill-tot"><span>Tổng <b class="c-loan">'+grp(st.repay)+'</b></span><span>Gốc '+grp(st.prin)+' · Lãi '+grp(st.int)+'</span></div></div>'+
+   (list.length?ls.map(function(l){return '<div class="dsec"><span>'+esc(l.name)+'</span><span>'+grp(l.prin+l.int)+'</span></div><div class="card">'+kv('Gốc (làm nợ giảm)',grp(l.prin))+kv('Lãi',grp(l.int))+'</div>';}).join('')+
+    '<div class="dsec"><span>Các khoản</span><span>'+list.length+' khoản</span></div><div class="card">'+list.map(function(t){return txRow(t,true);}).join('')+'</div>':'<p class="empty">Không có khoản trả nợ vay nào trong kỳ này.</p>');
+ }
+ var sr=repSources(txns);var neg=st.rem<0;
+ var sec=function(t,sum,l){return l.length?'<div class="dsec"><span>'+t+'</span><span>'+grp(sum)+'</span></div><div class="card">'+l.map(function(x){return kv(x[0],grp(x[1]));}).join('')+'</div>':'';};
+ var a=sec(neg?'Đã lấy từ':'Có thêm từ',sr.su,sr.up),b=sec(neg?'Trong đó để lại, trả bớt hoặc cho vay':'Tiền dư đã đưa vào',sr.sd,sr.dn);
+ return top('Còn lại')+'<div class="drill-tot"><span><b class="c-rem">'+sg(st.rem)+'</b></span></div></div>'+
+  '<div class="card">'+kv('Thu',grp(st.inc),'inc')+kv('Chi tiêu',sg(-st.spend),'exp')+kv('Trả nợ vay (gốc và lãi)',sg(-st.repay),'c-loan')+kv('Còn lại',sg(st.rem),'c-rem')+(st.prin?kv('Nếu không tính phần gốc (nợ đã giảm)',sg(st.rem+st.prin)):'')+'</div>'+
+  (neg?a+b:b+a)+((sr.up.length||sr.dn.length)?'<p class="hint">'+(neg?'Đã lấy từ '+grp(sr.su)+(sr.sd?' − để lại, trả bớt hoặc cho vay '+grp(sr.sd):'')+' = '+grp(sr.su-sr.sd)+'.':'Đã đưa vào '+grp(sr.sd)+(sr.su?' − có thêm '+grp(sr.su):'')+' = '+grp(sr.sd-sr.su)+'.')+' Tính theo thay đổi số dư các tài khoản trong kỳ.</p>':'');
 }
 function viewReports(){
  var r=UI.rep;var rg=periodRange(r.p);
  var txns=liveTx().filter(function(t){return inRange(t,rg);});
  var cy=r.p.unit==='custom'&&r.p.to?parseYMD(r.p.to).getFullYear():r.p.unit==='all'?now0.getFullYear():r.p.y;
- var inc=sumBy(txns,'income'),exp=sumBy(txns,'expense'),net=inc-exp;
- var kindTx=txns.filter(function(t){return t.type===r.kind;});var total=0;kindTx.forEach(function(t){total+=t.amount;});
+ var st=repStats(txns);
+ var kindTx=txns.filter(function(t){return r.kind==='expense'?isSpend(t):t.type===r.kind;});var total=0;kindTx.forEach(function(t){total+=t.amount;});
  var parts=groupByParent(kindTx);var dparts=donutParts(parts);
- var months=[];for(var i=1;i<=12;i++){var p2=cy+'-'+pad(i);var mt=liveTx().filter(function(t){return t.date.indexOf(p2)===0;});months.push({inc:sumBy(mt,'income'),exp:sumBy(mt,'expense')});}months.y=cy;
+ var months=[];for(var i=1;i<=12;i++){var p2=cy+'-'+pad(i);var mt=liveTx().filter(function(t){return t.date.indexOf(p2)===0;});months.push({inc:sumBy(mt,'income'),exp:sumBy(mt.filter(isSpend),'expense')});}months.y=cy;
  return '<header class="top"><h1>Báo cáo</h1></header>'+periodBar('rep',r.p)+
-  '<div class="kpi"><div><small>Thu</small><b class="inc">'+grp(inc)+'</b></div><div><small>Chi</small><b class="exp">'+grp(exp)+'</b></div><div><small>Chênh lệch</small><b>'+(net<0?'−':'')+grp(net)+'</b></div></div>'+
-  '<h2 style="display:flex;justify-content:space-between;align-items:center">Theo hạng mục <span class="seg"><button class="'+(r.kind==='expense'?'on':'')+'" data-act="rep-kind" data-v="expense">Chi</button><button class="'+(r.kind==='income'?'on':'')+'" data-act="rep-kind" data-v="income">Thu</button></span></h2>'+
+  repBoxes(st)+repCaps(txns,st,r.p,rg)+
+  '<h2 style="display:flex;justify-content:space-between;align-items:center">Theo hạng mục <span class="seg"><button class="'+(r.kind==='expense'?'on':'')+'" data-act="rep-kind" data-v="expense">Chi tiêu</button><button class="'+(r.kind==='income'?'on':'')+'" data-act="rep-kind" data-v="income">Thu</button></span></h2>'+
   '<div class="card">'+(parts.length?'<div class="donut-wrap">'+donut(dparts)+'<div class="legend">'+dparts.map(function(p){return '<div class="li"><span class="sw" style="background:'+p.color+'"></span><span class="nm">'+esc(p.label)+'</span><span class="pc">'+Math.round(p.value/total*100)+'%</span></div>';}).join('')+'</div></div>'+
    parts.map(function(p){var open=!!r.open[p.id];return '<div class="cat-row d"><button class="crm" data-act="drill" data-k="cat" data-kind="'+r.kind+'" data-v="'+p.id+'"><span class="sw" style="background:'+p.color+'"></span><span class="nm">'+esc(p.icon)+' '+esc(p.name)+'</span><span class="bar"><i style="width:'+Math.round(p.total/(parts[0].total||1)*100)+'%;background:'+p.color+'"></i></span><span class="amt">'+grp(p.total)+'</span></button><button class="crt" data-act="rep-toggle" data-id="'+p.id+'" aria-label="Xem hạng mục con">'+(open?'▾':'▸')+'</button></div>'+(open?'<div class="cat-sub">'+p.children.map(function(c){return '<button data-act="drill" data-k="cat" data-kind="'+r.kind+'" data-v="'+p.id+'" data-c="'+c.key+'"><span>'+esc(c.name)+'</span><span>'+grp(c.total)+' ›</span></button>';}).join('')+'</div>':'');}).join('')+'<p class="hint" style="margin:8px 14px 10px">Bấm một dòng để xem các khoản; ▸ để xem hạng mục con.</p>'
-   :'<p class="empty">Chưa có khoản '+(r.kind==='expense'?'chi':'thu')+' nào trong kỳ này.</p>')+'</div>'+
-  repGroups(txns)+'<h2>Thu chi năm '+cy+'</h2><div class="card" style="padding:12px 10px 6px">'+barsChart(months)+'<div class="lg"><span><i style="background:var(--inc)"></i>Thu</span><span><i style="background:var(--exp)"></i>Chi</span><span style="margin-left:auto">Bấm cột tháng để xem</span></div></div>';
+   :'<p class="empty">Chưa có khoản '+(r.kind==='expense'?'chi tiêu':'thu')+' nào trong kỳ này.</p>')+'</div>'+
+  repGroups(txns)+'<h2>Thu và chi tiêu năm '+cy+'</h2><div class="card" style="padding:12px 10px 6px">'+barsChart(months)+'<div class="lg"><span><i style="background:var(--inc)"></i>Thu</span><span><i style="background:var(--exp)"></i>Chi tiêu</span><span style="margin-left:auto">Bấm cột tháng để xem</span></div></div><p class="hint">Chi tiêu không gồm trả nợ vay. Vuốt sang phải để xem kỳ trước, sang trái để xem kỳ sau.</p>';
 }
 
 function subHeader(title,backLabel,backSub){return '<header class="top"><button class="back" data-act="back"'+(backSub?' data-sub="'+backSub+'"':'')+'>‹ '+(backLabel||(UI.tab==='home'?'Tổng quan':'Khác'))+'</button><span class="ov-top ttl" style="position:static;padding:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+title+'</span><span style="min-width:48px"></span></header>';}
@@ -960,6 +1087,7 @@ function subGuide(){
   '<h3>5c. Bản 2.3</h3><p><b>Ngân sách theo hạng mục</b>: ở Khác → Ngân sách kỳ lương, bấm Thiết yếu, từng nhóm linh hoạt, Trả nợ vay hoặc Chi từ quỹ để xem từng hạng mục: đã chi kỳ này / được chi, và mức thường chi mỗi kỳ (tự tính từ 12 kỳ lương trước). Bấm một hạng mục để xem các khoản và sửa mức được chi. <b>Hạng mục chi từ quỹ</b>: sửa hạng mục → Mặc định chi từ quỹ; khi ghi chi hạng mục đó, app tự chọn quỹ. <b>Quỹ gắn tài khoản</b>: Sửa quỹ → Tài khoản giữ tiền quỹ; nạp, rút quỹ ghi kèm khoản Chuyển, chi từ tài khoản đó tự tính là chi từ quỹ, số dư lệch thì app báo. Tab ChoNhap nhận thêm Hành động <code>ngân sách</code> (Ghi chú là JSON mức ngân sách, <code>items</code> là mức theo hạng mục) và <code>hạng mục</code> (cột Hạng mục là tên, Ghi chú là JSON need, freq, group, fund, forWho, archived); hai loại này cần điền cột Ngày.</p>'+
   '<h3>5d. Bản 2.4</h3><p><b>Khoản trả một lần cho nhiều tháng</b> (internet, gói 5G, gói năm, học phí 6 tháng): Khác → Khoản định kỳ → chọn Lặp lại "Mỗi N tháng, theo ngày hết hạn", nhập hạn tới và quỹ để chi. Trang chủ nhắc trước 30 ngày (đổi được), kèm quỹ có đủ tiền không; bấm Ghi thì app chọn sẵn Chi từ quỹ, ghi xong hỏi hạn tiếp theo. Nút 📅 đưa các khoản vào Lịch iPhone (nhắc trước 30, 7, 1 ngày và đúng ngày). <b>Quỹ nạp đều</b>: Sửa quỹ → Nạp mỗi kỳ lương (hiện ở màn Chia lương) và Nạp từ thưởng Tết (màn Chia thưởng tháng 12–2 nạp phần này trước khi trả thẻ). Khoản nạp mỗi kỳ nằm ngoài các mức ngân sách, nên giảm một mức khác tương ứng (màn Ngân sách báo nếu tổng lệch lương). Quỹ có khoản định kỳ không dùng mục tiêu cố định: app tính khoản tới gần nhất, mốc thiếu đầu tiên và số cần nạp thêm ngay, trang chủ cảnh báo khi sắp tới hạn hoặc sẽ thiếu. Các màn sửa (khung trượt từ dưới lên) vuốt xuống để đóng. Màn quỹ cho thấy các khoản định kỳ cần bao nhiêu mỗi năm so với kế hoạch nạp; Dự báo dòng tiền trừ các khoản này khi đến hạn. Tab ChoNhap nhận thêm Hành động <code>định kỳ</code> (Ngày = hạn tới; sửa mà giữ hạn cũ hoặc xóa thì để trống Ngày, ghi chữ bất kỳ ở cột Mã giao dịch) và <code>quỹ</code> (cần điền cột Ngày, app bỏ qua giá trị này).</p>'+
   '<h3>5e. Bản 2.6</h3><p><b>Dự báo dòng tiền</b>: bấm Đổi giả định để nhập riêng thưởng Tết (kỳ lương tháng 12, 1 hoặc 2) và một khoản thưởng khác trong năm (tháng 3–11). Lãi thẻ tính theo lãi suất của từng thẻ; thẻ chưa khai lãi suất thì tạm tính '+CARD_APR_DEFAULT+'%/năm (khai ở Khác → Thẻ tín dụng). <b>Thứ tự chia thưởng</b> sau khi trả thẻ: quỹ có khoản định kỳ (học phí, phí năm) → quỹ khẩn cấp tới mục tiêu → các quỹ khác.</p>'+
+  '<h3>5f. Bản 2.7</h3><p><b>Báo cáo</b> tách bốn ô: Thu, Chi tiêu (không gồm trả nợ vay), Trả nợ vay (gốc và lãi), Còn lại. Bấm Trả nợ vay để xem từng khoản vay; bấm Còn lại để xem phần thiếu lấy từ đâu hoặc phần dư đi đâu. Trả gốc làm nợ giảm nên Còn lại âm chưa chắc là nghèo đi: xem dòng "Nếu không tính phần gốc". Khung so với trần dùng mức ngân sách hiện nay, không tính khoản chi từ quỹ. Vuốt sang phải để xem kỳ trước, sang trái để xem kỳ sau.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -2551,36 +2679,38 @@ function txRow(t,showDate){
  return '<button class="tx" data-act="edit" data-id="'+t.id+'"><span class="tx-ic">'+esc(icon)+'</span><span class="tx-main"><span class="tx-title">'+title+'</span><span class="tx-sub">'+sub.join(' · ')+'</span></span><span class="tx-amt '+cls+'">'+sign+grp(t.amount)+'</span></button>';
 }
 var DRILL=null,TXROW_PARENT=null;
-function drillTx(d){var l=drillTx0(d);if(d.pc&&d.k!=='cat')l=l.filter(function(t){if(d.k==='month'){if(d.pc==='inc')return t.type==='income';if(t.type!=='expense')return false;}var p=catParent(t.categoryId);return (p?p.id:'none')===d.pc;});return l;}
+function drillTx(d){var l=drillTx0(d);if(d.pc&&d.k!=='cat')l=l.filter(function(t){if(d.k==='month'){if(d.pc==='inc')return t.type==='income';if(d.pc==='loan')return isLoanPrin(t)||isLoanInt(t);if(!isSpend(t))return false;}var p=catParent(t.categoryId);return (p?p.id:'none')===d.pc;});return l;}
 function drillTx0(d){
  if(d.k==='bud'){var bd=bDater();return liveTx().filter(function(t){if(t.type!=='expense'||t.fundId)return false;var x=bd(t);return x>=d.from&&x<=d.to&&(t.categoryId||'none')===d.v&&txSec(t)===d.sec;});}
  var rg=periodRange(UI.rep.p);
- if(d.k==='month'){var p2=d.y+'-'+pad(Number(d.v));return liveTx().filter(function(t){return t.date.indexOf(p2)===0&&(t.type==='income'||t.type==='expense');});}
+ if(d.k==='month'){var p2=d.y+'-'+pad(Number(d.v));return liveTx().filter(function(t){return t.date.indexOf(p2)===0&&(t.type==='income'||t.type==='expense'||isLoanPrin(t));});}
  var base=liveTx().filter(function(t){return inRange(t,rg);});
- if(d.k==='cat')return base.filter(function(t){if(t.type!==d.kind)return false;var p=catParent(t.categoryId);if((p?p.id:'none')!==d.v)return false;if(!d.c)return true;var c=catById(t.categoryId);return ((c&&c.parentId)?c.id:'self')===d.c;});
- if(d.k==='need'){var a=d.v.split('|');return base.filter(function(t){if(t.type!=='expense'||txNeed(t)!==a[0])return false;var f=txFreq(t);return a[1]?f===a[1]:(f==='TX'||f==='KTX');});}
- if(d.k==='who')return base.filter(function(t){return t.type==='expense'&&(t.forWho||catAttr(catById(t.categoryId)).forWho)===d.v;});
+ if(d.k==='cat')return base.filter(function(t){if(t.type!==d.kind||(d.kind==='expense'&&!isSpend(t)))return false;var p=catParent(t.categoryId);if((p?p.id:'none')!==d.v)return false;if(!d.c)return true;var c=catById(t.categoryId);return ((c&&c.parentId)?c.id:'self')===d.c;});
+ if(d.k==='need'){var a=d.v.split('|');return base.filter(function(t){if(t.type!=='expense'||txNeed(t)!==a[0]||(a[2]&&t.fundId))return false;var f=txFreq(t);return a[1]?f===a[1]:(f==='TX'||f==='KTX');});}
+ if(d.k==='who')return base.filter(function(t){return isSpend(t)&&(t.forWho||catAttr(catById(t.categoryId)).forWho)===d.v;});
+ if(d.k==='fund')return base.filter(function(t){return isSpend(t)&&!!t.fundId;});
  return [];
 }
 function drillTitle(d){
+ if(d.k==='fund')return 'Chi từ quỹ';
  if(d.k==='bud')return d.v==='none'?'Chưa phân loại':catPath(d.v);
  if(d.k==='month')return 'Tháng '+d.v+'/'+d.y;
  if(d.k==='cat'){var p=d.v==='none'?null:catById(d.v);var t=p?(p.icon?p.icon+' ':'')+p.name:'Chưa phân loại';if(d.c){var c=d.c==='self'?null:catById(d.c);t+=' › '+(c?c.name:'ghi trực tiếp vào hạng mục cha');}return t;}
- if(d.k==='need'){var a=d.v.split('|');return NEED_LABEL[a[0]]+(a[1]?' · '+(a[1]==='TX'?'Thường xuyên':'Không thường xuyên'):'');}
+ if(d.k==='need'){var a=d.v.split('|');return NEED_LABEL[a[0]]+(a[1]?' · '+(a[1]==='TX'?'Thường xuyên':'Không thường xuyên'):'')+(a[2]?' (trừ chi từ quỹ)':'');}
  return 'Chi cho '+d.v;
 }
-function drillPcGroups(d){var base=drillTx0(d);var incT=0;if(d.k==='month'){base.forEach(function(t){if(t.type==='income')incT+=t.amount;});base=base.filter(function(t){return t.type==='expense';});}return {incT:incT,ps:groupByParent(base)};}
+function drillPcGroups(d){var base=drillTx0(d);var incT=0,loanT=0;if(d.k==='month'){base.forEach(function(t){if(t.type==='income')incT+=t.amount;else if(!isSpend(t))loanT+=t.amount;});base=base.filter(isSpend);}return {incT:incT,loanT:loanT,ps:groupByParent(base)};}
 function drillHtml(){
- var d=DRILL;var pcG=(d.k!=='cat'&&d.k!=='bud')?drillPcGroups(d):null;if(pcG&&d.pc&&pcG.ps.length+(pcG.incT?1:0)<=1)d.pc=null;
- var pcLabel='';if(pcG&&d.pc){if(d.pc==='inc'){if(pcG.incT)pcLabel='Thu';else d.pc=null;}else{var pp=pcG.ps.filter(function(p){return p.id===d.pc;})[0];if(pp)pcLabel=(pp.icon?pp.icon+' ':'')+pp.name;else d.pc=null;}}
+ var d=DRILL;if(d.k==='loan'||d.k==='rem')return drillSpecial(d);var pcG=(d.k!=='cat'&&d.k!=='bud')?drillPcGroups(d):null;if(pcG&&d.pc&&pcG.ps.length+(pcG.incT?1:0)+(pcG.loanT?1:0)<=1)d.pc=null;
+ var pcLabel='';if(pcG&&d.pc){if(d.pc==='inc'){if(pcG.incT)pcLabel='Thu';else d.pc=null;}else if(d.pc==='loan'){if(pcG.loanT)pcLabel='Trả nợ vay';else d.pc=null;}else{var pp=pcG.ps.filter(function(p){return p.id===d.pc;})[0];if(pp)pcLabel=(pp.icon?pp.icon+' ':'')+pp.name;else d.pc=null;}}
  var list=drillTx(d);var head;
- if(d.k==='month'&&!d.pc){var i=sumBy(list,'income'),e=sumBy(list,'expense');head='<div class="drill-tot"><span>Thu <b class="inc">'+grp(i)+'</b></span><span>Chi <b class="exp">'+grp(e)+'</b></span><span>Chênh lệch <b>'+(i-e<0?'−':'')+grp(i-e)+'</b></span></div>';}
- else{var tt=0;list.forEach(function(t){tt+=t.amount;});head='<div class="drill-tot"><span>Tổng <b class="'+((d.k==='cat'&&d.kind==='income')||(d.k==='month'&&d.pc==='inc')?'inc':'exp')+'">'+grp(tt)+'</b></span><span>'+list.length+' khoản</span></div>';}
+ if(d.k==='month'&&!d.pc){var ms=repStats(list);head='<div class="drill-tot"><span>Thu <b class="inc">'+grp(ms.inc)+'</b></span><span>Chi tiêu <b class="exp">'+grp(ms.spend)+'</b></span>'+(ms.repay?'<span>Trả nợ vay <b class="c-loan">'+grp(ms.repay)+'</b></span>':'')+'<span>Còn lại <b class="c-rem">'+(ms.rem<0?'−':'')+grp(ms.rem)+'</b></span></div>';}
+ else{var tt=0;list.forEach(function(t){tt+=t.amount;});head='<div class="drill-tot"><span>Tổng <b class="'+((d.k==='cat'&&d.kind==='income')||(d.k==='month'&&d.pc==='inc')?'inc':d.pc==='loan'?'c-loan':'exp')+'">'+grp(tt)+'</b></span><span>'+list.length+' khoản</span></div>';}
  var chips='';
  if(d.k==='cat'){var all=drillTx({k:'cat',kind:d.kind,v:d.v});var kids=groupByParent(all);var ch=kids.length?kids[0].children:[];if(ch.length>1)chips='<div class="chips wrap">'+'<button class="chip'+(!d.c?' on':'')+'" data-act="drill-sub" data-c="">Tất cả</button>'+ch.map(function(c){return '<button class="chip'+(d.c===c.key?' on':'')+'" data-act="drill-sub" data-c="'+c.key+'">'+esc(c.name)+' · '+fmtCompact(c.total)+'</button>';}).join('')+'</div>';}
- else if(pcG){var incT=pcG.incT;var ps=pcG.ps;if(ps.length+(incT?1:0)>1)chips='<div class="chips wrap">'+'<button class="chip'+(!d.pc?' on':'')+'" data-act="drill-pc" data-c="">Tất cả</button>'+(incT?'<button class="chip'+(d.pc==='inc'?' on':'')+'" data-act="drill-pc" data-c="inc">Thu · '+fmtCompact(incT)+'</button>':'')+ps.map(function(p){return '<button class="chip'+(d.pc===p.id?' on':'')+'" data-act="drill-pc" data-c="'+p.id+'">'+esc((p.icon?p.icon+' ':'')+p.name)+' · '+fmtCompact(p.total)+'</button>';}).join('')+'</div>';}
- TXROW_PARENT=d.k==='cat'?(d.v!=='none'?d.v:null):(d.pc&&d.pc!=='none'&&d.pc!=='inc'?d.pc:null);var body;try{body=list.length?txGrouped(list):'<p class="empty">Không có khoản nào.</p>';}finally{TXROW_PARENT=null;}
- return '<div class="drill-top"><div class="drill-h"><div><h3>'+esc(drillTitle(d))+'</h3><small>'+(d.k==='bud'?'Kỳ lương '+fmtDM(d.from)+' – '+fmtDM(d.to)+budDrillSub(d):d.k==='month'?(pcLabel?'Trong tháng':'Thu và chi trong tháng'):esc(periodRange(UI.rep.p).label))+(pcLabel?' · lọc: '+esc(pcLabel):'')+'</small></div><button class="drill-x" data-act="drill-close" aria-label="Đóng">✕</button></div>'+head+(d.k==='bud'&&d.v!=='none'&&d.sec!=='NO'?'<div class="btnrow" style="margin:8px 0 0"><button class="btn sm" data-act="bud-plan" data-id="'+esc(d.v)+'">Sửa mức được chi</button></div>':'')+'</div>'+chips+
+ else if(pcG){var incT=pcG.incT,loanT=pcG.loanT;var ps=pcG.ps;if(ps.length+(incT?1:0)+(loanT?1:0)>1)chips='<div class="chips wrap">'+'<button class="chip'+(!d.pc?' on':'')+'" data-act="drill-pc" data-c="">Tất cả</button>'+(incT?'<button class="chip'+(d.pc==='inc'?' on':'')+'" data-act="drill-pc" data-c="inc">Thu · '+fmtCompact(incT)+'</button>':'')+(loanT?'<button class="chip'+(d.pc==='loan'?' on':'')+'" data-act="drill-pc" data-c="loan">Trả nợ vay · '+fmtCompact(loanT)+'</button>':'')+ps.map(function(p){return '<button class="chip'+(d.pc===p.id?' on':'')+'" data-act="drill-pc" data-c="'+p.id+'">'+esc((p.icon?p.icon+' ':'')+p.name)+' · '+fmtCompact(p.total)+'</button>';}).join('')+'</div>';}
+ TXROW_PARENT=d.k==='cat'?(d.v!=='none'?d.v:null):(d.pc&&d.pc!=='none'&&d.pc!=='inc'&&d.pc!=='loan'?d.pc:null);var body;try{body=list.length?txGrouped(list,d.k==='month'):'<p class="empty">Không có khoản nào.</p>';}finally{TXROW_PARENT=null;}
+ return '<div class="drill-top"><div class="drill-h"><div><h3>'+esc(drillTitle(d))+'</h3><small>'+(d.k==='bud'?'Kỳ lương '+fmtDM(d.from)+' – '+fmtDM(d.to)+budDrillSub(d):d.k==='month'?(pcLabel?'Trong tháng':'Thu, chi tiêu và trả nợ vay trong tháng'):esc(periodRange(UI.rep.p).label))+(pcLabel?' · lọc: '+esc(pcLabel):'')+'</small></div><button class="drill-x" data-act="drill-close" aria-label="Đóng">✕</button></div>'+head+(d.k==='bud'&&d.v!=='none'&&d.sec!=='NO'?'<div class="btnrow" style="margin:8px 0 0"><button class="btn sm" data-act="bud-plan" data-id="'+esc(d.v)+'">Sửa mức được chi</button></div>':'')+'</div>'+chips+
   '<div class="drill-list">'+body+'</div>';
 }
 function budDrillSub(d){var st=budgetStatus(cycleAt(d.from));var p=st.cap.items[d.v];var u=usualSpend(st.cy).v[d.v]||0;return ' · được chi '+(p!=null?grp(p):'chưa đặt')+' · thường '+grp(u);}
@@ -2589,11 +2719,11 @@ function drillOpen(d){DRILL=d;BDC=null;var el=$('#drill');if(!el){el=document.cr
 function drillClose(){DRILL=null;var el=$('#drill');if(el)el.remove();}
 function drillRefresh(){var el=$('#drill');if(!el)return;if(!DRILL)return drillClose();if(DRILL.k==='bud'?UI.sub!=='budget':(UI.tab!=='reports'||UI.sub))return drillClose();if((DRILL.c||DRILL.pc)&&!drillTx(DRILL).length){DRILL.c=null;DRILL.pc=null;}var b=$('.modal-box',el);var y=b.scrollTop;b.innerHTML=drillHtml();b.scrollTop=y;}
 function repGroups(txns){
- var exp=txns.filter(function(t){return t.type==='expense';});if(!exp.length)return '';
+ var exp=txns.filter(isSpend);if(!exp.length)return '';
  var m={},who={},tot=0;exp.forEach(function(t){var k=txNeed(t)+'|'+txFreq(t);m[k]=(m[k]||0)+t.amount;var w=t.forWho||catAttr(catById(t.categoryId)).forWho;who[w]=(who[w]||0)+t.amount;tot+=t.amount;});
  var cell=function(n,f){return grp(m[n+'|'+f]||0);};
  var sumN=function(n){return (m[n+'|TX']||0)+(m[n+'|KTX']||0);};
- return '<h2>Theo nhóm chi</h2><div class="card"><div class="scroll-x"><table class="tbl"><tr><th></th><th>Thường xuyên</th><th>Không TX</th><th>Cộng</th></tr>'+['TY','LH','NO'].map(function(n){return '<tr><th data-act="drill" data-k="need" data-v="'+n+'">'+NEED_LABEL[n]+' ›</th><td data-act="drill" data-k="need" data-v="'+n+'|TX">'+cell(n,'TX')+'</td><td data-act="drill" data-k="need" data-v="'+n+'|KTX">'+cell(n,'KTX')+'</td><td data-act="drill" data-k="need" data-v="'+n+'"><b>'+grp(sumN(n))+'</b></td></tr>';}).join('')+'</table></div></div>'+
+ return '<h2>Theo nhóm chi</h2><div class="card"><div class="scroll-x"><table class="tbl tight"><tr><th></th><th>Thường xuyên</th><th>Không TX</th><th>Cộng</th></tr>'+['TY','LH'].map(function(n){return '<tr><th data-act="drill" data-k="need" data-v="'+n+'">'+NEED_LABEL[n]+' ›</th><td data-act="drill" data-k="need" data-v="'+n+'|TX">'+cell(n,'TX')+'</td><td data-act="drill" data-k="need" data-v="'+n+'|KTX">'+cell(n,'KTX')+'</td><td data-act="drill" data-k="need" data-v="'+n+'"><b>'+grp(sumN(n))+'</b></td></tr>';}).join('')+'</table></div></div>'+
   '<h2>Chi cho ai</h2><div class="card">'+Object.keys(who).sort(function(a,b){return who[b]-who[a];}).map(function(w){return '<button class="kv" data-act="drill" data-k="who" data-v="'+esc(w)+'"><span>'+esc(w)+'</span><b>'+grp(who[w])+' <small>('+Math.round(who[w]/tot*100)+'%)</small> ›</b></button>';}).join('')+'</div>';
 }
 
@@ -3403,6 +3533,23 @@ function trackTouch(tg,mv,end,passive){var done=false;var m=function(e){if(!done
    if((!hint&&Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx))||(Math.abs(dy)>40&&Math.abs(dy)>dx))return clear();
    if(dx>12){if(!hint){hint=document.createElement('div');hint.className='swipe-hint';hint.textContent='‹';document.body.appendChild(hint);}var k=Math.min(dx,90);hint.style.transform='translate('+(k-46)+'px,-50%)';hint.style.opacity=Math.min(1,dx/80);hint.classList.toggle('ok',dx>=80&&Math.abs(dy)<dx*0.5);}},
    function(cancel){stop=null;if(!on)return;var go=!cancel&&dx>=80&&Math.abs(dyS)<dx*0.5;clear();if(go)goBack();},true);},{passive:true});
+})();
+/* 2.7: màn Báo cáo, vuốt sang phải xem kỳ trước, sang trái xem kỳ sau */
+(function(){var x0=0,y0=0,dx=0,dy=0,on=false,hint=null,stop=null;
+ var can=function(){var L=$('#layers');return UI.tab==='reports'&&!UI.sub&&!$('#lock')&&!(L&&L.lastElementChild)&&UI.rep.p.unit!=='all'&&!(UI.rep.p.unit==='custom'&&!(UI.rep.p.from&&UI.rep.p.to));};
+ var clear=function(){on=false;if(hint){hint.remove();hint=null;}};
+ var sx=function(el){for(var n=el;n&&n.nodeType===1&&n!==document.body;n=n.parentElement){if(n.scrollWidth>n.clientWidth+2){var ox=getComputedStyle(n).overflowX;if(ox==='auto'||ox==='scroll')return true;}}return false;};
+ var ok=function(){return Math.abs(dx)>=60&&Math.abs(dy)<Math.abs(dx)*0.6;};
+ document.addEventListener('touchstart',function(e){if(stop){var s=stop;stop=null;s();}clear();if(e.touches.length!==1||!can())return;
+  var tg=e.target&&e.target.closest?e.target:null;if(!tg||!tg.closest('#app .screen')||tg.closest('input,textarea,select')||sx(tg))return;
+  var t=e.touches[0],w=window.innerWidth;if(!navigator.standalone&&(t.clientX<20||t.clientX>w-20))return; /* mép màn hình: để Safari tự xử lý */
+  on=true;x0=t.clientX;y0=t.clientY;dx=0;dy=0;
+  stop=trackTouch(tg,function(e){if(!on)return;if(e.touches.length!==1||!can())return clear();var t=e.touches[0];dx=t.clientX-x0;dy=t.clientY-y0;
+   if((!hint&&Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx))||Math.abs(dy)>60)return clear();
+   if(Math.abs(dx)>14){var nx=dx<0;if(hint&&hint._nx!==nx){hint.remove();hint=null;}if(!hint){hint=document.createElement('div');hint._nx=nx;hint.className='swipe-hint'+(nx?' nx':'');hint.textContent=nx?'›':'‹';document.body.appendChild(hint);}
+    var k=Math.min(Math.abs(dx),76);hint.style.transform='translate('+(nx?46-k:k-46)+'px,-50%)';hint.style.opacity=Math.min(1,Math.abs(dx)/60);hint.classList.toggle('ok',ok());}
+   else if(hint){hint.remove();hint=null;}},
+   function(cancel){stop=null;if(!on)return;var go=!cancel&&ok()&&can(),dir=dx>0?-1:1;clear();if(!go)return;shiftPeriod(UI.rep.p,dir);render();var sc=$('#app .screen');if(sc)sc.classList.add(dir<0?'slp':'sln');},true);},{passive:true});
 })();
 /* 2.2.1: danh sách trượt đang ở đầu, kéo xuống thêm thì đóng */
 (function(){var box=null,y0=0,x0=0,dy=0,live=false,stop=null;

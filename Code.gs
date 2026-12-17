@@ -99,24 +99,28 @@ function setup() {
   inbox.getRange('H1').setNote('Ghi "Hạng mục cha > Hạng mục con" hoặc chỉ tên hạng mục con. Tên phải khớp tab HangMuc. Bỏ trống với Chuyển và vay nợ.');
   inbox.getRange('J1').setNote('thêm (mặc định), sửa hoặc xóa. Với sửa/xóa, điền Mã giao dịch lấy từ cột A tab GiaoDich.');
 
-  var sum = getOrCreate(ss, SHEET_SUM, ['Tháng', 'Thu', 'Chi', 'Chênh lệch']);
-  if (sum.getLastRow() < 2) {
+  var sum = getOrCreate(ss, SHEET_SUM, ['Tháng', 'Thu', 'Chi tiêu', 'Trả nợ vay', 'Còn lại']);
+  var sumOld = sum.getLastRow() >= 2 && String(sum.getRange('C1').getValue()) === 'Chi'; // tab tạo trước bản 2.7: ghi lại tiêu đề và công thức
+  if (sumOld || sum.getLastRow() < 2) {
     sum.getRange('A2').setFormula('=DATE(YEAR(TODAY())-1,1,1)');
     for (var r = 3; r <= 25; r++) sum.getRange(r, 1).setFormula('=EDATE(A' + (r - 1) + ',1)');
+    // Chi tiêu không gồm trả nợ vay; trả nợ vay = gốc (Chuyển từ tài khoản khác vào tài khoản loại Khoản vay) + lãi (khoản Chi nhóm "Trả nợ")
     for (var i = 2; i <= 25; i++) {
-      sum.getRange(i, 2).setFormula('=SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$C:$C,"Thu",' + SHEET_TX + '!$N:$N,FALSE,' + SHEET_TX + '!$B:$B,">="&$A' + i + ',' + SHEET_TX + '!$B:$B,"<"&EDATE($A' + i + ',1))');
-      sum.getRange(i, 3).setFormula('=SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$C:$C,"Chi",' + SHEET_TX + '!$N:$N,FALSE,' + SHEET_TX + '!$B:$B,">="&$A' + i + ',' + SHEET_TX + '!$B:$B,"<"&EDATE($A' + i + ',1))');
-      sum.getRange(i, 4).setFormula('=B' + i + '-C' + i);
+      var per = SHEET_TX + '!$N:$N,FALSE,' + SHEET_TX + '!$B:$B,">="&$A' + i + ',' + SHEET_TX + '!$B:$B,"<"&EDATE($A' + i + ',1)';
+      sum.getRange(i, 2).setFormula('=SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$C:$C,"Thu",' + per + ')');
+      sum.getRange(i, 3).setFormula('=SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$C:$C,"Chi",' + SHEET_TX + '!$Q:$Q,"<>Trả nợ",' + per + ')');
+      sum.getRange(i, 4).setFormula('=LET(v,IFERROR(FILTER(' + SHEET_ACC + '!$B$2:$B,' + SHEET_ACC + '!$C$2:$C="Khoản vay"),"~"),SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$C:$C,"Chi",' + SHEET_TX + '!$Q:$Q,"Trả nợ",' + per + ')+SUMPRODUCT((' + SHEET_TX + '!$C$2:$C="Chuyển")*(' + SHEET_TX + '!$N$2:$N=FALSE)*(' + SHEET_TX + '!$B$2:$B>=$A' + i + ')*(' + SHEET_TX + '!$B$2:$B<EDATE($A' + i + ',1))*ISNUMBER(MATCH(' + SHEET_TX + '!$F$2:$F,v,0))*ISNA(MATCH(' + SHEET_TX + '!$E$2:$E,v,0)),' + SHEET_TX + '!$D$2:$D))');
+      sum.getRange(i, 5).setFormula('=B' + i + '-C' + i + '-D' + i);
     }
     sum.getRange('A2:A25').setNumberFormat('mm/yyyy');
-    sum.getRange('B2:D25').setNumberFormat('#,##0');
+    sum.getRange('B2:E25').setNumberFormat('#,##0');
     // Bảng chi theo hạng mục cha của một tháng chọn ở ô G1
     sum.getRange('F1').setValue('Tháng xem (sửa ô G1)');
     sum.getRange('G1').setFormula('=DATE(YEAR(TODAY()),MONTH(TODAY()),1)').setNumberFormat('mm/yyyy');
-    sum.getRange('F3').setValue('Hạng mục cha (Chi)');
+    sum.getRange('F3').setValue('Hạng mục cha (Chi tiêu)');
     sum.getRange('G3').setValue('Số tiền');
     sum.getRange('F4').setFormula('=IFERROR(SORT(UNIQUE(FILTER(' + SHEET_CAT + '!$B:$B,' + SHEET_CAT + '!$C:$C="Chi",' + SHEET_CAT + '!$D:$D="",' + SHEET_CAT + '!$E:$E=FALSE))),"")');
-    sum.getRange('G4').setFormula('=ARRAYFORMULA(IF(F4:F="",,SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$H:$H,F4:F,' + SHEET_TX + '!$C:$C,"Chi",' + SHEET_TX + '!$N:$N,FALSE,' + SHEET_TX + '!$B:$B,">="&$G$1,' + SHEET_TX + '!$B:$B,"<"&EDATE($G$1,1))))');
+    sum.getRange('G4').setFormula('=MAP(F4:F,LAMBDA(c,IF(c="",,SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$H:$H,c,' + SHEET_TX + '!$C:$C,"Chi",' + SHEET_TX + '!$Q:$Q,"<>Trả nợ",' + SHEET_TX + '!$N:$N,FALSE,' + SHEET_TX + '!$B:$B,">="&$G$1,' + SHEET_TX + '!$B:$B,"<"&EDATE($G$1,1)))))');
     sum.getRange('G4:G').setNumberFormat('#,##0');
     sum.getRange('F1:G3').setFontWeight('bold');
     // Vay nợ còn lại theo người
@@ -128,6 +132,7 @@ function setup() {
     sum.getRange('K4').setFormula('=MAP(I4:I,LAMBDA(p,IF(p="",,SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$G:$G,p,' + SHEET_TX + '!$C:$C,"Đi vay",' + SHEET_TX + '!$N:$N,FALSE)-SUMIFS(' + SHEET_TX + '!$D:$D,' + SHEET_TX + '!$G:$G,p,' + SHEET_TX + '!$C:$C,"Trả nợ",' + SHEET_TX + '!$N:$N,FALSE))))');
     sum.getRange('J4:K').setNumberFormat('#,##0');
     sum.getRange('I3:K3').setFontWeight('bold');
+    if (sumOld) sum.getRange('A1:E1').setValues([['Tháng', 'Thu', 'Chi tiêu', 'Trả nợ vay', 'Còn lại']]).setFontWeight('bold'); // ghi sau cùng: lỡ dứt giữa chừng thì chạy lại vẫn sửa tiếp
   }
   // Xóa tab "Sheet1"/"Trang tính1" trống nếu có
   var first = ss.getSheets()[0];
