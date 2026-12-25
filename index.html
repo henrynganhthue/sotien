@@ -3704,9 +3704,9 @@ function floatHtml(P,o){
  var ids=[],by={};o.flList.forEach(function(x){if(!by[x.a.id]){by[x.a.id]=[];ids.push(x.a.id);}by[x.a.id].push(x);});
  return '<details class="kvd"><summary class="kv"><span><span class="ar"></span>Dời sang kỳ sau nhờ quẹt thẻ<small style="display:block">Phần chi tiêu ở trên thường quẹt thẻ. Bấm để xem từng hạng mục</small></span><b>+'+grp(o.fl)+'</b></summary>'+
   hint('Mỗi hạng mục: tiền còn được chi tới ngày lương × tỷ lệ hay quẹt thẻ.')+top.map(function(x){return sub(nm(x),grp(x.amt),(x.own?'còn ':'ước còn ')+grp(x.left)+(x.cut?'*':'')+' × '+pc(x.r)+(x.few?'<br>Ít dữ liệu nên lấy mức chung':''));}).join('')+
-  (rest.length?sub(rest.length+' hạng mục khác',grp(rest.reduce(function(s,x){return s+x.amt;},0)),rest.map(function(x){return nm(x)+' '+grp(x.amt);}).join(', ')):'')+
+  (rest.length?sub(rest.length+' hạng mục khác',grp(rest.reduce(function(s,x){return s+x.amt;},0)),rest.map(function(x){return nm(x)+' '+grp(x.amt)+(x.cut?'*':'');}).join(', ')):'')+
   f.skip.map(function(x){return sub('Trừ phần của '+esc(x.name),'−'+grp(x.amt),x.why);}).join('')+
-  (top.some(function(x){return x.cut;})?hint('* Đã giảm bớt vì phần còn được chi của cả nhóm ít hơn tổng các mức riêng cộng lại.'):'')+
+  (rows.some(function(x){return x.cut;})?hint('* Đã giảm bớt vì phần còn được chi của cả nhóm ít hơn tổng các mức riêng cộng lại.'):'')+
   (zero.length?hint('Hầu như không quẹt thẻ nên không tính: '+zero.map(nm).join(', ')+'.'):'')+
   more('Từng thẻ trả ngày nào',ids.map(function(id){var l=by[id].slice().sort(function(x,y){return x.by<y.by?-1:1;});return sub(esc(l[0].a.name),grp(l.reduce(function(s,x){return s+x.amt;},0)),l.map(function(x){return grp(x.amt)+' trả bằng lương '+fmtDM(x.pay)+', chậm nhất '+fmtDM(x.by);}).join('<br>'));}).join(''))+
   more('Tỷ lệ quẹt thẻ lấy từ đâu',f.ps.map(function(p){return sub('Kỳ '+fmtDM(p.lo)+' tới '+fmtDM(p.hi),grp(p.card),p.all>0?'quẹt thẻ '+pc(p.card/p.all)+' của '+grp(p.all)+' đã chi':'không có khoản chi');}).join('')+
