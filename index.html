@@ -219,7 +219,7 @@ button.kv{width:100%;text-align:left}
 .kv.bsub>span:first-child{color:var(--ink)}
 .kv.bsub small{display:block;color:var(--ink3);font-size:12px;font-variant-numeric:tabular-nums}
 .kv.bsub b{font-weight:500;white-space:nowrap}
-.kvd{border-bottom:1px solid var(--line)}.kvd>summary{list-style:none;cursor:pointer;border-bottom:0}.kvd>summary::-webkit-details-marker{display:none}.kvd .ar::before{content:'▸';display:inline-block;width:16px;color:var(--ink3);font-size:12px}.kvd[open] .ar::before{content:'▾'}.kvd .hint{margin:0;padding:8px 14px 4px 30px}
+.kvd{border-bottom:1px solid var(--line)}.kvd>summary{list-style:none;cursor:pointer;border-bottom:0}.kvd>summary::-webkit-details-marker{display:none}.kvd .ar::before{content:'▸';display:inline-block;width:16px;color:var(--ink3);font-size:12px}.kvd[open]>summary .ar::before{content:'▾'}.kvn{border-bottom:0;border-top:1px solid var(--line);margin-left:16px}.kvd .hint{margin:0;padding:8px 14px 4px 30px}
 .kv.bhd>span:first-child,.kv.bft>span:first-child{color:var(--ink2)}
 .empty.sm{padding:10px 14px 10px 30px;font-size:13.5px;text-align:left}
 .row small{display:block}
@@ -330,7 +330,7 @@ textarea{min-height:72px;resize:vertical}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2.10.3';
+var APP_VERSION='2.10.4';
 var GS_CODE=`/**
  * SỔ TIỀN – mã Apps Script đồng bộ app với Google Sheets
  *
@@ -1169,7 +1169,8 @@ function subGuide(){
   '<h3>5k. Bản 2.10</h3><p><b>Tổng quan</b>: bấm một dòng ngân sách để xem đã chi vào hạng mục nào, khoản nào. Số dư chỉ hiện tiền mặt, ngân hàng, thẻ tín dụng từ 500.000 trở lên; còn lại bấm Xem thêm. Ghim tối đa 4 mục của trang Khác lên đây: Khác → Chọn mục ghim. <b>Màn ghi</b>: bàn phím số có phím 000, giữ phím xóa để xóa hết; các nút ghi nhanh đã ghim nằm ngay dưới số tiền. <b>Sự kiện</b> (mở từ Báo cáo hoặc Khác): tổng chi từng chuyến đi, dịp lễ; đổi tên, gộp, và tự gắn sự kiện cho khoản mới tới một ngày. <b>Lịch sử</b> xem được theo Kỳ lương, luôn tính theo ngày ghi nên có thể lệch Báo cáo khi có khoản tính sang kỳ khác. <b>Sắp xếp</b>: mọi danh sách giao dịch có nút xếp theo Thời gian (mới nhất trước) hoặc Số tiền (lớn tới nhỏ).</p>'+
   '<h3>5l. Bản 2.10.1</h3><p><b>Kế hoạch trả nợ</b>: khung vàng không còn nhắc trả hết thẻ khi nợ thẻ chưa quá hạn. App chia nợ thẻ theo ngày tới hạn: phần tới hạn trước ngày lương chừa đủ từ tiền đang có, phần sau ngày lương để lương các kỳ đó trả và chỉ chừa phần thiếu, rồi cho biết còn nạp quỹ khẩn cấp được bao nhiêu.</p>'+
   '<h3>5m. Bản 2.10.2</h3><p><b>Kế hoạch trả nợ</b> gộp hai bảng tính tiền thành một ở đầu trang: tiền đang có trừ chi tiêu, trả vay, thẻ tới ngày lương thì còn dư hay hụt bao nhiêu. <b>Thẻ có trả góp</b>: vào thẻ → Thông số thẻ, nhập gốc mỗi kỳ và số kỳ còn lại; app tự chia từng kỳ góp vào đúng sao kê, không bắt chừa tiền cho các kỳ sau quá sớm. Số kỳ tự giảm khi qua ngày sao kê.</p>'+
-  '<h3>5n. Bản 2.10.3</h3><p><b>Kế hoạch trả nợ</b>: khi bị hụt, app tính thêm phần chi tiêu anh thường quẹt thẻ, vì phần đó tới kỳ lương sau mới phải trả. Bảng tách rõ tiền mặt tới ngày lương còn hay hụt, và tính cả phần thẻ phải trả ở các kỳ sau thì thiếu bao nhiêu. Bấm dòng <b>Dời sang kỳ sau nhờ quẹt thẻ</b> để xem từng thẻ, kỳ lương trả và cách ước tính. Mức quẹt thẻ ước tính thấp, theo số ngày cuối kỳ tương ứng của tối đa 6 kỳ lương trước (cần ít nhất 3 kỳ). Không tính thẻ đang quá hạn, thẻ chưa khai ngày sao kê hoặc hạn mức, và phần vượt quá 85% hạn mức.</p>'+
+  '<h3>5n. Bản 2.10.3</h3><p><b>Kế hoạch trả nợ</b>: khi bị hụt, app tính thêm phần chi tiêu anh thường quẹt thẻ, vì phần đó tới kỳ lương sau mới phải trả. Bảng tách rõ tiền mặt tới ngày lương còn hay hụt, và tính cả phần thẻ phải trả ở các kỳ sau thì thiếu bao nhiêu. Bấm dòng <b>Dời sang kỳ sau nhờ quẹt thẻ</b> để xem chi tiết. Cần ít nhất 3 kỳ lương trước để ước tính. Không tính thẻ đang quá hạn, thẻ chưa khai ngày sao kê hoặc hạn mức, và phần vượt quá 85% hạn mức.</p>'+
+  '<h3>5o. Bản 2.10.4</h3><p><b>Kế hoạch trả nợ</b>: số tiền dời sang kỳ sau nhờ quẹt thẻ nay tính theo từng hạng mục: tiền còn được chi nhân với tỷ lệ hay quẹt thẻ của hạng mục đó ở tối đa 6 kỳ lương trước. Bấm dòng <b>Dời sang kỳ sau nhờ quẹt thẻ</b> để xem từng hạng mục, mở thêm để xem từng thẻ trả ngày nào.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -3623,22 +3624,43 @@ function cardPlanRows(P){
    - tới hạn trước ngày lương: chừa đủ từ tiền đang có;
    - tới hạn sau ngày lương: gộp mọi thẻ theo từng kỳ lương, lấy tiền dư các kỳ đó trả lần lượt (dư thì chuyển sang kỳ sau), chỉ chừa phần thiếu.
    Tiền dư một kỳ = lương − trả vay − ngân sách − khoản định kỳ chi từ quỹ mà quỹ không đủ. Không trừ khoản nạp quỹ: trả thẻ trước rồi mới nạp quỹ. */
-/* Phần ngân sách còn lại thường quẹt thẻ, tới hạn sau ngày lương. Ước tính thấp: trong đúng số ngày cuối kỳ như vậy của tối đa 6 kỳ trước, lấy mức nhỏ hơn giữa
-   số tiền quẹt thẻ và tỷ lệ quẹt thẻ nhân ngân sách còn lại (đều ở phân vị 1/4). Chưa đủ 3 kỳ thì không ước tính.
-   Chia cho từng thẻ theo mức đã dùng, rồi chia đều theo ngày để biết rơi vào sao kê nào. Bỏ thẻ quá hạn, chưa khai ngày sao kê hoặc hạn mức; chỉ quẹt tới 85% hạn mức. Phần của thẻ bị bỏ không dồn sang thẻ khác.
-   out.info: số liệu để hiện chi tiết (các kỳ đã so, hai mức thấp, phần không tính và lý do). */
+/* Chia phần còn được chi tới ngày lương cho từng hạng mục: v = mã hạng mục → số tiền (tròn nghìn), own = có mức riêng, cut = mức riêng bị thu nhỏ. hs: {near, all} = mục ngân sách → hạng mục → số đã chi ở các kỳ trước.
+   Hạng mục có mức riêng: mức còn lại (đã vượt thì 0), thu nhỏ theo tỷ lệ nếu cộng lại quá phần còn của mục. Phần còn lại của mục chia cho các hạng mục không có mức riêng theo số đã chi các kỳ trước.
+   Hạng mục mặc định chi từ quỹ không tính mức riêng vì không dùng ngân sách này. */
+function leftByCat(cy,st,hs){
+ var sr=spendReserve(cy,st),left={},own={},v={},cut={},spent={};Object.keys(st.cats).forEach(function(k){if(k!=='NO')Object.keys(st.cats[k]).forEach(function(id){spent[id]=(spent[id]||0)+st.cats[k][id];});});
+ Object.keys(st.cap.items).forEach(function(id){var c=catById(id),k=catSec(c);if(k==='NO'||catFund(c))return;own[id]=1;(left[k]||(left[k]={}))[id]=Math.max(0,st.cap.items[id]-(spent[id]||0));});
+ var sum=function(o){return Object.keys(o||{}).reduce(function(s,k){return s+o[k];},0);},add=function(id,x){if(x>0)v[id]=(v[id]||0)+x;};
+ var share=function(x,secs){if(!(x>0))return;[[hs.near,1],[hs.all,1],[hs.near,0],[hs.all,0]].some(function(q){var w={};secs.forEach(function(k){var h=q[0][k]||{};Object.keys(h).forEach(function(id){var c=catById(id);if((q[1]&&own[id])||(c&&(c.archived||catFund(c))))return;w[id]=(w[id]||0)+h[id];});});var tw=sum(w);if(!(tw>0))return false;Object.keys(w).forEach(function(id){add(id,x*w[id]/tw);});return true;});};
+ var fill=function(x,k){var l=left[k]||{},t=sum(l),f=t>x?x/t:1;Object.keys(l).forEach(function(id){add(id,l[id]*f);if(f<0.999)cut[id]=1;});share(x-t*f,[k]);};
+ if(sr.floor){var keep=own;own={};share(sr.need,['TY']);own=keep;Object.keys(left.TY||{}).forEach(function(id){delete own[id];});}else fill(sr.need,'TY'); /* Thiết yếu đã chi gần hết trần: mức tối thiểu lấy theo các kỳ trước nên chia hết theo các kỳ trước */
+ var gl={};GROUPS.forEach(function(g){var k=g[0],cap=st.cap.groups[k]||0;gl[k]=cap>0?Math.max(0,cap-(st.groups[k]||0)):sum(left[k]);});
+ var tg=sum(gl),fg=tg>sr.flex?sr.flex/tg:1;Object.keys(gl).forEach(function(k){fill(gl[k]*fg,k);});share(sr.flex-tg*fg,GROUPS.map(function(g){return g[0];}));
+ Object.keys(v).forEach(function(id){v[id]=Math.floor(v[id]/1000+1e-6)*1000;});return {v:v,own:own,cut:cut};
+}
+/* Phần ngân sách còn lại thường quẹt thẻ, tới hạn sau ngày lương: cộng từng hạng mục (còn được chi × tỷ lệ hay quẹt thẻ).
+   Tỷ lệ của hạng mục = trung vị các kỳ có chi hạng mục đó trong tối đa 6 kỳ trước, tròn 1%; chi ở dưới 2 kỳ thì lấy tỷ lệ chung ở phân vị 1/4. Chưa đủ 3 kỳ thì không ước tính.
+   Chia cho từng thẻ theo mức hạng mục đó đã dùng, rồi chia đều theo ngày để biết rơi vào sao kê nào. Bỏ thẻ quá hạn, chưa khai ngày sao kê hoặc hạn mức; chỉ quẹt tới 85% hạn mức. Phần của thẻ bị bỏ không dồn sang thẻ khác.
+   out.info: số liệu để hiện chi tiết: ps (các kỳ đã so), rows (từng hạng mục), qr (tỷ lệ chung), skip (phần không tính và lý do). Tổng rows − tổng skip = tổng out. */
 function cardFloat(P){
- var td=todayStr(),n=dayDiff(td,P.payday),ps=fullPrev(cycleAt(td),6),out=[];if(ps.length<3||!(n>0)||!(P.spendRes>0))return out;
- var w={},sum=ps.map(function(p){var lo=addDays(p.to,1-n);return {lo:lo<p.from?p.from:lo,hi:p.to,card:0,all:0};});
- liveTx().forEach(function(t){if(t.type!=='expense'||t.fundId||txNeed(t)==='NO')return;var a=accById(t.accountId);for(var i=0;i<sum.length;i++)if(t.date>=sum[i].lo&&t.date<=sum[i].hi){sum[i].all+=t.amount;if(a&&a.type==='credit'){sum[i].card+=t.amount;w[a.id]=(w[a.id]||0)+t.amount;}return;}});
- var qa=quant(sum.map(function(x){return x.card;}),0.25),qr=quant(sum.map(function(x){return x.all>0?x.card/x.all:0;}),0.25),est=Math.min(qa,P.spendRes*qr);out.info={n:n,ps:sum,qa:qa,qr:qr,skip:[]};
- var tw=Object.keys(w).reduce(function(s,k){return s+w[k];},0);if(!(est>0)||!(tw>0))return out;
- var skip=function(a,v,why){v=Math.round(v);if(v>0)out.info.skip.push({name:a.name,amt:v,why:why});};
- cards(true).forEach(function(a){if(!w[a.id])return;var c=a.card||{},sh=est*w[a.id]/tw;if(a.archived)return skip(a,sh,'thẻ đã ẩn');if(!cardReady(a))return skip(a,sh,'chưa khai ngày sao kê');if(!(c.limit>0))return skip(a,sh,'chưa khai hạn mức');
+ var td=todayStr(),cy=cycleAt(td),n=dayDiff(td,P.payday),ps=fullPrev(cy,6),out=[];if(ps.length<3||!(n>0)||!(P.spendRes>0))return out;
+ var w={},wc={},hs={near:{},all:{}},pc={},sum=ps.map(function(p){return {lo:p.from,hi:p.to,near:addDays(p.to,1-n),card:0,all:0};});
+ var inc=function(o,k,x){o[k]=(o[k]||0)+x;};
+ liveTx().forEach(function(t){if(t.type!=='expense'||t.fundId||txNeed(t)==='NO')return;for(var i=0;i<sum.length;i++){var p=sum[i];if(t.date<p.lo||t.date>p.hi)continue;
+  var a=accById(t.accountId),id=t.categoryId||'none',k=txSec(t),q=pc[id]||(pc[id]={}),e=q[i]||(q[i]={card:0,all:0});p.all+=t.amount;e.all+=t.amount;inc(hs.all[k]||(hs.all[k]={}),id,t.amount);if(t.date>=p.near)inc(hs.near[k]||(hs.near[k]={}),id,t.amount);
+  if(a&&a.type==='credit'){p.card+=t.amount;e.card+=t.amount;inc(w,a.id,t.amount);inc(wc[id]||(wc[id]={}),a.id,t.amount);}return;}});
+ var r100=function(x){return Math.round(x*100)/100;},qr=r100(quant(sum.map(function(x){return x.all>0?x.card/x.all:0;}),0.25)),lb=leftByCat(cy,budgetStatus(cy),hs),left=lb.v,info=out.info={ps:sum,qr:qr,rows:[],skip:[]};
+ var per={};Object.keys(left).forEach(function(id){if(!(left[id]>0))return;var q=pc[id]||{},l=Object.keys(q).map(function(i){return q[i].all>0?q[i].card/q[i].all:0;}),few=l.length<2,r=few?qr:r100(quant(l,0.5)),amt=Math.round(left[id]*r);
+  info.rows.push({id:id,left:left[id],r:r,few:few,amt:amt,own:!!lb.own[id],cut:!!lb.cut[id]});if(!(amt>0))return;
+  var u=wc[id]||w,tu=Object.keys(u).reduce(function(s,k){return s+u[k];},0);Object.keys(u).forEach(function(k){inc(per,k,amt*u[k]/tu);});});
+ info.rows.sort(function(x,y){return y.amt-x.amt||y.left-x.left;});
+ var skip=function(a,v,why){v=Math.round(v);if(v>0)info.skip.push({name:a.name,amt:v,why:why});};
+ cards(true).forEach(function(a){if(!per[a.id])return;var c=a.card||{},sh=per[a.id];if(a.archived)return skip(a,sh,'thẻ đã ẩn');if(!cardReady(a))return skip(a,sh,'chưa khai ngày sao kê');if(!(c.limit>0))return skip(a,sh,'chưa khai hạn mức');
   var debt=cardDebtNow(a),st=cardStatus(a);if(!st.none&&debt>0&&st.left>0&&st.daysLeft<0)return skip(a,sh,'thẻ đang quá hạn');
   var amt=Math.min(sh,Math.max(0,c.limit*0.85-debt));skip(a,sh-amt,'vượt 85% hạn mức');if(!(amt>0))return;
   var base=stmtBase(a),first=base>td||st.actual&&st.calc===td?addDays(base,1):td,by={},pre=0; /* hôm nay là ngày sao kê mà chưa có số ngân hàng: khoản quẹt hôm nay vẫn vào sao kê này */for(var i=0;i<n;i++){var d=addDays(td,i);var k=payByDate(dueOf(c,nextStmt(c,d<first?first:d)));if(k>=P.payday)by[k]=(by[k]||0)+1;else pre++;}skip(a,amt*pre/n,'phải trả trước ngày lương');
   Object.keys(by).forEach(function(k){var v=Math.round(amt*by[k]/n);if(v>0)out.push({a:a,amt:v,by:k});});});
+ var tot=function(l){return l.reduce(function(s,x){return s+x.amt;},0);},big=out.reduce(function(m,x){return !m||x.amt>m.amt?x:m;},null);if(big)big.amt+=tot(info.rows)-tot(info.skip)-tot(out); /* lệch vài đồng do làm tròn: dồn vào khoản lớn nhất để cộng tay khớp */
  return out;
 }
 function cardSetAside(P){
@@ -3675,15 +3697,19 @@ function splitText(P,o){
  if(o.net>-1e5)return t+' Số còn lại cộng với lương các kỳ sau '+(o.net<0?'gần đủ':'đủ')+' trả tiền thẻ.';
  return t+(o.flLater>0?(o.pre<=-1e5?' Tính cả':' Nhưng tính cả')+' tiền thẻ phải trả ở các kỳ lương sau thì thiếu khoảng '+upTr(-o.net)+'.':'')+(lim>=1e5?' Muốn khỏi thiếu, từ nay tới ngày lương chi khoảng '+dnTr(lim)+' thay vì '+mil(P.spendRes)+', kể cả quẹt thẻ.':' Tiền đang có không đủ trả nợ, kể cả khi chưa chi tiêu gì.');
 }
-/* Dòng "Dời sang kỳ sau nhờ quẹt thẻ": bấm vào để xem từng thẻ, kỳ lương trả và cách ước tính */
+/* Dòng "Dời sang kỳ sau nhờ quẹt thẻ": bấm vào để xem từng hạng mục; mở thêm để xem từng thẻ trả ngày nào và các kỳ đã so */
 function floatHtml(P,o){
- var f=o.flInfo,pc=function(v){return String(Math.round(v*1000)/10).replace('.',',')+'%';},sub=function(l,v,sm){return '<div class="kv bsub"><span>'+l+(sm?'<small>'+sm+'</small>':'')+'</span><b>'+v+'</b></div>';},hint=function(t){return '<p class="hint">'+t+'</p>';};
+ var f=o.flInfo,pc=function(v){return Math.round(v*100)+'%';},sub=function(l,v,sm){return '<div class="kv bsub"><span>'+l+(sm?'<small>'+sm+'</small>':'')+'</span><b>'+v+'</b></div>';},hint=function(t){return '<p class="hint">'+t+'</p>';},more=function(t,h){return '<details class="kvd kvn"><summary class="kv"><span><span class="ar"></span>'+t+'</span></summary>'+h+'</details>';};
+ var nm=function(x){var c=catById(x.id);return esc(c?c.name:'Chưa chọn hạng mục');},rows=f.rows.filter(function(x){return x.amt>0;}),top=rows.slice(0,rows.length>6?5:6),rest=rows.slice(top.length),zero=f.rows.filter(function(x){return !x.amt;}).slice(0,3);
  var ids=[],by={};o.flList.forEach(function(x){if(!by[x.a.id]){by[x.a.id]=[];ids.push(x.a.id);}by[x.a.id].push(x);});
- return '<details class="kvd"><summary class="kv"><span><span class="ar"></span>Dời sang kỳ sau nhờ quẹt thẻ<small style="display:block">Phần chi tiêu ở trên thường quẹt thẻ, ước tính thấp. Bấm để xem chi tiết</small></span><b>+'+grp(o.fl)+'</b></summary>'+
-  hint('Sẽ quẹt từ nay tới ngày lương:')+ids.map(function(id){var l=by[id].slice().sort(function(x,y){return x.by<y.by?-1:1;});return sub(esc(l[0].a.name),grp(l.reduce(function(s,x){return s+x.amt;},0)),l.map(function(x){return grp(x.amt)+' trả bằng lương '+fmtDM(x.pay)+', chậm nhất '+fmtDM(x.by);}).join('<br>'));}).join('')+
-  (f.skip.length?hint('Không tính vào số dời:')+f.skip.map(function(x){return sub(esc(x.name),grp(x.amt),x.why);}).join(''):'')+
-  hint('Đã quẹt thẻ trong '+f.n+' ngày cuối của '+f.ps.length+' kỳ lương trước:')+f.ps.map(function(p){return sub(fmtDM(p.lo)+' tới '+fmtDM(p.hi),grp(p.card),p.all>0?pc(p.card/p.all)+' của '+grp(p.all)+' đã chi':'không có khoản chi');}).join('')+
-  '<p class="hint" style="padding-bottom:12px">Xếp các kỳ từ ít tới nhiều, app lấy mức ở khoảng 1/4 phía thấp: '+grp(Math.round(f.qa))+', hoặc '+pc(f.qr)+' của '+grp(P.spendRes)+' còn được chi, tức '+grp(Math.round(P.spendRes*f.qr))+'. Số nhỏ hơn được dùng. Không gồm khoản chi từ quỹ.</p></details>';
+ return '<details class="kvd"><summary class="kv"><span><span class="ar"></span>Dời sang kỳ sau nhờ quẹt thẻ<small style="display:block">Phần chi tiêu ở trên thường quẹt thẻ. Bấm để xem từng hạng mục</small></span><b>+'+grp(o.fl)+'</b></summary>'+
+  hint('Mỗi hạng mục: tiền còn được chi tới ngày lương × tỷ lệ hay quẹt thẻ.')+top.map(function(x){return sub(nm(x),grp(x.amt),(x.own?'còn ':'ước còn ')+grp(x.left)+' × '+pc(x.r)+(x.cut?'<br>Đã giảm cho vừa phần còn được chi của cả nhóm':'')+(x.few?'<br>Ít dữ liệu nên lấy mức chung':''));}).join('')+
+  (rest.length?sub(rest.length+' hạng mục khác',grp(rest.reduce(function(s,x){return s+x.amt;},0)),rest.map(function(x){return nm(x)+' '+grp(x.amt);}).join(', ')):'')+
+  f.skip.map(function(x){return sub('Trừ phần của '+esc(x.name),'−'+grp(x.amt),x.why);}).join('')+
+  (zero.length?hint('Hầu như không quẹt thẻ nên không tính: '+zero.map(nm).join(', ')+'.'):'')+
+  more('Từng thẻ trả ngày nào',ids.map(function(id){var l=by[id].slice().sort(function(x,y){return x.by<y.by?-1:1;});return sub(esc(l[0].a.name),grp(l.reduce(function(s,x){return s+x.amt;},0)),l.map(function(x){return grp(x.amt)+' trả bằng lương '+fmtDM(x.pay)+', chậm nhất '+fmtDM(x.by);}).join('<br>'));}).join(''))+
+  more('Tỷ lệ quẹt thẻ lấy từ đâu',f.ps.map(function(p){return sub('Kỳ '+fmtDM(p.lo)+' tới '+fmtDM(p.hi),grp(p.card),p.all>0?'quẹt thẻ '+pc(p.card/p.all)+' của '+grp(p.all)+' đã chi':'không có khoản chi');}).join('')+
+   hint('Tỷ lệ của từng hạng mục là mức ở giữa của những kỳ trên có chi hạng mục đó, nên một kỳ quẹt nhiều bất thường ít làm lệch. Hạng mục mới chi ở 1 kỳ hoặc chưa chi kỳ nào thì lấy mức chung khá thấp: '+pc(f.qr)+'. Hạng mục không đặt mức riêng thì chia phần còn lại của nhóm theo số đã chi các kỳ trước. Không gồm khoản chi từ quỹ.'))+'</details>';
 }
 function cashPlanHtml(P,o,m,E,Et){
  var needEm=Et>0&&E<Et,sal=budget().salary>0;var t;
