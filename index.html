@@ -1479,11 +1479,12 @@ function cardForm(a){
   if(iP<0||iN<0||iN>60)return toast('Số kỳ trả góp phải từ 0 đến 60',true),false;
   if((iP>0)!==(iN>0))return toast('Trả góp: nhập cả số tiền mỗi kỳ và số kỳ còn lại',true),false;
   var now=nowIso();var obj=isNew?{id:uid(),type:'credit',openingBalance:-(v.debt||0),inTotal:true,archived:false,createdAt:now,sortOrder:S.accounts.length}:a;
+  var old={name:obj.name,icon:obj.icon,updatedAt:obj.updatedAt,card:obj.card};
   obj.name=v.name;obj.icon=v.icon||'💳';obj.updatedAt=now;
   obj.card=Object.assign({},c,{since:v.since||todayStr(),limit:v.limit,stmtDay:Math.round(v.stmtDay),dueDay:Math.round(v.dueDay),issueDate:v.issueDate||'',annualFee:v.annualFee,feeWaiverMin:v.feeWaiverMin,cbPeriod:v.cbPeriod,cbCap:v.cbCap,cbMin:v.cbMin,apr:v.apr,note:v.note,rules:(c.rules||[])});
   setInst(obj,iP,iN);
   if(isNew)S.accounts.push(obj);
-  return DBX.put('accounts',obj).then(function(){toast('Đã lưu thẻ');UI.cardId=obj.id;UI.sub='card';render();scheduleAutoSync();});
+  return DBX.put('accounts',obj).then(function(){toast('Đã lưu thẻ');UI.cardId=obj.id;UI.sub='card';render();scheduleAutoSync();},function(e){if(isNew)S.accounts=S.accounts.filter(function(x){return x!==obj;});else Object.assign(obj,old);throw e;}); /* ghi hỏng: trả lại như cũ */
  }});
 }
 /* Ghi khoản trả góp còn n kỳ, kỳ đầu là kỳ sao kê tới */
@@ -3635,9 +3636,9 @@ function cardSetAside(P){
  if(after.length){
   if(!(b.salary>0))o.later=o.after; /* chưa khai lương: không ước tính được, chừa đủ */
   else{var last=after.reduce(function(x,y){return y.by>x?y.by:x;},'');var dues=function(to){return loanDues(to).reduce(function(s,x){return s+x.amt;},0);};
-   var from=P.payday,paid=dues(addDays(from,-1)),run=0;
-   for(var k=0;k<12&&from<=last;k++){var next=payOnOrAfter(addDays(from,15));if(k===0&&cy.late)next=payOnOrAfter(addDays(cy.to,15));if(next<=from)next=addDays(from,30);var to=addDays(next,-1);
-    var all=dues(to),loan=all-paid;paid=all;var sh=fundShort(from,to);
+   var from=P.payday,paid=dues(addDays(from,-1)),run=0,far=addDays(td,395),loan0=0;
+   for(var k=0;k<62&&from<=last;k++){var next=payOnOrAfter(addDays(from,15));if(k===0&&cy.late)next=payOnOrAfter(addDays(cy.to,15));if(next<=from)next=addDays(from,30);var to=addDays(next,-1);
+    var loan;if(to<=far){var all=dues(to);loan=all-paid;paid=all;loan0=loan;}else loan=loan0; /* lịch vay chỉ có 400 ngày tới: xa hơn lấy như kỳ trước */var sh=fundShort(from,to);
     var card=after.reduce(function(s,x){return s+(x.by>=from&&x.by<=to?x.amt:0);},0);var spare=b.salary-loan-b.need-b.flex-sh;
     run+=spare-card;o.later=Math.max(o.later,-run);o.cycles.push({from:from,loan:loan,short:sh,spare:spare,card:card,run:run});from=next;}}}
  o.cash=m.liquid-m.funds;o.set=o.before+o.later;o.max=Math.round(o.cash-P.spendRes-P.loanRes-o.hot-o.short-o.set);
@@ -3663,7 +3664,7 @@ function cashPlanHtml(P,o,m,E,Et){
   kv(o.max<0?'= Hụt':'= Còn dư','<span class="'+(o.max<0?'exp':'inc')+'">'+grp(Math.abs(o.max))+'</span>')+'</div>';
  if(!o.cycles.length)return h;
  var plan=liveFunds().reduce(function(s,f){return s+(f.kind!=='emergency'&&f.perCycle>0?f.perCycle:0);},0),c0=o.cycles[0],left0=Math.max(0,c0.spare-c0.card),bal=0; /* bal: dư chuyển sang kỳ sau; kỳ thiếu thì phần chừa hôm nay bù nên kỳ sau tính lại từ 0 */
- return h+'<details class="fold"><summary>Lương các kỳ tới trả thẻ thế nào</summary><div class="card">'+o.cycles.map(function(c){var cr=Math.max(0,bal);bal=cr+c.spare-c.card;var e=bal;return kv('Kỳ lương '+fmtDM(c.from)+(e<0?': thiếu':': còn'),grp(Math.abs(e)),(c.spare<0?'Thiếu sẵn ':'Dư ')+grp(Math.abs(c.spare))+' sau khi trả vay '+grp(c.loan)+(c.short?', bù quỹ '+grp(c.short):'')+' và chi đúng ngân sách'+(cr>0?', cộng dư kỳ trước '+grp(cr):'')+'<br>'+(c.card?'Trả thẻ '+grp(c.card):'Không có thẻ tới hạn'));}).join('')+'</div>'+
+ return h+'<details class="fold"><summary>Lương các kỳ tới trả thẻ thế nào</summary><div class="card">'+o.cycles.slice(0,12).map(function(c){var cr=Math.max(0,bal);bal=cr+c.spare-c.card;var e=bal;return kv('Kỳ lương '+fmtDM(c.from)+(e<0?': thiếu':': còn'),grp(Math.abs(e)),(c.spare<0?'Thiếu sẵn ':'Dư ')+grp(Math.abs(c.spare))+' sau khi trả vay '+grp(c.loan)+(c.short?', bù quỹ '+grp(c.short):'')+' và chi đúng ngân sách'+(cr>0?', cộng dư kỳ trước '+grp(cr):'')+'<br>'+(c.card?'Trả thẻ '+grp(c.card):'Không có thẻ tới hạn'));}).join('')+'</div>'+
   (plan>0&&left0<plan?'<p class="hint">Kỳ lương '+fmtDM(c0.from)+' trả thẻ xong còn khoảng '+dnTr(left0)+' để nạp các quỹ, ít hơn mức dự định '+mil(plan)+'.</p>':'')+'<p class="hint">Thẻ chỉ được miễn lãi khi các kỳ sao kê trước đã trả đủ.</p></details>';
 }
 /* Một câu trên phần Trả trước khoản vay */
