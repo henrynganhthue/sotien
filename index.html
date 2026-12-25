@@ -211,6 +211,7 @@ pre.code{font-family:var(--mono);font-size:12px;white-space:pre;overflow-x:auto;
 .kv b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;min-width:min-content} /* min-content: số, ngày không bị ép hẹp rồi cắt mất đuôi */
 .card>.kv:last-child{border-bottom:0}
 button.kv{width:100%;text-align:left}
+.bcard{margin-top:10px} .kv.btot>span:first-child{color:var(--ink);font-weight:600}
 .kv.bx .bx-ic{font-style:normal;display:inline-block;width:16px;color:var(--ink3);font-size:12px}
 .bsub-wrap{background:var(--surface2);border-bottom:1px solid var(--line)}
 .kv.bsub{padding:8px 14px 8px 30px;font-size:14px;border-bottom:1px solid var(--line)}
@@ -307,7 +308,7 @@ textarea{min-height:72px;resize:vertical}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2.9.2';
+var APP_VERSION='2.9.3';
 var GS_CODE=`/**
  * SỔ TIỀN – mã Apps Script đồng bộ app với Google Sheets
  *
@@ -1127,6 +1128,7 @@ function subGuide(){
   '<h3>5f. Bản 2.7</h3><p><b>Báo cáo</b> tách bốn ô: Thu, Chi tiêu (không gồm trả nợ vay), Trả nợ vay (gốc và lãi), Còn lại. Bấm Trả nợ vay để xem từng khoản vay; bấm Còn lại để xem phần thiếu lấy từ đâu hoặc phần dư đi đâu. Trả gốc làm nợ giảm nên Còn lại âm chưa chắc là nghèo đi: xem dòng "Nếu không tính phần gốc". Khung so với trần dùng mức ngân sách hiện nay, không tính khoản chi từ quỹ. Vuốt sang phải để xem kỳ trước, sang trái để xem kỳ sau.</p>'+
   '<h3>5g. Bản 2.8</h3><p><b>Báo cáo theo kỳ lương</b>: mở Báo cáo là thấy kỳ từ ngày nhận lương tới trước ngày lương sau, kể cả các kỳ cũ; Tháng, Quý, Năm vẫn theo lịch, Tùy chọn và Tất cả nằm trong nút Khác. Ô Còn lại của kỳ hiện tại có thêm số sau khi trả các khoản vay tới hạn trước ngày lương. Màn Ngân sách và Báo cáo dùng chung cách chia kỳ. <b>Kế hoạch trả nợ, Dự báo</b>: khi Thiết yếu đã chi từ 90% trần trở lên, app vẫn giữ lại một mức Thiết yếu tối thiểu tới ngày lương, tính từ những ngày cuối kỳ của 12 kỳ trước.</p>'+
   '<h3>5h. Bản 2.9</h3><p><b>Khi quỹ không đủ tiền</b>: phần quỹ thiếu không trừ vào Còn được tiêu linh hoạt, mà hiện riêng ngay bên dưới ở mục <b>Quỹ thiếu cần bù</b>: thiếu bao nhiêu, nạp từ đâu, ngày nào dự kiến bù đủ. Chữ đỏ là chưa có khoản nạp, nạp không đủ bù, hoặc bù xong rồi lại thiếu. <b>Quỹ không cho âm</b> (Sửa quỹ → Khi quỹ không đủ tiền; quỹ Du lịch và mua sắm lớn mặc định chọn cách này): khoản chi vượt số quỹ đang có được tách làm hai lúc lưu, quỹ trả tới 0, phần còn lại tính vào ngân sách kỳ theo nhóm của hạng mục. Hai phần vẫn là một khoản: bấm vào phần nào cũng mở cả khoản với tổng số tiền, sửa hoặc xóa là cả hai. Nạp quỹ sau đó không đổi các khoản đã tách. Trên Google Sheets khoản này là hai dòng, ghi chú có dấu [2 phần của một khoản …]; sửa qua ChoNhap thì Số tiền là tổng hai phần. Tab ChoNhap, Hành động <code>quỹ</code>, nhận thêm khóa <code>strict</code> (true/false).</p>'+
+  '<h3>5i. Bản 2.9.3</h3><p>Màn <b>Ngân sách kỳ lương</b> tách Linh hoạt, Thiết yếu, Trả nợ vay thành ba khung riêng, và thêm khung <b>Quỹ trong kỳ này</b>: đã nạp, đã rút, đã chi từ quỹ. Bấm vào từng dòng để xem từng khoản. Nạp quỹ không trừ vào Linh hoạt, chỉ trừ vào Tiền khả dụng thật.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -2329,7 +2331,10 @@ function subBudget(){
  var b=budget();var st=budgetStatus();var cy=st.cy;var sp0=sinkPerCycle();var tot=b.debt+b.need+b.flex+b.emergency+sp0;var U=usualSpend(cy);
  return subHeader('Ngân sách kỳ lương')+(b.salary?'':'<div class="notice">Chưa đặt mức ngân sách. Bấm Sửa mức ngân sách để nhập.</div>')+
   '<div class="prose"><p>Kỳ hiện tại: <b>'+fmtD(cy.from)+' – '+fmtD(cy.to)+'</b>'+(cy.first?' (kỳ đầu, mức ngân sách nhân '+String(Math.round(cy.factor*100))+'% theo '+cy.planDays+' ngày)':'')+(cy.late?'. Đã qua ngày lương dự kiến nhưng chưa ghi lương, kỳ tạm kéo dài tới hôm nay.':'')+(cyMixed(cy)?'<br>Kỳ này gồm cả khoản chi trước khi đặt ngân sách ('+fmtDM(S.settings.v2start)+').':'')+'</p></div>'+
-  (function(){var an=avgNeed(cy,3);var x=[];if(an)x.push('Thiết yếu trung bình '+an.n+' kỳ trước: <b>'+grp(an.avg)+'</b> / trần '+grp(st.cap.need)+'.');if(st.shiftIn||st.shiftOut||st.pending)x.push('Khoản đóng sát ngày lương tính theo kỳ áp dụng:'+(st.shiftIn?' từ kỳ khác +'+grp(st.shiftIn)+';':'')+(st.shiftOut?' sang kỳ khác −'+grp(st.shiftOut)+';':'')+(st.pending?' chờ kỳ sau −'+grp(st.pending)+';':''));return x.length?'<div class="prose"><p>'+x.join('<br>')+'</p></div>':'';})()+'<h2>Kỳ này</h2><p class="hint" style="margin-top:-4px">Bấm vào một mục để xem từng hạng mục: đã chi / được chi, kèm mức thường chi mỗi kỳ. Nhóm linh hoạt vượt mà tổng linh hoạt còn trong trần hiện màu cam (đang bù từ nhóm khác).</p><div class="card">'+'<div class="kv"><span>Linh hoạt</span><b class="'+(st.flex>st.cap.flex?'exp':'')+'">'+grp(st.flex)+' / '+grp(st.cap.flex)+'</b></div>'+GROUPS.map(function(g){var sp=st.groups[g[0]]||0,cp=st.cap.groups[g[0]]||0;if(g[0]==='phithe'&&!sp)return '';return budTop(g[0],'· '+g[1],sp,cp,U,st);}).join('')+budTop('TY','Thiết yếu',st.need,st.cap.need,U,st)+budTop('debt','Trả nợ vay theo lịch',st.debt,st.cap.debt,U,st)+(st.fund?budTop('fund','Chi từ quỹ (ngoài ngân sách)',st.fund,null,U,st):'')+(st.over?'<div class="kv"><span>Phần vượt quỹ, đã tính trong các mục trên</span><b>'+grp(st.over)+'</b></div>':'')+'</div>'+
+  (function(){var an=avgNeed(cy,3);var x=[];if(an)x.push('Thiết yếu trung bình '+an.n+' kỳ trước: <b>'+grp(an.avg)+'</b> / trần '+grp(st.cap.need)+'.');if(st.shiftIn||st.shiftOut||st.pending)x.push('Khoản đóng sát ngày lương tính theo kỳ áp dụng:'+(st.shiftIn?' từ kỳ khác +'+grp(st.shiftIn)+';':'')+(st.shiftOut?' sang kỳ khác −'+grp(st.shiftOut)+';':'')+(st.pending?' chờ kỳ sau −'+grp(st.pending)+';':''));return x.length?'<div class="prose"><p>'+x.join('<br>')+'</p></div>':'';})()+'<h2>Kỳ này</h2><p class="hint" style="margin-top:-4px">Bấm vào một mục để xem từng hạng mục: đã chi / được chi, kèm mức thường chi mỗi kỳ. Nhóm linh hoạt vượt mà tổng linh hoạt còn trong trần hiện màu cam (đang bù từ nhóm khác).</p><div class="card">'+'<div class="kv btot"><span>Linh hoạt</span><b class="'+(st.flex>st.cap.flex?'exp':'')+'">'+grp(st.flex)+' / '+grp(st.cap.flex)+'</b></div>'+GROUPS.map(function(g){var sp=st.groups[g[0]]||0,cp=st.cap.groups[g[0]]||0;if(g[0]==='phithe'&&!sp)return '';return budTop(g[0],'· '+g[1],sp,cp,U,st);}).join('')+'</div>'+
+  '<div class="card bcard">'+budTop('TY','Thiết yếu',st.need,st.cap.need,U,st)+'</div>'+
+  '<div class="card bcard">'+budTop('debt','Trả nợ vay theo lịch',st.debt,st.cap.debt,U,st)+'</div>'+
+  budFunds(cy,st,U)+
   closeList(cy)+'<h2>Mức mỗi kỳ</h2><div class="card">'+
   '<div class="kv"><span>Lương thực nhận</span><b>'+grp(b.salary)+'</b></div>'+
   '<div class="kv"><span>Trả nợ vay (dự kiến)</span><b>'+grp(b.debt)+'</b></div>'+
@@ -2344,6 +2349,17 @@ function subBudget(){
   '<div class="btnrow"><button class="btn" data-act="budget-edit">Sửa mức ngân sách</button><button class="btn" data-act="budget-phase">'+(b.phase==='payoff'?'Nợ thẻ đã về 0':'Quay lại giai đoạn trả thẻ')+'</button></div>'+
   '<p class="hint">Ngày lương dự kiến: '+b.payDay+' hằng tháng. Kỳ bắt đầu ở ngày có khoản Thu hạng mục Lương. Khoản chi từ quỹ không tính vào ngân sách kỳ.'+(U.n?' Mức thường chi tính từ '+U.n+' kỳ lương '+fmtD(U.from)+' – '+fmtD(U.to)+' (mốc ngày '+b.payDay+'), không tính khoản chi từ quỹ: trung vị nếu gần như kỳ nào cũng chi, ngược lại lấy trung bình bỏ kỳ cao nhất.':'')+' Sửa mức được chi của một hạng mục: bấm vào hạng mục → Sửa mức được chi.</p>';
 }
+/* 2.9.3: các khoản nạp (sign=1) hoặc rút (sign=-1) quỹ ghi trong kỳ, mới nhất trước */
+function cyFundMoves(cy,sign){return S.fundMoves.filter(function(m){return !m.deletedAt&&m.amount*sign>0&&m.date>=cy.from&&m.date<=cy.to;}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.createdAt<b.createdAt?1:-1);});}
+/* Khung Quỹ ở màn Ngân sách: nạp, rút, chi từ quỹ trong kỳ. Các khoản này không đổi số đã chi, chỉ đổi Tiền khả dụng thật. */
+function budFunds(cy,st,U){
+ var sum=function(sign){return cyFundMoves(cy,sign).reduce(function(s,m){return s+Math.abs(m.amount);},0);};var add=sum(1),out=sum(-1);
+ if(!add&&!out&&!st.fund&&!st.over)return '';
+ return '<h2>Quỹ trong kỳ này</h2><p class="hint" style="margin-top:-4px">Nạp quỹ là để riêng tiền, chưa phải chi, nên không trừ vào các mức ở trên mà trừ vào Tiền khả dụng thật. Sau này chi từ quỹ cũng không tính vào ngân sách kỳ.</p><div class="card">'+
+  (add?budTop('fundin','Đã nạp vào quỹ',add,null,U,st):'')+(out?budTop('fundout','Đã rút từ quỹ',out,null,U,st):'')+(st.fund?budTop('fund','Chi từ quỹ (ngoài ngân sách)',st.fund,null,U,st):'')+
+  (st.over?'<div class="kv"><span>Phần chi vượt quỹ, đã tính trong các mục ngân sách ở trên</span><b>'+grp(st.over)+'</b></div>':'')+
+  '<div class="kv"><span>Tiền khả dụng thật (đã trừ tiền trong quỹ)</span><b>'+sgrp(metrics().available)+'</b></div></div>';
+}
 /* Một dòng mục ngân sách (bấm để mở danh sách hạng mục) */
 function budTop(key,label,spent,cap,U,st){
  var open=!!(UI.budOpen&&UI.budOpen[key]);
@@ -2357,6 +2373,10 @@ function budRows(key,U,st){
   var lids={};loans().forEach(function(a){lids[a.id]=1;});Object.keys(st.loanBy).forEach(function(id){lids[id]=1;});Object.keys(lids).map(accById).filter(Boolean).forEach(function(a){var sp=st.loanBy[a.id]||0,cp=st.cap.debtBy[a.id]||0;if(!sp&&!cp)return;rows.push('<button class="kv bsub" data-act="loan-open" data-id="'+a.id+'"><span>'+esc(a.name)+'</span><b>'+grp(sp)+' / '+grp(cp)+'</b></button>');});
   var nc=st.cats.NO||{};Object.keys(nc).forEach(function(k){rows.push('<button class="kv bsub" data-act="bud-cat" data-sec="NO" data-id="'+esc(k)+'"><span>'+esc(k==='none'?'Chưa phân loại':catPath(k))+'</span><b>'+grp(nc[k])+'</b></button>');});
   return sub(rows.join('')||'<p class="empty sm">Chưa có khoản trả nợ nào trong kỳ.</p>');
+ }
+ if(key==='fundin'||key==='fundout'){
+  var SRC={salary:'Chia lương',bonus:'Chia thưởng',manual:key==='fundin'?'Tự nạp':'Tự rút'};
+  return sub(cyFundMoves(st.cy,key==='fundin'?1:-1).map(function(m){return '<button class="kv bsub" data-act="fund-open" data-id="'+esc(m.fundId)+'"><span>'+esc(fundName(m.fundId))+'<small>'+fmtDM(m.date)+' · '+(SRC[m.source]||SRC.manual)+(m.note?' · '+esc(m.note):'')+'</small></span><b>'+grp(Math.abs(m.amount))+'</b></button>';}).join(''));
  }
  if(key==='fund'){
   Object.keys(st.fundBy).forEach(function(id){rows.push('<button class="kv bsub" data-act="fund-open" data-id="'+esc(id)+'"><span>'+esc(fundName(id))+'</span><b>'+grp(st.fundBy[id])+'</b></button>');});
