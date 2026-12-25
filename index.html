@@ -1208,7 +1208,9 @@ function evRewrite(e,name){
  var now=nowIso(),l=liveTx().filter(function(t){return stripVN(t.event)===e.key;});var k2=stripVN(name);
  if(k2!==e.key)l=l.concat(liveTx().filter(function(t){return t.event&&stripVN(t.event)===k2&&t.event!==name;})); /* bên nhận cũng về đúng một cách viết */
  var undo=memSnap(l);l.forEach(function(t){t.event=name;t.updatedAt=now;t.synced=0;});
- return DBX.bulkPut('transactions',l).catch(function(err){undo();throw err;}).then(function(){var a=S.settings.evAuto;if(a&&stripVN(a.name)===e.key)return setSetting('evAuto',{name:name,to:a.to});}).then(function(){UI.evKey=k2;scheduleAutoSync();});
+ var a=S.settings.evAuto,na=a&&stripVN(a.name)===e.key?{name:name,to:a.to}:null; /* đang tự gắn sự kiện này: đổi tên cùng một lần ghi, hỏng thì không phần nào đổi */
+ var w={transactions:l};if(na)w.settings=[{key:'evAuto',value:na}];
+ return DBX.multiPut(w).then(function(){if(na)S.settings.evAuto=na;UI.evKey=k2;scheduleAutoSync();},function(err){undo();throw err;});
 }
 function evDone(msg){return function(){toast(msg);render();window.scrollTo(0,0);};}
 function evFail(err){toast('Không lưu được: '+(err&&err.message||err),true);}
