@@ -366,7 +366,7 @@ button.hcard:active{opacity:1;transform:scale(.985)}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2.19.1';
+var APP_VERSION='2.20.0';
 var GS_CODE=`/**
  * SỔ TIỀN – mã Apps Script đồng bộ app với Google Sheets
  *
@@ -1234,6 +1234,7 @@ function subGuide(){
   '<h3>5v. Bản 2.17</h3><p><b>Ba kiểu quỹ</b> (Sửa quỹ → Kiểu quỹ). 📅 <b>Có ngày cần</b>: Tết, học phí, chuyến đi. Bấm Thêm khoản cần chi, nhập số tiền và ngày; app tính mỗi kỳ nạp bao nhiêu, báo khi thiếu hoặc thừa. 🫙 <b>Để dành dần</b>: chưa rõ ngày, đặt mức nạp và mức tối đa, app không báo thiếu. 🛟 <b>Khẩn cấp</b>: tính theo số tháng thiết yếu và trả nợ. <b>Quỹ không còn âm</b>: chi quá số quỹ có thì phần vượt tính vào ngân sách kỳ, hoặc bấm Lấy phần thiếu từ quỹ khác ngay trong màn ghi. Quỹ đang âm từ trước thì bấm Đưa về 0, tiền khả dụng không đổi. <b>Tổng quan</b> chỉ hiện quỹ có việc phải làm. <b>Chia thưởng</b> theo thứ tự: '+ALLOC_TEXT+'. <b>Khoản hoãn được</b>: trong Dự báo, tới ngày mà thiếu tiền thì khoản này dời sang kỳ sau thay vì thành nợ thẻ. Phần này thay cho cách làm ở các bản 2.6 và 2.9.</p>'+
   '<h3>5x. Bản 2.18</h3><p>Số <b>Còn được tiêu linh hoạt</b> đi theo tiền thật. Khi tiền đang có không đủ tới ngày lương, hoặc lương kỳ sau không trả hết tiền thẻ, app bớt phần thiếu vào số này và ghi rõ ngân sách còn bao nhiêu, bớt bao nhiêu, vì sao. Bớt hết phần linh hoạt mà vẫn thiếu thì app báo Thiết yếu cũng cần bớt. Có tiền dư thì số này vẫn chỉ tới mức ngân sách. Mức ngân sách, vòng tròn phần trăm và từng nhóm chi giữ nguyên.</p>'+
   '<h3>5y. Bản 2.19</h3><p><b>Dự báo dòng tiền</b>: đường chính màu xanh là khi chi đúng ngân sách, đường phụ màu xám là khi chi như các kỳ gần đây. Các mốc và bảng từng kỳ theo đường xanh. App cũng tính lại <b>mức chi thật mỗi kỳ</b> sau mỗi kỳ lương. App lấy mức ở giữa của tổng chi từng kỳ. Khoản từ 3 triệu trở lên, gấp đôi mức hay chi của hạng mục đó và ít gặp được xếp vào <b>Lâu lâu mới có</b>, không lặp lại mỗi kỳ nữa. Khoản đã có trong khoản chi lớn, khoản trả từ quỹ hoặc đang tạm dừng không bị tính hai lần. Dưới biểu đồ có ghi phần chưa tính là bao nhiêu. Vào Mức chi thật mỗi kỳ để đổi cách tính từng khoản, hoặc bật cộng khoản lâu lâu mới có vào đường xám.</p>'+
+  '<h3>5aa. Bản 2.20</h3><p><b>Trả trước khoản vay</b> (Kế hoạch trả nợ) tính theo Dự báo dòng tiền. App thử trả ở từng kỳ lương và chỉ khuyên khi 24 kỳ sau đó không thiếu tiền, không phải rút thêm quỹ hay bỏ nạp quỹ. Luôn giữ lại một kỳ chi Thiết yếu và phần quỹ khẩn cấp còn thiếu. App tính cả khi giữ đúng ngân sách và khi chi như các kỳ gần đây, rồi khuyên theo số nhỏ hơn. Có nhiều khoản vay thì app so các cách dùng tiền dư. Dự báo dòng tiền không tự trừ khoản trả trước. Phần so sánh với số tiền tự nhập nằm ở mục Tính thử với số tiền khác.</p>'+
   '<h3>5z. Bản 2.19.1</h3><p>Màn từng quỹ có mục <b>Cách tính</b>: các khoản phải chi, trừ số dư, chia cho số kỳ lương ra mức cần nạp mỗi kỳ. Mục Tình trạng tách riêng số phải chi trong 12 tháng tới và khoản xa hơn. <b>Dự báo dòng tiền</b>: khung từng kỳ có thêm số dư Quỹ khác và tổng Tiền dư và các quỹ. Tiền dư không gồm tiền nằm trong quỹ.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
@@ -3708,7 +3709,7 @@ function forecast(opt){
  var sinkUse=function(s,k,hard){if(s.uk===k)return hard?s.uh:s.uv;var t=0,h=0,z=payK(k+1),e=addDays(payK(k+13),-1);recF.forEach(function(r){if(r.fundId!==s.f.id)return;var n=recOccs(r,z,e).filter(function(o){return openOcc(r,o);}).length;t+=r.amount*(n||(recMonths(r)>12?1:0));});h=t;
   bigs.forEach(function(x){if(x.s!==s)return;var n=0;if(x.wait)n=Math.round(x.c.amount*bigGr(k+1));for(var j=k+1;j<=k+12;j++)if(bigOcc(x,payK(j),addDays(payK(j+1),-1)))n+=Math.round(x.c.amount*bigGr(j));n=n||((x.c.every||x.d>e)?Math.round(x.c.amount*bigGr(k+12)):0);t+=n;if(!x.c.flex)h+=n;});s.uk=k;s.uv=t;s.uh=h;return hard?h:t;}; /* hard: chỉ khoản không hoãn được */
  var sinkHold=function(s){return s.md==='date'&&!fundLinked(s.f);}; /* quỹ có ngày cần mà chưa khai khoản nào: chưa biết thừa hay thiếu nên không lấy */
- var N=fs.cycles;if(fs.retireY){N=0;while(N<620&&Number(payK(N).slice(0,4))<=fs.retireY)N++;N=Math.max(1,N);}
+ var N=opt&&opt.n||fs.cycles;if(!(opt&&opt.n)&&fs.retireY){N=0;while(N<620&&Number(payK(N).slice(0,4))<=fs.retireY)N++;N=Math.max(1,N);}
  /* Lương, chi tiêu từng kỳ. Khoản đã tới ngày mà chưa khép lại (màn Tới ngày) vẫn được tính, để dự báo không nhảy số */
  var sal=b.salary,raiseAt=fs.raisePct>0&&fs.raiseYm?ymDay(fs.raiseYm):'';var nextRaise=function(){return clampDay(Number(raiseAt.slice(0,4))+fs.raiseEvery,Number(fs.raiseYm.slice(5,7)),b.payDay);};var up=function(v){return Math.round(v*(1+fs.raisePct/100)/1000)*1000;},due=[];if(raiseAt&&raiseAt<start){var rd=raiseAt;while(raiseAt<start){sal=up(sal);raiseAt=nextRaise();}due.push({k:'raise',date:rd,from:b.salary,to:sal,next:raiseAt.slice(0,7)});}
  if(opt&&opt.noRaise)raiseAt='';
@@ -3719,7 +3720,7 @@ function forecast(opt){
   var cap=act?{need:act.TY,flex:act.LH}:{need:b.need,flex:b.flex};chg.forEach(function(x){if(x.d>end||(act&&x.past))return;if(!x.past&&!x.date)x.date=p;fcCut(cap,x.c);});
   var gr=Math.pow(1+fs.inflPct/100,k/12);var needK=Math.round(cap.need*gr),flexK=Math.round(cap.flex*gr);
   interestPaid=0;var loanPay=payLoans(p,end);free+=sal-needK-flexK-loanPay;net+=sal-needK-flexK-interestPaid;
-  L.forEach(function(x){if(x.open&&x.bal<=0){x.open=false;loanEnd.push({name:x.a.name,date:p,pay:x.pay});}});
+  L.forEach(function(x){if(x.open&&x.bal<=0){x.open=false;loanEnd.push({name:x.a.name,id:x.a.id,date:p,pay:x.pay});}});
   var blo=k===0?start:p;var tetD=fs.tet>0?bonusIn(fs.tetMonth,blo,end):'';var tetAmt=tetD?fs.tet:0,othAmt=fs.oth>0&&bonusIn(fs.othMonth,blo,end)?fs.oth:0;var bonusHere=tetAmt+othAmt,gap=sal-needK-flexK-loanPay;free+=bonusHere;net+=bonusHere;
   /* nạp quỹ mỗi kỳ lương (ngoài các mức ngân sách): chỉ nạp khi còn tiền. Quỹ có ngày cần trước; quỹ để dành dần sau quỹ khẩn cấp, ở cuối kỳ */
   var want=0,gave=0,dep=function(s,w){var x=Math.min(w,Math.max(0,free)+Math.max(0,-s.bal)),u0=outF;want+=w;if(x>0){sinkAdd(s,x);s.dep=outF-u0;gave+=x;}};sinks.forEach(function(s){s.dep=0;});sinks.forEach(function(s){if(s.md==='date'&&s.f.perCycle>0)dep(s,s.f.perCycle);});
@@ -3739,9 +3740,12 @@ function forecast(opt){
   if(free>0&&b.emergency>0&&(!Et||E<Et)){var xm=Math.min(b.emergency,free,Et?Et-E:Infinity);emAdd(xm);}
   sinks.forEach(function(s){if(s.md==='slow'&&s.f.perCycle>0)dep(s,s.target?Math.max(0,Math.min(s.f.perCycle,Math.round(s.target*gr)-s.bal)):s.f.perCycle);});
   var skp=Math.max(0,want-gave);if(skp>=5e4&&!ms.stop)ms.stop={date:p,amt:skp,want:want};hut.push({gap:gap,want:want,gave:gave});
+  /* 2.20: thử trả trước khoản vay (chỉ màn Kế hoạch trả nợ truyền vào), bằng tiền còn lại sau khi đã chi tiêu, trả vay và nạp quỹ của kỳ */
+  var paid=[];if(opt&&opt.pre)opt.pre.forEach(function(q){if(q.k!==k)return;var x=L.filter(function(z){return z.a.id===q.id;})[0];if(!x||!(x.bal>0))return;var am=Math.min(q.amt,x.bal),d=preDate(x.a.loan,p,end),fee=Math.round(am*feeAt(x.a.loan,d)/100);
+   x.bal-=am;free-=am+fee;net-=fee;paid.push({id:q.id,name:x.a.name,k:k,p:p,d:d,amt:am,fee:fee,full:x.bal<=0});if(x.bal<=0){x.open=false;loanEnd.push({name:x.a.name,id:q.id,date:d,pay:x.pay});}});
   var loanSum=L.reduce(function(s,x){return s+x.bal;},0);
   var dl=free-free0,toCard=Math.max(0,Math.min(dl,-free0));
-  var row={gr:gr,salary:sal,need:needK,flex:flexK,loanPay:loanPay,outF:outF,outE:outE,int:ci,fromE:dr,fromS:frS,fromL:frL,skip:skp,gap:gap,nd:Math.max(0,Math.max(0,-free)-Math.max(0,-free0)),toCard:toCard,left:Math.max(0,dl-toCard),date:p,card:Math.max(0,-free),free:Math.max(0,free),E:E,loans:loanSum,net:net,bonus:bonusHere,tet:tetAmt,oth:othAmt,bonusName:tetAmt&&!othAmt?'thưởng Tết':'thưởng',dues:dk,short:pdk.sh,bigs:bg.list,bigFree:bg.free,wait:bg.wait,sinks:sinks.filter(function(s){return s.f.perCycle>0||s.bal!==0||recF.some(function(r){return r.fundId===s.f.id;})||bigs.some(function(x){return x.s===s;});}).map(function(s){return {name:s.f.name,bal:s.bal};})};rows.push(row);
+  var row={gr:gr,salary:sal,need:needK,flex:flexK,loanPay:loanPay,outF:outF,outE:outE,int:ci,fromE:dr,fromS:frS,fromL:frL,skip:skp,gap:gap,nd:Math.max(0,Math.max(0,-free)-Math.max(0,-free0)),toCard:toCard,left:Math.max(0,dl-toCard),date:p,card:Math.max(0,-free),free:Math.max(0,free),E:E,loans:loanSum,net:net,bonus:bonusHere,tet:tetAmt,oth:othAmt,bonusName:tetAmt&&!othAmt?'thưởng Tết':'thưởng',dues:dk,short:pdk.sh,bigs:bg.list,bigFree:bg.free,wait:bg.wait,sinks:sinks.filter(function(s){return s.f.perCycle>0||s.bal!==0||recF.some(function(r){return r.fundId===s.f.id;})||bigs.some(function(x){return x.s===s;});}).map(function(s){return {name:s.f.name,bal:s.bal};})};if(opt&&opt.n){row.paid=paid;row.lb={};L.forEach(function(x){row.lb[x.a.id]=x.bal;});row.fb=sinks.reduce(function(t,x){return t+x.bal;},0);}rows.push(row);
   if(!ms.card&&m.card>0&&row.card===0)ms.card=p;
   if(ms.draw&&ms.draw.full&&!ms.re&&E>=Et)ms.re=p;
   if(!ms.em&&Et>0&&E>=Et)ms.em=p;
@@ -4266,14 +4270,79 @@ function cashPlanHtml(P,o,m,E,Et){
  return h+'<details class="fold"><summary>Lương các kỳ tới trả thẻ thế nào</summary><div class="card">'+cys.slice(0,12).map(function(c){var cr=Math.max(0,bal),cd=c.card+flOf(c);bal=cr+c.spare-cd;var e=bal;return kv('Kỳ lương '+fmtDM(c.from)+(e<0?': thiếu':': còn'),grp(Math.abs(e)),(c.spare<0?'Thiếu sẵn ':'Dư ')+grp(Math.abs(c.spare))+' sau khi trả vay '+grp(c.loan)+(c.short?', bù quỹ '+grp(c.short):'')+' và chi đúng ngân sách'+(cr>0?', cộng dư kỳ trước '+grp(cr):'')+'<br>'+(cd?'Trả thẻ '+grp(cd)+(flOf(c)?', gồm phần sẽ quẹt '+grp(c.fl):''):'Không có thẻ tới hạn'));}).join('')+'</div>'+
   (plan>0&&left0<plan?'<p class="hint">Kỳ lương '+fmtDM(c0.from)+' trả thẻ xong còn khoảng '+dnTr(left0)+' để nạp các quỹ, ít hơn mức dự định '+mil(plan)+'.</p>':'')+''+(o.split?'<p class="hint">Các kỳ sau coi như không quẹt thẻ tiếp để thấy đúng phần thiếu. Nếu vẫn quẹt đều thì phần thiếu được dời tiếp chứ không mất đi.</p>':'')+'<p class="hint">Thẻ chỉ được miễn lãi khi các kỳ sao kê trước đã trả đủ.</p></details>';
 }
-/* Một câu trên phần Trả trước khoản vay */
-function prepayGate(o,E,Et){
- var gap=Et>0?Math.max(0,Et-E):0;var t;
- if(o.hot>0)t='Trả phần nợ thẻ quá hạn trước, chưa trả trước khoản vay.';
- else if(o.max<1e5)t='Hiện chưa dư tiền, chưa nên trả trước khoản vay.';
- else if(gap>0&&o.max-gap<1e5)t='Đủ quỹ khẩn cấp ('+mil(E)+'/'+mil(Et)+') rồi mới nên trả trước khoản vay.';
- else t=(gap>0?'Sau khi nạp đầy quỹ khẩn cấp (thiếu '+upTr(gap)+'), có':'Có')+' thể dùng khoảng '+dnTr(o.max-gap)+' để trả trước khoản vay.';
- return t+' Các số dưới đây là tính thử, coi như đã có sẵn tiền.';
+/* ---------- 2.20: trả trước khoản vay theo dự báo dòng tiền ---------- */
+var PRE_WIN=24,PRE_ACT=12,PRE_MIN=1e7; /* số kỳ sau khi trả phải vẫn đủ tiền; số kỳ tới mà app khuyên làm; số trả bớt nhỏ nhất */
+/* Ngày phí trả trước giảm, nếu còn ở phía trước */
+function feeDrop(L){return validYMD(L.feeUntil||'')&&L.feeUntil>=todayStr()&&(Number(L.feeAfter)||0)<(Number(L.feePct)||0)?addDays(L.feeUntil,1):'';}
+/* Ngày trả trong kỳ lương p tới end: ngày lương, hoặc ngày phí giảm nếu rơi vào giữa kỳ */
+function preDate(L,p,end){var w=feeDrop(L);var t=todayStr();return w&&w>p&&w<=end?w:p<t?t:p;}
+/* Khoản vay tính được: có lãi, có ngày trả, số trả mỗi tháng nhiều hơn tiền lãi */
+function preLoans(){return loans().filter(function(a){var L=a.loan||{},i=loanInfo(a);return i.bal>0&&L.rate>0&&L.payDay>0&&L.monthly>Math.round(i.bal*L.rate/1200);}).sort(function(x,y){return y.loan.rate-x.loan.rate;});}
+/* Tiền phải giữ lại sau khi trả khoản a ở kỳ i: một kỳ Thiết yếu + phần quỹ khẩn cấp còn thiếu (1 tháng nếu vay lãi trên 12%, còn lại đủ mục tiêu), như thứ tự chia thưởng */
+function preFloor(R,a,i){var M=emMonth(),T=R.Et||3*M,r=R.rows[i];return r.need+Math.max(0,(a.loan.rate>12?Math.min(M,T):T)-r.E);}
+/* Số tiền dùng được ở kỳ k mà các kỳ trong PRE_WIN kỳ sau vẫn còn đủ phần phải giữ */
+function preRoom(R,a,k){var v=Infinity;for(var i=k;i<R.rows.length&&i<=k+PRE_WIN;i++)v=Math.min(v,R.rows[i].free-R.rows[i].card-preFloor(R,a,i));return v;}
+/* F (có trả trước) so với R (không trả): không kỳ nào xấu đi */
+function preSafe(F,R,a,k){var ho=function(z){return z.wait.reduce(function(t,x){return t+x.amt;},0);};for(var i=k;i<R.rows.length&&i<=k+PRE_WIN;i++){var f=F.rows[i],r=R.rows[i];
+  if(f.card>r.card+1||f.fromE>r.fromE+1||f.fromS+f.fromL>r.fromS+r.fromL+1||f.skip>r.skip+1||f.short>r.short+1||f.E<r.E-1||f.fb<r.fb-1||ho(f)>ho(r)+1||f.free<Math.min(r.free,preFloor(F,a,i))-1)return false;}return true;}
+/* Thử trả khoản a ở kỳ k trên nền R (đã có các lần trả pre). max: không trả quá số này. Trả về null nếu không đủ tiền hoặc không có lợi */
+function preTry(run,R,pre,a,k,max){
+ var r=R.rows[k],bal=r.lb[a.id],L=a.loan;if(!(bal>0))return null;var end=addDays(R.rows[k+1].date,-1),fr=1+feeAt(L,preDate(L,r.date,end))/100,last=R.rows.length-1;
+ var go=function(x){var p=pre.concat([{k:k,id:a.id,amt:x}]),F=run(p);if(!preSafe(F,R,a,k))return null;var g=F.rows[last].net-R.rows[last].net;return g>1e5?{F:F,pre:p,pay:F.rows[k].paid.filter(function(q){return q.id===a.id;})[0],gain:g}:null;};
+ if(!(max<bal)&&r.free-r.card-preFloor(R,a,k)>=bal*fr){var t=go(bal);if(t)return t;} /* trả hết thì các kỳ sau khỏi trả góp nên phải chạy thử mới biết đủ hay không */
+ if(L.fullOnly)return null;var x=Math.floor(Math.min(bal,max==null?Infinity:max,preRoom(R,a,k)/fr)/1e6)*1e6;return x>=PRE_MIN?go(x):null;
+}
+/* Một cách dùng tiền dư. c.hold: để dành cho khoản này trước; c.once: trả bớt khoản khác một lần rồi mới để dành; c.wait: chờ tới ngày giảm phí */
+function preRun(run,R0,ls,H,c){
+ var R=R0,pre=[],pays=[],done={};
+ for(var k=0;k<H;k++)ls.forEach(function(a){if(done[a.id])return;
+  if(c.hold&&a!==c.hold&&!done[c.hold.id]&&!(c.once&&!pays.length))return;
+  var w=c.wait?feeDrop(a.loan):'';if(w&&addDays(R.rows[k+1].date,-1)<w)return;
+  var t=preTry(run,R,pre,a,k);if(!t)return;R=t.F;pre=t.pre;pays.push(t.pay);if(t.pay.full)done[a.id]=1;});
+ return {c:c,pays:pays,F:R,gain:R.rows[R.rows.length-1].net-R0.rows[R0.rows.length-1].net};
+}
+function prepayPlan(){
+ var ls=preLoans();if(!(budget().salary>0)||!ls.length)return {ls:ls};
+ var H=Math.min(120,ls.reduce(function(m,a){return Math.max(m,loanInfo(a).months||0);},0)+1),N=H+PRE_WIN;
+ var run=function(pre){return forecast({n:N,pre:pre});},runR=function(pre){return forecast({n:N,pre:pre,real:1});};
+ var R0=run([]),X0=runR([]);if(!X0.act)X0=null;
+ var part=ls.filter(function(a){return !a.loan.fullOnly;}),drop=ls.some(function(a){return feeDrop(a.loan);}),cs=[{}];if(drop)cs.push({wait:1});
+ if(ls.length>1)ls.filter(function(a){return a.loan.fullOnly;}).forEach(function(a){cs.push({hold:a});if(part.length)cs.push({hold:a,once:1});if(drop)cs.push({hold:a,wait:1});});
+ var seen={},st=cs.map(function(c){return preRun(run,R0,ls,H,c);}).filter(function(x){var key=x.pays.map(function(q){return q.id+q.k+':'+q.amt;}).join();if(!x.pays.length||seen[key])return false;seen[key]=1;return true;}).sort(function(x,y){return y.gain-x.gain;});
+ var o={ls:ls,R:R0,X:X0,st:st,best:st[0]||null,H:H};if(!o.best)return o;
+ /* Lần trả đầu tiên phải đủ tiền cả khi chi như các kỳ gần đây: xét từng cách từ lợi nhất, lấy cách đầu tiên có kỳ trả được trong PRE_ACT kỳ tới, khuyên theo số nhỏ hơn */
+ var by=function(id){return ls.filter(function(z){return z.id===id;})[0];},set=function(x){o.best=x;o.first=x.pays[0];o.a=by(o.first.id);o.bud=o.first.amt;},u=null;set(o.best);o.real=0;
+ if(!X0)u=o.first.k<PRE_ACT?preTry(run,R0,[],o.a,o.first.k,o.bud):null;
+ else st.some(function(x){var q=x.pays[0],a=by(q.id);for(var k=q.k;k<PRE_ACT;k++){var t=preTry(runR,X0,[],a,k,q.amt),v=t&&preTry(run,R0,[],a,k,t.pay.amt);if(v&&v.pay.amt<t.pay.amt){var y=preTry(runR,X0,[],a,k,v.pay.amt);if(!y||y.pay.amt<v.pay.amt)v=null;} /* số nhỏ hơn cũng phải đủ khi chi như các kỳ gần đây */if(v){u=v;set(x);o.real=t.pay.amt;return true;}}return false;});
+ if(u){var end=function(Z){return Z.loanEnd.filter(function(e){return e.id===o.a.id;})[0];},e0=end(R0),e1=end(u.F);o.pay=u.pay;o.gain=u.gain;o.less=e0&&e1?Math.max(0,Math.round(dayDiff(e1.date,e0.date)/30.4)):0;}
+ return o;
+}
+function preName(c,ls){var n=function(a){return esc(a.name);},f=ls.filter(function(a){return !a.loan.fullOnly;}).map(n).join(', '),z=c.wait?', chờ tới ngày giảm phí':'';
+ if(c.hold)return (c.once?'Trả bớt '+f+' một lần, rồi để dành cho '+n(c.hold):'Để dành cho '+n(c.hold)+' trước')+z;
+ return c.wait?'Chờ tới ngày giảm phí rồi mới trả':ls.length>1?'Đủ tiền lúc nào trả lúc đó, '+n(ls[0])+' trước':'Đủ tiền lúc nào trả lúc đó';}
+function prepayHtml(o){
+ var P=prepayPlan(),ls=P.ls,kv=function(l,v,sm,c){return '<div class="kv"><span>'+l+(sm?'<small style="display:block">'+sm+'</small>':'')+'</span><b style="white-space:nowrap"'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>';},note=function(t,s){return '<div class="notice"><span><b>'+t+'</b>'+(s?'<br>'+s:'')+'</span></div>';};
+ if(!(budget().salary>0))return note('Chưa đặt lương và ngân sách nên chưa biết kỳ nào trả trước được.','Đặt ở Khác → Ngân sách kỳ lương.');
+ if(!ls.length)return note('Chưa đủ thông tin để tính theo dòng tiền.','Khoản vay cần có lãi suất, ngày trả hằng tháng, và số trả mỗi tháng nhiều hơn tiền lãi.');
+ var q=P.first,near=q&&q.k<PRE_ACT,when=function(x){return x.d!==x.p?'từ ngày '+fmtD(x.d):'kỳ lương '+fmtMY(x.p);},cap=function(t){return t.charAt(0).toUpperCase()+t.slice(1);},h;
+ var go=!!P.pay&&!(o.hot>0),g=P.pay;
+ if(o.hot>0)h=note('Trả nợ thẻ quá hạn trước, chưa trả trước khoản vay.','Nợ thẻ quá hạn '+grp(o.hot)+' đang bị tính lãi cao hơn.');
+ else if(go)h=note(cap(when(g))+' nên '+(P.pay.full?'tất toán '+esc(P.a.name)+', cần '+mil(P.pay.amt+P.pay.fee):'trả trước khoảng '+mil(g.amt)+' cho '+esc(P.a.name))+'.',PRE_WIN+' kỳ sau đó vẫn không thiếu tiền và không phải rút thêm quỹ.');
+ else if(near)h=note('Chưa nên trả trước. Chỉ đủ tiền nếu giữ đúng ngân sách.','Nếu vẫn chi như các kỳ gần đây thì trả xong sẽ không giữ đủ tiền cho các kỳ sau.');
+ else if(q)h=note(PRE_ACT+' kỳ tới chưa nên trả trước.','Sớm nhất khoảng '+when(q)+', nếu giữ đúng ngân sách (ước tính).');
+ else h=note('Chưa nên trả trước.','Theo dự báo, chưa kỳ nào trả trước vừa có lợi vừa không làm thiếu tiền các kỳ sau.');
+ if(near){var kf=(g||q).k,nf=P.R.rows[kf].need,fl=preFloor(P.R,P.a,kf);h+='<div class="card">'+kv('Nếu giữ đúng ngân sách',mil(P.bud),esc(P.a.name)+', '+when(q))+(P.X?kv('Nếu chi như các kỳ gần đây',P.real>0?mil(P.real):'chưa đủ',P.real>0?(g.k!==q.k?'Phải đợi tới '+(g.d!==g.p?fmtD(g.d):'kỳ lương '+fmtMY(g.p)):P.real<P.bud?'App khuyên theo số nhỏ hơn':''):''):kv('Nếu chi như các kỳ gần đây','chưa có số','Cần đủ 3 kỳ lương đã xong'))+kv('Phải giữ lại sau khi trả',mil(fl),'Một kỳ Thiết yếu '+mil(nf)+(fl-nf>=5e4?' và phần quỹ khẩn cấp còn thiếu '+mil(fl-nf):''))+'</div>';}
+ else{var W=P.R.rows.slice(0,PRE_WIN),bad=W.filter(function(r){return r.card>=1e5;})[0],hi=W.reduce(function(m,r){return r.free-r.card>m.free-m.card?r:m;}),fi=preFloor(P.R,ls[0],W.indexOf(hi));
+  h+='<div class="card">'+(bad?kv('Dự báo thiếu tiền',fmtMY(bad.date),'Kỳ lương đầu tiên bị thiếu, khoảng '+mil(bad.card)):'')+kv('Tiền dư nhiều nhất trong '+PRE_WIN+' kỳ tới',mil(hi.free-hi.card),'Kỳ lương '+fmtMY(hi.date)+', cần giữ lại '+mil(fi))+'</div>';}
+ ls.forEach(function(a){var L=a.loan,ps=P.best?P.best.pays.filter(function(x){return x.id===a.id&&(!go||x.k>=g.k);}):[],w=feeDrop(L),b='',noFee=L.feePct==null&&!(L.feeUntil&&L.feeUntil<todayStr());
+  if(go&&a===P.a){b+=kv(cap(when(g))+(P.pay.full?': tất toán ':': trả ')+mil(P.pay.amt),'lợi '+mil(P.gain),'Đỡ lãi '+mil(P.gain+P.pay.fee)+(P.pay.fee?', trừ phí '+mil(P.pay.fee):noFee?'':', miễn phí')+(P.less?'. Hết nợ sớm '+P.less+' tháng':''),'inc');ps=ps.filter(function(x){return x.k>g.k;});}
+  if(ps.length){var x=ps[0];b+=kv(go&&a===P.a?'Lần trả tiếp theo':'Dự kiến '+(x.full?'tất toán':'trả bớt'),x.d!==x.p?fmtD(x.d):fmtMY(x.p),(x.full?'Tất toán ':'Khoảng ')+mil(x.amt)+(x.fee?', phí '+mil(x.fee):noFee?'':', miễn phí')+' (ước tính, nếu giữ đúng ngân sách)');}
+  if(!b)b=kv(L.fullOnly?'Tất toán':'Trả bớt','chưa đủ tiền');
+  if(w){var ki=0;while(ki<P.H-1&&addDays(P.R.rows[ki+1].date,-1)<w)ki++;var fw=feeAt(L,w),need=P.R.rows[ki].lb[a.id]*(1+fw/100),rm=Math.max(0,preRoom(P.R,a,ki));
+   if(need>0)b+=kv(fw?'Phí giảm còn '+String(fw).replace('.',',')+'%':'Bắt đầu miễn phí trả trước',fmtD(w),L.fullOnly?'Cần '+mil(need)+' để tất toán, dự kiến dùng được '+mil(rm)+(need>rm?', còn thiếu '+mil(need-rm):''):'Hiện nay '+String(feeAt(L,todayStr())).replace('.',',')+'%');}
+  h+='<h2>'+esc(a.name)+'</h2><div class="card">'+b+'</div>'+(noFee?'<p class="hint">Chưa nhập phí trả trước nên số lợi chưa trừ phí. Mở khoản vay → Sửa thông tin để nhập.</p>':'');});
+ if(P.st&&P.st.length>1)h+='<h2>Nên dùng tiền dư thế nào</h2><div class="card">'+P.st.filter(function(x,i){return i<4||x===P.best;}).map(function(x){return kv((x===P.best?'✓ ':'')+preName(x.c,ls),'lợi '+mil(x.gain),'Hết các khoản vay '+(function(){var e=x.F.loanEnd.filter(function(z){return ls.some(function(a){return a.id===z.id;});}).map(function(z){return z.date;}).sort();return e.length>=ls.length?fmtMY(e[e.length-1]):'sau '+fmtMY(x.F.rows[P.H-1].date);})()+', tổng phí '+mil(x.pays.reduce(function(s,z){return s+z.fee;},0)),x===P.best&&go?'inc':'');}).join('')+'</div><p class="hint">Tính theo ngân sách, tới khi hết các khoản vay. Dấu ✓ là cách '+(P.best===P.st[0]?'lợi nhất trong các cách app đã thử':'lợi nhất mà vẫn đủ tiền khi chi như các kỳ gần đây')+'.</p>';
+ return h+'<details class="fold"><summary>Cách tính phần trả trước</summary><p class="hint">App chạy lại Dự báo dòng tiền với khoản trả thử ở từng kỳ lương. Chỉ tính là trả được khi trong '+PRE_WIN+' kỳ sau đó không kỳ nào thêm nợ thẻ, rút quỹ nhiều hơn, nạp quỹ ít hơn hoặc hoãn thêm khoản chi. Tiền dư đã trừ nợ thẻ và không gồm tiền trong quỹ.</p><p class="hint">Luôn giữ lại một kỳ chi Thiết yếu, cộng phần quỹ khẩn cấp còn thiếu: cần đủ 1 tháng nếu vay lãi trên 12%, đủ mục tiêu nếu lãi từ 12% trở xuống. Trả bớt từ '+mil(PRE_MIN)+' trở lên mới tính.</p><p class="hint">Số lợi là tiền lãi đỡ được trừ phí, tính theo lãi suất hiện tại và giữ nguyên số trả mỗi tháng nên hết nợ sớm hơn. Nếu ngân hàng giảm số trả mỗi tháng thay vì rút ngắn thời gian vay thì lợi ít hơn. Chưa trừ lãi tiết kiệm mất đi khi mang tiền đi trả nợ. Hỏi lại ngân hàng số chính xác trước khi trả.</p></details>';
 }
 function subDebtPlan(){
  var m=metrics();var em=emergencyFund();var E=em?fundBalance(em):0,Et=emTarget(em);
@@ -4285,7 +4354,6 @@ function subDebtPlan(){
   '<h2>Từng thẻ</h2><div class="card">'+rows.map(function(r){return '<div class="row" style="align-items:flex-start"><span class="row-main"><span>'+esc(r.a.name)+' · nợ '+grp(r.debt)+'</span>'+r.parts.map(function(t){return '<small>'+t+'</small>';}).join('')+'</span></div>';}).join('')+'</div>'+
   '<details class="fold"><summary>App xếp thứ tự trả thẻ thế nào</summary><p class="hint">(1) trả đủ mức tối thiểu còn thiếu để khỏi phí chậm trả và nợ xấu; (2) trả ĐỦ dư nợ sao kê chưa tới hạn để giữ miễn lãi, vì trả thiếu là bị tính lãi trên mọi giao dịch kỳ đó từ ngày quẹt và mất miễn lãi kỳ sau; (3) tiền còn lại trả bớt phần đang chịu lãi, lãi suất cao trước; (4) phần chưa lên sao kê chưa cần trả sớm. Hạn trả app nhắc sớm hơn hạn ngân hàng 2 ngày làm việc. Nhập số sao kê ngân hàng trong màn từng thẻ để số liệu chính xác. Không đụng tới tiền đã để trong quỹ.</p></details>'
   :'';
- var gate=prepayGate(o,E,Et);
  var loanHtml=loans().map(function(a){var c=prepayCompare(a,amt);if(!c)return '';var L=a.loan||{};
   if(c.bad)return '<h2>'+esc(a.name)+'</h2><div class="card"><p class="hint" style="padding:0 14px">Số trả mỗi tháng không đủ trả lãi: kiểm tra lại thông tin khoản vay.</p></div>';
   var noTerm=L.feePct==null&&!(L.feeUntil&&L.feeUntil<todayStr());
@@ -4295,9 +4363,9 @@ function subDebtPlan(){
   var need=c.full?'Cần '+mil(c.x+c.feeNow)+' (gồm phí) để tất toán ngay'+(c.wait?', khoảng '+mil(c.wait.x+c.wait.fee)+' nếu chờ tới '+fmtD(c.wait.date):'')+'; chưa gồm lãi phát sinh tới ngày trả. ':'';
   return '<h2>'+esc(a.name)+'</h2><div class="card">'+(noTerm?'<p class="hint" style="padding:0 14px">'+(L.feeAfter>0?'Chưa nhập phí trả trước hiện tại: kết quả trả ngay là TẠM TÍNH, chưa gồm phí.':'Chưa nhập phí trả trước: kết quả dưới đây là TẠM TÍNH, chưa gồm phí.')+' Mở khoản vay → Sửa thông tin để nhập.</p>':'')+now+wait+'<p style="margin:0;padding:10px 14px"><b>'+verdict+'</b>'+(need?'<br><small class="muted">'+need+'</small>':'')+'</p></div>';}).join('');
  return subHeader('Kế hoạch trả nợ')+'<h2>Tiền đang có và các khoản phải lo</h2>'+cashPlanHtml(P,o,m,E,Et)+cardHtml+
-  '<h2 style="display:flex;justify-content:space-between;align-items:center">Trả trước khoản vay <button class="btn sm" data-act="prepay-amt">Giả định trả: '+mil(amt)+'</button></h2>'+(loanHtml?'<div class="notice">'+gate+'</div>':'')+
-  (loanHtml||'<p class="empty">Chưa có khoản vay có lãi và lịch trả.</p>')+
-  '<p class="hint">Đỡ lãi tính theo lãi suất hiện tại, giữ nguyên số trả mỗi tháng (trả trước thì xong sớm hơn). Khoản vay chỉ cho tất toán thì tính trên toàn bộ dư nợ. Đây là ước tính, hỏi lại ngân hàng số chính xác trước khi trả.</p>';
+  '<h2>Trả trước khoản vay</h2>'+(loanHtml?prepayHtml(o)+
+  '<details class="fold"'+(UI.preOpen?' open':'')+'><summary>Tính thử với số tiền khác</summary><p class="hint">Coi như đã có sẵn tiền, không xét dự báo dòng tiền. <button class="btn sm" data-act="prepay-amt">Giả định trả: '+mil(amt)+'</button></p>'+loanHtml+'<p class="hint">Đỡ lãi tính theo lãi suất hiện tại, giữ nguyên số trả mỗi tháng (trả trước thì xong sớm hơn). Khoản vay chỉ cho tất toán thì tính trên toàn bộ dư nợ. Đây là ước tính, hỏi lại ngân hàng số chính xác trước khi trả.</p></details>':
+  '<p class="empty">Chưa có khoản vay có lãi và lịch trả.</p>');
 }
 
 /* ---------- Ảnh chụp trạng thái cho tab CaiDat (Claude đọc để nhắc hạn, viết báo cáo) ---------- */
@@ -4349,7 +4417,7 @@ var ACT2={
  'fc-bigdue':function(el){fcBigAsk(el.getAttribute('data-id'));},
  'fc-step':function(el){fcPick((UI.fcI||0)+Number(el.getAttribute('data-n')));},
  'fc-span':function(el){var v=el.getAttribute('data-v');UI.fcI=0;if(v==='retire'){var fs=fcSettings();if(!(fs.birthY&&fs.retireAge&&fs.birthY+fs.retireAge>parseYMD(todayStr()).getFullYear()))return fcRetireForm(true);return fcSave({span:'retire'});}return fcSave({span:'',cycles:Number(v)});},
- 'prepay-amt':function(){openForm({title:'Số tiền định trả trước',text:'Dùng để so sánh trả trước khoản vay. Khoản vay chỉ cho tất toán thì tính trên toàn bộ dư nợ.',fields:[{key:'v',label:'Số tiền',type:'money',value:Number(S.settings.prepayAmt)||50000000}],onSave:function(v){if(!(v.v>0))return toast('Nhập số tiền',true),false;return setSetting('prepayAmt',v.v).then(function(){render();});}});},
+ 'prepay-amt':function(){openForm({title:'Số tiền định trả trước',text:'Dùng để so sánh trả trước khoản vay. Khoản vay chỉ cho tất toán thì tính trên toàn bộ dư nợ.',fields:[{key:'v',label:'Số tiền',type:'money',value:Number(S.settings.prepayAmt)||50000000}],onSave:function(v){if(!(v.v>0))return toast('Nhập số tiền',true),false;UI.preOpen=true;return setSetting('prepayAmt',v.v).then(function(){render();});}});},
  'loan-skip':function(el){var id=el.getAttribute('data-id'),occ=el.getAttribute('data-occ');confirmBox('Bỏ qua kỳ '+fmtDM(occ)+'?','Dùng khi kỳ này đã trả ngoài app hoặc không phải trả. App sẽ không nhắc và không giữ tiền cho kỳ này nữa. Nếu sau này vẫn ghi trả kỳ này trong app thì lần ghi đó tính cho kỳ kế tiếp; dư nợ lệch thì chỉnh ở Đối chiếu số dư.','Bỏ qua').then(function(ok){if(!ok)return;var m=Object.assign({},S.settings.loanSkip||{});m[id]=Object.assign({},m[id]||{});m[id][occ]=1;setSetting('loanSkip',m).then(function(){toast('Đã bỏ qua kỳ '+fmtDM(occ));render();});});},
  'plan-pay':function(el){openEntry(null,{type:'transfer',toAccountId:el.getAttribute('data-id'),amount:Number(el.getAttribute('data-v'))||0,note:'Trả thẻ theo kế hoạch'});},
  'split-open':function(el){var t=S.transactions.filter(function(x){return x.id===el.getAttribute('data-id');})[0];if(!t)return;var c=catById(t.categoryId);if(c&&c.role==='salary')openSalarySplit(t);else openBonusSplit(t);},
