@@ -222,7 +222,12 @@ pre.code{font-family:var(--mono);font-size:12px;white-space:pre;overflow-x:auto;
 .card>.kv:last-child{border-bottom:0}
 button.kv{width:100%;text-align:left}
 button.kvb{flex-wrap:wrap}.kvb b{margin-left:auto}.kvb .meter{flex:0 0 100%;margin:-5px 0 3px}
-.bcard{margin-top:10px} .kv.btot>span:first-child{color:var(--ink);font-weight:600}
+.bcard{margin-top:10px}
+/* 2.14: màn Ngân sách cùng kiểu Trang chủ */
+.bnote{font-size:13px;color:var(--ink2);line-height:1.45;margin:0 2px 10px}.bnote b{color:var(--ink);font-weight:600}
+.gl .bx-go{font-style:normal;display:inline-block;color:var(--ink3);transition:transform .15s}.gl[aria-expanded=true] .bx-go{transform:rotate(90deg)}
+.groups .gl small.gl-n{display:block}
+.bsub-wrap .kvb>span:first-child{flex:1 1 0}.bsub-wrap .kvb .meter{height:5px;margin:-6px 0 2px;background:var(--line)}
 .kv.bx .bx-ic{font-style:normal;display:inline-block;width:16px;color:var(--ink3);font-size:12px}
 .bsub-wrap{background:var(--surface2);border-bottom:1px solid var(--line)}
 .kv.bsub{padding:8px 14px 8px 30px;font-size:14px;border-bottom:1px solid var(--line)}
@@ -259,7 +264,7 @@ textarea{min-height:72px;resize:vertical}
 .hcard{--f:#fff;--f2:#d3e7e2;--bar:#a5ecd3;--say:#fff;--cut:var(--hc2);display:block;width:100%;text-align:left;color:var(--f);background:linear-gradient(165deg,var(--hc1),var(--hc2));border:1px solid transparent;border-radius:20px;padding:12px 15px;margin:6px 0 12px;font-variant-numeric:tabular-nums}
 .hcard.warn{--bar:#ffd27a;--say:#ffd98f}
 .hcard.over{--f2:#cbd2da;--bar:#fb7185;--say:#fda4af;--cut:var(--hco);background:var(--hco);border-color:var(--hcl)}
-.hcard:active{opacity:1;transform:scale(.985)}
+button.hcard:active{opacity:1;transform:scale(.985)}
 .hc-top,.hc-foot{display:flex;justify-content:space-between;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:13px;color:var(--f2)}
 .hc-top em{font-style:normal;font-weight:600;font-size:12.5px;color:var(--f);background:rgba(255,255,255,.12);border-radius:99px;padding:3px 10px;white-space:nowrap}
 .hc-mid{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 11px}
@@ -359,7 +364,7 @@ textarea{min-height:72px;resize:vertical}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2.13.0';
+var APP_VERSION='2.14.0';
 var GS_CODE=`/**
  * SỔ TIỀN – mã Apps Script đồng bộ app với Google Sheets
  *
@@ -1203,6 +1208,7 @@ function subGuide(){
   '<h3>5p. Bản 2.11</h3><p><b>Dự báo dòng tiền</b>: số tiền hiện ngay trên biểu đồ; chạm hoặc kéo trên biểu đồ để xem từng kỳ, tiền lương kỳ đó đi đâu. Xem được 5 năm, 10 năm hoặc tới năm nghỉ hưu. Phần Giả định thêm tăng lương định kỳ, giá cả tăng, và các khoản chi sẽ đổi mức từ một kỳ lương (ví dụ học phí từ năm học sau). Tới kỳ đó app nhắc và sửa mức ngân sách giúp. Xem từ 5 năm trở lên thì số quy về giá hôm nay, bấm Tiền năm đó để xem số chưa quy đổi.</p>'+
   '<h3>5q. Bản 2.12</h3><p><b>Khoản chi lớn trong Dự báo</b>: ở phần Giả định, thêm các khoản như du lịch mỗi năm, đổi điện thoại 3 năm một lần, sửa nhà 5 năm một lần. Nhập số tiền theo giá hôm nay, chọn kỳ lương sẽ chi và lấy tiền từ quỹ nào; quỹ thiếu thì phần còn lại trừ vào tiền dư. Tới kỳ app nhắc: đã chi, bỏ qua lần này, hoặc dời ngày. Chỉ nhập khoản chưa có trong ngân sách hằng tháng và chưa khai ở Khoản định kỳ.</p>'+
   '<h3>5r. Bản 2.13</h3><p><b>Tổng quan</b>: phần đầu trang là một thẻ màu có vòng tròn phần trăm đã chi và số tiền mỗi ngày còn được tiêu (tiền còn lại chia đều cho các ngày còn lại). Thẻ đổi sang nền xám đậm khi đã vượt mức linh hoạt. Vạch trên các thanh là hôm nay: phần tô màu dài quá vạch nghĩa là đang chi nhanh hơn số ngày đã qua. Thiết yếu và Trả nợ vay cũng có thanh tô màu theo phần đã chi, đã trả.</p>'+
+  '<h3>5s. Bản 2.14</h3><p>Màn <b>Ngân sách kỳ lương</b> cùng kiểu với Tổng quan: thẻ màu ở đầu trang, mỗi dòng có thanh tô màu và số còn lại. Bấm một dòng để xem từng hạng mục; hạng mục có mức được chi cũng có thanh riêng. Dòng màu cam là nhóm đã vượt nhưng tổng linh hoạt vẫn còn trong mức.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -2412,21 +2418,21 @@ function applySeed(){
 /* ---------- Trang chủ ---------- */
 function meterBar(spent,cap){var pctv=cap>0?Math.min(100,Math.round(spent/cap*100)):(spent>0?100:0);var over=spent>cap;return '<div class="meter'+(over?' over':'')+'"><i style="width:'+pctv+'%"></i></div>';}
 function groupLine(key,st,pi){var spent=st.groups[key]||0,cap=st.cap.groups[key]||0;if(key==='phithe'&&!spent)return '';var left=cap-spent;var flexOk=st.flex<=st.cap.flex;var lv=pi?alertLevel('grp',spent,cap,pi,flexOk):0;var cls=left<0?(flexOk?'cam':'exp'):'';
- return '<button class="gl" data-act="drill" data-k="hb" data-v="'+key+'"><div class="gl-h"><span>'+GROUP_LABEL[key]+' <i class="go">›</i></span><span class="'+cls+'">'+(left<0?(cap?'vượt ':'phát sinh ')+grp(-left)+(flexOk?' · đang bù từ nhóm khác':''):'còn '+grp(left))+'</span></div>'+(pi?meterMark(spent,cap,pi,lv):meterBar(spent,cap))+'<small>đã chi '+grp(spent)+' / '+grp(cap)+'</small></button>';}
+ return '<button class="gl" data-act="drill" data-k="hb" data-v="'+key+'"><div class="gl-h"><span>'+GROUP_LABEL[key]+' <i class="go">›</i></span><span class="'+cls+'">'+(left<0?(cap?'vượt ':'phát sinh ')+grp(-left):'còn '+grp(left))+'</span></div>'+(pi?meterMark(spent,cap,pi,lv):meterBar(spent,cap))+'<small>đã chi '+grp(spent)+' / '+grp(cap)+(left<0&&flexOk?' · đang bù từ nhóm khác':'')+'</small></button>';}
 /* 2.13: thẻ đầu Trang chủ: số còn được tiêu linh hoạt, vòng tròn % đã chi, thanh có vạch hôm nay. Bấm vào mở màn Ngân sách */
-function homeCard(st,pi,lv){
+function homeCard(st,pi,lv,still){ /* still: chỉ để xem, dùng ở màn Ngân sách */
  var cy=st.cy,cap=st.cap.flex,left=st.flexLeft,over=left<0;
  var pc=cap>0?Math.round(st.flex/cap*100):(st.flex>0?100:0);if(over&&pc<=100)pc=101;if(left>0&&pc>=100)pc=99; /* làm tròn không được nói sai đã vượt hay chưa */
  var day=left/pi.left,u=day>=100000?10000:1000;day=Math.floor(day/u)*u;
  var say=!(cap>0)?'Chưa đặt mức linh hoạt':over?'Đã vượt mức của kỳ này':left===0?'Đã dùng hết mức của kỳ này':cy.late?'Chưa có lương kỳ mới':pi.left===1?'Hôm nay là ngày cuối kỳ':day<1000?'Còn chưa tới 1.000 đ/ngày':
   lv===1?(st.flex/cap>pi.p?'Chi nhanh':'Sắp hết')+' · còn '+grp(day)+' đ/ngày':'Mỗi ngày còn khoảng '+grp(day)+' đ';
  var num=(over?'−':'')+grp(left),size=num.length>11?' s':num.length>10?' m':'';
- return '<button class="hcard'+(over?' over':lv===1?' warn':'')+'" data-act="more" data-sub="budget">'+
-  '<span class="hc-top"><span>'+(cy.startNoSalary?'Kỳ đầu ':'Kỳ lương ')+fmtDM(cy.from)+' – '+fmtDM(cy.to)+'</span><em>'+(cy.late?'Chờ lương':'Còn '+(cy.daysLeft+1)+' ngày')+' ›</em></span>'+
+ return (still?'<div class="hcard still':'<button data-act="more" data-sub="budget" class="hcard')+(over?' over':lv===1?' warn':'')+'">'+
+  '<span class="hc-top"><span>'+(cy.startNoSalary?'Kỳ đầu ':'Kỳ lương ')+fmtDM(cy.from)+' – '+fmtDM(cy.to)+'</span><em>'+(cy.late?'Chờ lương':'Còn '+(cy.daysLeft+1)+' ngày')+(still?'':' ›')+'</em></span>'+
   '<span class="hc-mid"><span><span class="hc-l">Còn được tiêu linh hoạt</span><span class="hc-a'+size+'">'+num+'<small>đ</small></span><span class="hc-say">'+say+'</span></span>'+
   '<svg class="hc-ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35"/>'+(pc>0?'<circle class="p" cx="40" cy="40" r="35" pathLength="100" stroke-dasharray="'+Math.min(100,pc)+' 100" transform="rotate(-90 40 40)"/>':'')+'<text x="40" y="43">'+(cap>0?(pc>999?'>999':pc)+'%':'–')+'</text><text class="t" x="40" y="57">đã chi</text></svg></span>'+
   meterMark(st.flex,cap,pi,0)+
-  '<span class="hc-foot"><span>Đã chi '+grp(st.flex)+' / '+grp(cap)+'</span>'+(cy.late?'':'<span class="hc-day">Ngày '+pi.day+'/'+pi.total+'</span>')+(cy.first?'<span>Kỳ đầu: tính theo '+cy.planDays+' ngày</span>':'')+'</span></button>';
+  '<span class="hc-foot"><span>Đã chi '+grp(st.flex)+' / '+grp(cap)+'</span>'+(cy.late?'':'<span class="hc-day">Ngày '+pi.day+'/'+pi.total+'</span>')+(cy.first?'<span>Kỳ đầu: tính theo '+cy.planDays+' ngày</span>':'')+'</span>'+(still?'</div>':'</button>');
 }
 function homeBudget(){
  var bb=budget();if(!bb.flex&&!bb.need&&!bb.salary)return '<div class="notice col"><b>Chưa có mức ngân sách</b><span>Đặt mức chi mỗi kỳ lương để app theo dõi số còn được tiêu.</span><button class="btn primary sm" data-act="budget-edit">Đặt mức ngân sách</button></div>';
@@ -2521,12 +2527,16 @@ function fundRow(f){var b=fundBalance(f);var pl=f.archived?null:sinkPlan(f);retu
 
 /* ---------- Màn hình: ngân sách ---------- */
 function subBudget(){
- var b=budget();var st=budgetStatus();var cy=st.cy;var sp0=sinkPerCycle();var tot=b.debt+b.need+b.flex+b.emergency+sp0;var U=usualSpend(cy);
+ var b=budget();var st=budgetStatus();var cy=st.cy;var sp0=sinkPerCycle();var tot=b.debt+b.need+b.flex+b.emergency+sp0;var U=usualSpend(cy);var pi=paceInfo(cy),an=avgNeed(cy,3),notes=[];
+ if(cy.first)notes.push('Kỳ đầu: mức ngân sách nhân '+Math.round(cy.factor*100)+'% theo '+cy.planDays+' ngày.');
+ if(cy.late)notes.push('Đã qua ngày lương dự kiến nhưng chưa ghi lương, kỳ tạm kéo dài tới hôm nay.');
+ if(cyMixed(cy))notes.push('Kỳ này gồm cả khoản chi trước khi đặt ngân sách ('+fmtDM(S.settings.v2start)+').');
+ if(st.shiftIn||st.shiftOut||st.pending)notes.push('Khoản đóng sát ngày lương tính theo kỳ áp dụng:'+(st.shiftIn?' từ kỳ khác +'+grp(st.shiftIn)+';':'')+(st.shiftOut?' sang kỳ khác −'+grp(st.shiftOut)+';':'')+(st.pending?' chờ kỳ sau −'+grp(st.pending)+';':''));
  return subHeader('Ngân sách kỳ lương')+(b.salary?'':'<div class="notice">Chưa đặt mức ngân sách. Bấm Sửa mức ngân sách để nhập.</div>')+
-  '<div class="prose"><p>Kỳ hiện tại: <b>'+fmtD(cy.from)+' – '+fmtD(cy.to)+'</b>'+(cy.first?' (kỳ đầu, mức ngân sách nhân '+String(Math.round(cy.factor*100))+'% theo '+cy.planDays+' ngày)':'')+(cy.late?'. Đã qua ngày lương dự kiến nhưng chưa ghi lương, kỳ tạm kéo dài tới hôm nay.':'')+(cyMixed(cy)?'<br>Kỳ này gồm cả khoản chi trước khi đặt ngân sách ('+fmtDM(S.settings.v2start)+').':'')+'</p></div>'+
-  (function(){var an=avgNeed(cy,3);var x=[];if(an)x.push('Thiết yếu trung bình '+an.n+' kỳ trước: <b>'+grp(an.avg)+'</b> / trần '+grp(st.cap.need)+'.');if(st.shiftIn||st.shiftOut||st.pending)x.push('Khoản đóng sát ngày lương tính theo kỳ áp dụng:'+(st.shiftIn?' từ kỳ khác +'+grp(st.shiftIn)+';':'')+(st.shiftOut?' sang kỳ khác −'+grp(st.shiftOut)+';':'')+(st.pending?' chờ kỳ sau −'+grp(st.pending)+';':''));return x.length?'<div class="prose"><p>'+x.join('<br>')+'</p></div>':'';})()+'<h2>Kỳ này</h2><p class="hint" style="margin-top:-4px">Bấm vào một mục để xem từng hạng mục: đã chi / được chi, kèm mức thường chi mỗi kỳ. Nhóm linh hoạt vượt mà tổng linh hoạt còn trong trần hiện màu cam (đang bù từ nhóm khác).</p><div class="card">'+'<div class="kv btot"><span>Linh hoạt</span><b class="'+(st.flex>st.cap.flex?'exp':'')+'">'+grp(st.flex)+' / '+grp(st.cap.flex)+'</b></div>'+GROUPS.map(function(g){var sp=st.groups[g[0]]||0,cp=st.cap.groups[g[0]]||0;if(g[0]==='phithe'&&!sp)return '';return budTop(g[0],'· '+g[1],sp,cp,U,st);}).join('')+'</div>'+
-  '<div class="card bcard">'+budTop('TY','Thiết yếu',st.need,st.cap.need,U,st)+'</div>'+
-  '<div class="card bcard">'+budTop('debt','Trả nợ vay theo lịch',st.debt,st.cap.debt,U,st)+'</div>'+
+  homeCard(st,pi,alertLevel('flex',st.flex,st.cap.flex,pi,true),true)+(notes.length?'<p class="bnote">'+notes.join('<br>')+'</p>':'')+
+  '<h2>Linh hoạt</h2><p class="hint" style="margin-top:-4px">Bấm một dòng để xem từng hạng mục.</p><div class="card groups">'+GROUPS.map(function(g){var sp=st.groups[g[0]]||0,cp=st.cap.groups[g[0]]||0;if(g[0]==='phithe'&&!sp)return '';return budTop(g[0],g[1],sp,cp,U,st,pi);}).join('')+'</div>'+
+  '<h2>Thiết yếu và trả nợ</h2><div class="card groups">'+budTop('TY','Thiết yếu',st.need,st.cap.need,U,st,pi,an?'trung bình '+an.n+' kỳ trước '+grp(an.avg):'')+
+  budTop('debt','Trả nợ vay theo lịch',st.debt,st.cap.debt,U,st,pi)+'</div>'+
   budFunds(cy,st,U)+
   closeList(cy)+'<h2>Mức mỗi kỳ</h2><div class="card">'+
   '<div class="kv"><span>Lương thực nhận</span><b>'+grp(b.salary)+'</b></div>'+
@@ -2548,22 +2558,29 @@ function cyFundMoves(cy,sign){return S.fundMoves.filter(function(m){return !m.de
 function budFunds(cy,st,U){
  var sum=function(sign){return cyFundMoves(cy,sign).reduce(function(s,m){return s+Math.abs(m.amount);},0);};var add=sum(1),out=sum(-1);
  if(!add&&!out&&!st.fund&&!st.over)return '';
- return '<h2>Quỹ trong kỳ này</h2><p class="hint" style="margin-top:-4px">Nạp quỹ là để riêng tiền, chưa phải chi, nên không trừ vào các mức ở trên mà trừ vào Tiền khả dụng thật. Sau này chi từ quỹ cũng không tính vào ngân sách kỳ.</p><div class="card">'+
+ return '<h2>Quỹ trong kỳ này</h2><p class="hint" style="margin-top:-4px">Nạp quỹ hay chi từ quỹ đều không tính vào các mức ở trên. Tiền đã nạp chỉ trừ vào Tiền khả dụng thật.</p><div class="card">'+
   (add?budTop('fundin','Đã nạp vào quỹ',add,null,U,st):'')+(out?budTop('fundout','Đã rút từ quỹ',out,null,U,st):'')+(st.fund?budTop('fund','Chi từ quỹ (ngoài ngân sách)',st.fund,null,U,st):'')+
   (st.over?'<div class="kv"><span>Phần chi vượt quỹ, đã tính trong các mục ngân sách ở trên</span><b>'+grp(st.over)+'</b></div>':'')+
   '<div class="kv"><span>Tiền khả dụng thật (đã trừ tiền trong quỹ)</span><b>'+sgrp(metrics().available)+'</b></div></div>';
 }
 /* Một dòng mục ngân sách (bấm để mở danh sách hạng mục) */
-function budTop(key,label,spent,cap,U,st){
- var open=!!(UI.budOpen&&UI.budOpen[key]);
- var ov=cap!=null&&spent>cap;var cam=ov&&GROUP_LABEL[key]&&st.flex<=st.cap.flex;
- return '<button class="kv bx" data-act="bud-tog" data-k="'+key+'" aria-expanded="'+open+'"><span><i class="bx-ic">'+(open?'▾':'▸')+'</i>'+label+'</span><b class="'+(cam?'cam':ov?'exp':'')+'">'+grp(spent)+(cap!=null?' / '+grp(cap):'')+'</b></button>'+(open?budRows(key,U,st):'');
+function budTop(key,label,spent,cap,U,st,pi,note){
+ var open=!!(UI.budOpen&&UI.budOpen[key]);var body=open?budRows(key,U,st):'';
+ var at=' data-act="bud-tog" data-k="'+key+'" aria-expanded="'+open+'"><';
+ if(cap==null)return '<button class="kv bx"'+at+'span><i class="bx-ic">'+(open?'▾':'▸')+'</i>'+label+'</span><b>'+grp(spent)+'</b></button>'+body;
+ var left=cap-spent,flexOk=st.flex<=st.cap.flex,debt=key==='debt',ty=key==='TY';
+ var lv=debt?0:ty?alertLevel('TY',spent,cap,pi):alertLevel('grp',spent,cap,pi,flexOk);
+ var cam=left<0&&!debt&&!ty&&flexOk;
+ var right=debt?(left>0?'còn phải trả '+grp(left):cap>0?'đã trả đủ'+(left<0?', thêm '+grp(-left):''):spent>0?'ngoài lịch':'không có lịch'):left<0?(cap?'vượt ':'phát sinh ')+grp(-left):cap?'còn '+grp(left):'chưa đặt mức';
+ return '<button class="gl"'+at+'div class="gl-h"><span>'+label+' <i class="bx-go">›</i></span><span class="'+(left<0&&!debt?(cam?'cam':'exp'):'')+'">'+right+'</span></div>'+
+  (debt?meterBar(Math.min(spent,cap),cap):meterMark(spent,cap,ty?null:pi,lv))+
+  '<small>'+(debt?'đã trả ':'đã chi ')+grp(spent)+' / '+grp(cap)+(cam?' · đang bù từ nhóm khác':'')+'</small>'+(note?'<small class="gl-n">'+note+'</small>':'')+'</button>'+body;
 }
 /* Danh sách hạng mục trong một mục: đã chi kỳ này / được chi, mức thường chi */
 function budRows(key,U,st){
  var rows=[];var sub=function(h){return '<div class="bsub-wrap">'+h+'</div>';};
  if(key==='debt'){
-  var lids={};loans().forEach(function(a){lids[a.id]=1;});Object.keys(st.loanBy).forEach(function(id){lids[id]=1;});Object.keys(lids).map(accById).filter(Boolean).forEach(function(a){var sp=st.loanBy[a.id]||0,cp=st.cap.debtBy[a.id]||0;if(!sp&&!cp)return;rows.push('<button class="kv bsub" data-act="loan-open" data-id="'+a.id+'"><span>'+esc(a.name)+'</span><b>'+grp(sp)+' / '+grp(cp)+'</b></button>');});
+  var lids={};loans().forEach(function(a){lids[a.id]=1;});Object.keys(st.loanBy).forEach(function(id){lids[id]=1;});Object.keys(lids).map(accById).filter(Boolean).forEach(function(a){var sp=st.loanBy[a.id]||0,cp=st.cap.debtBy[a.id]||0;if(!sp&&!cp)return;rows.push('<button class="kv bsub'+(cp?' kvb':'')+'" data-act="loan-open" data-id="'+a.id+'"><span>'+esc(a.name)+'</span><b>'+grp(sp)+' / '+grp(cp)+'</b>'+(cp?meterBar(Math.min(sp,cp),cp):'')+'</button>');});
   var nc=st.cats.NO||{};Object.keys(nc).forEach(function(k){rows.push('<button class="kv bsub" data-act="bud-cat" data-sec="NO" data-id="'+esc(k)+'"><span>'+esc(k==='none'?'Chưa phân loại':catPath(k))+'</span><b>'+grp(nc[k])+'</b></button>');});
   return sub(rows.join('')||'<p class="empty sm">Chưa có khoản trả nợ nào trong kỳ.</p>');
  }
@@ -2582,7 +2599,7 @@ function budRows(key,U,st){
  list.sort(function(a,b){return (b.plan||0)-(a.plan||0)||b.usual-a.usual||b.spent-a.spent||(a.name<b.name?-1:1);});
  var cap=key==='TY'?st.cap.need:(st.cap.groups[key]||0);var sumP=0,sumU=0;list.forEach(function(x){sumP+=x.plan||0;sumU+=x.usual;});
  var hd='<div class="kv bsub bhd"><span>Thường chi cả mục</span><b>'+grp(sumU)+' / kỳ</b></div>';
- list.forEach(function(x){rows.push('<button class="kv bsub" data-act="bud-cat" data-sec="'+key+'" data-id="'+esc(x.id)+'"><span>'+esc(x.name)+'<small>'+(x.usual?'thường '+grp(x.usual):'thường 0')+'</small></span><b class="'+(x.plan!=null&&x.spent>x.plan?'exp':'')+'">'+grp(x.spent)+' / '+(x.plan!=null?grp(x.plan):'–')+'</b></button>');});
+ list.forEach(function(x){rows.push('<button class="kv bsub'+(x.plan?' kvb':'')+'" data-act="bud-cat" data-sec="'+key+'" data-id="'+esc(x.id)+'"><span>'+esc(x.name)+'<small>'+(x.usual?'thường '+grp(x.usual):'thường 0')+'</small></span><b class="'+(x.plan!=null&&x.spent>x.plan?'exp':'')+'">'+grp(x.spent)+' / '+(x.plan!=null?grp(x.plan):'–')+'</b>'+(x.plan?meterBar(x.spent,x.plan):'')+'</button>');});
  var hasPlan=list.some(function(x){return x.plan!=null;});
  if(hasPlan){var left=cap-sumP;rows.push('<div class="kv bsub bft"><span>'+(left>=0?(key==='TY'?'Dự phòng (chưa chia cho hạng mục)':'Chưa chia cho hạng mục'):'Các mức cộng lại vượt mức của mục')+'</span><b class="'+(left<0?'exp':'')+'">'+grp(Math.abs(left))+'</b></div>');}
  return sub(hd+(rows.join('')||'<p class="empty sm">Chưa có khoản chi nào.</p>'));
