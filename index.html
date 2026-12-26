@@ -364,7 +364,7 @@ button.hcard:active{opacity:1;transform:scale(.985)}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2.14.0';
+var APP_VERSION='2.15.0';
 var GS_CODE=`/**
  * SỔ TIỀN – mã Apps Script đồng bộ app với Google Sheets
  *
@@ -1209,6 +1209,7 @@ function subGuide(){
   '<h3>5q. Bản 2.12</h3><p><b>Khoản chi lớn trong Dự báo</b>: ở phần Giả định, thêm các khoản như du lịch mỗi năm, đổi điện thoại 3 năm một lần, sửa nhà 5 năm một lần. Nhập số tiền theo giá hôm nay, chọn kỳ lương sẽ chi và lấy tiền từ quỹ nào; quỹ thiếu thì phần còn lại trừ vào tiền dư. Tới kỳ app nhắc: đã chi, bỏ qua lần này, hoặc dời ngày. Chỉ nhập khoản chưa có trong ngân sách hằng tháng và chưa khai ở Khoản định kỳ.</p>'+
   '<h3>5r. Bản 2.13</h3><p><b>Tổng quan</b>: phần đầu trang là một thẻ màu có vòng tròn phần trăm đã chi và số tiền mỗi ngày còn được tiêu (tiền còn lại chia đều cho các ngày còn lại). Thẻ đổi sang nền xám đậm khi đã vượt mức linh hoạt. Vạch trên các thanh là hôm nay: phần tô màu dài quá vạch nghĩa là đang chi nhanh hơn số ngày đã qua. Thiết yếu và Trả nợ vay cũng có thanh tô màu theo phần đã chi, đã trả.</p>'+
   '<h3>5s. Bản 2.14</h3><p>Màn <b>Ngân sách kỳ lương</b> cùng kiểu với Tổng quan: thẻ màu ở đầu trang, mỗi dòng có thanh tô màu và số còn lại. Bấm một dòng để xem từng hạng mục; hạng mục có mức được chi cũng có thanh riêng. Dòng màu cam là nhóm đã vượt nhưng tổng linh hoạt vẫn còn trong mức.</p>'+
+  '<h3>5t. Bản 2.15</h3><p><b>Dự báo dòng tiền</b>: kỳ nào nhận lương xong vẫn thiếu tiền thì dự báo rút quỹ khẩn cấp trước, quỹ hết mới tính thành nợ thẻ có lãi. Kỳ đó ghi rõ rút bao nhiêu, và có mốc trong danh sách mốc.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -3566,13 +3567,16 @@ function forecast(opt){
   var tetRes=0;if(tetAmt){var bl=tetAmt;sinks.forEach(function(s){var x=Math.min(tetLeft(s.f,tetD),bl);if(x>0){sinkAdd(s,x);bl-=x;tetRes+=x;}});} /* như màn Chia thưởng: chỉ phần còn lại của mùa Tết này */ /* thưởng Tết: phần định cho quỹ nạp trước khi trả thẻ */
   var dk=dueList(p,end);var pdk=payDues(dk);free-=pdk.sh;net-=pdk.tot;if(pdk.sh>0&&!ms.short){var xk=dk.filter(function(x){return x.short;})[0];ms.short={date:xk.occ,name:xk.r.name,fund:xk.s.f.name,amt:xk.short};}
   var bg=payBigs(bigs.map(function(x){return {x:x,d:bigOcc(x,blo,end)};}).filter(function(q){return q.d;}),gr);free-=bg.free;net-=bg.tot;
+  /* 2.15: thiếu tiền thì rút quỹ khẩn cấp trước, quỹ hết mới thành nợ thẻ. Chỉ bù phần thiếu mới: nợ cũ (kỳ tới: số đang âm hôm nay; các kỳ sau: số âm cuối kỳ trước) vẫn trả dần bằng tiền dư */
+  var ow=Math.max(0,k?-free0:-m.available),dr=E>0?Math.max(0,Math.min(E,-free-ow)):0;if(dr>0){E-=dr;free+=dr;if(ms.draw)ms.draw.n++;else ms.draw={date:p,amt:dr,left:E,n:1,full:!!ms.em||(Et>0&&E+dr>=Et)};if(!ms.dry&&-free-ow>0)ms.dry={date:p,amt:-free-ow};}
   var ci=0;if(free<0){ci=cardInterest(R,-free,dayDiff(p,addDays(end,1)));free-=ci;net-=ci;cardInt+=ci;} /* lãi thẻ trên phần còn thiếu, sau khi nhận lương, thưởng */
   if(free>0&&bonusHere){sinks.forEach(function(s){s.need=s.plan?planNeed(s,k):0;});var pool=Math.min(bonusHere-tetRes,free);if(pool<0)pool=0;var tetFirst=tetAmt>0;var give=function(s,g){var x=Math.max(0,Math.min(g,pool));pool-=x;sinkAdd(s,x);};sinks.forEach(function(s){if(s.plan)give(s,s.need);});var xe=Math.max(0,Math.min(Et-E,pool));emAdd(xe);pool-=xe;sinks.forEach(function(s){s.big=bigs.some(function(x){return x.s===s&&(x.c.every||x.d>end);});});sinks.filter(function(s){return !s.plan||s.big;}).sort(function(x,y){var tx=/tet/.test(stripVN(x.f.name))?0:1,ty=/tet/.test(stripVN(y.f.name))?0:1;return tetFirst?tx-ty:ty-tx;}).forEach(function(s){give(s,s.big?Math.max(Math.round(s.target*gr)-s.bal,planNeed(s,k,1)):s.target-s.bal);}); /* quỹ trả khoản lớn: mục tiêu tăng theo giá cả để khỏi mất sức mua */}
   if(free>0&&b.emergency>0&&(!Et||E<Et)){var xm=Math.min(b.emergency,free,Et?Et-E:Infinity);emAdd(xm);}
   var loanSum=L.reduce(function(s,x){return s+x.bal;},0);
   var dl=free-free0,toCard=Math.max(0,Math.min(dl,-free0));
-  var row={gr:gr,salary:sal,need:needK,flex:flexK,loanPay:loanPay,outF:outF,outE:outE,int:ci,toCard:toCard,left:Math.max(0,dl-toCard),date:p,card:Math.max(0,-free),free:Math.max(0,free),E:E,loans:loanSum,net:net,bonus:bonusHere,tet:tetAmt,oth:othAmt,bonusName:tetAmt&&!othAmt?'thưởng Tết':'thưởng',dues:dk,short:pdk.sh,bigs:bg.list,bigFree:bg.free,sinks:sinks.filter(function(s){return s.f.perCycle>0||s.bal!==0||recF.some(function(r){return r.fundId===s.f.id;})||bigs.some(function(x){return x.s===s;});}).map(function(s){return {name:s.f.name,bal:s.bal};})};rows.push(row);
+  var row={gr:gr,salary:sal,need:needK,flex:flexK,loanPay:loanPay,outF:outF,outE:outE,int:ci,fromE:dr,nd:Math.max(0,Math.max(0,-free)-Math.max(0,-free0)),toCard:toCard,left:Math.max(0,dl-toCard),date:p,card:Math.max(0,-free),free:Math.max(0,free),E:E,loans:loanSum,net:net,bonus:bonusHere,tet:tetAmt,oth:othAmt,bonusName:tetAmt&&!othAmt?'thưởng Tết':'thưởng',dues:dk,short:pdk.sh,bigs:bg.list,bigFree:bg.free,sinks:sinks.filter(function(s){return s.f.perCycle>0||s.bal!==0||recF.some(function(r){return r.fundId===s.f.id;})||bigs.some(function(x){return x.s===s;});}).map(function(s){return {name:s.f.name,bal:s.bal};})};rows.push(row);
   if(!ms.card&&m.card>0&&row.card===0)ms.card=p;
+  if(ms.draw&&ms.draw.full&&!ms.re&&E>=Et)ms.re=p;
   if(!ms.em&&Et>0&&E>=Et)ms.em=p;
   if(!ms.neg&&row.card>0&&(ms.card||!(m.card>0)))ms.neg={date:p,amt:row.card};
  }
@@ -3599,7 +3603,7 @@ function subForecast(){
 }
 var FCV=null;
 /* Quy về giá hôm nay: chia mọi số tiền của kỳ cho mức giá cả đã tăng tới kỳ đó */
-function fcReal(F){var K=['salary','need','flex','loanPay','outF','outE','int','toCard','left','card','free','E','loans','net','bonus','tet','oth','short','bigFree'];
+function fcReal(F){var K=['salary','need','flex','loanPay','outF','outE','int','toCard','left','card','free','E','loans','net','bonus','tet','oth','short','bigFree','fromE','nd'];
  return Object.assign({},F,{rows:F.rows.map(function(r){var o=Object.assign({},r);K.forEach(function(k){o[k]=r[k]/r.gr;});o.bigs=r.bigs.map(function(x){return Object.assign({},x,{amt:x.amt/r.gr,fund:x.fund/r.gr,free:x.free/r.gr});});o.sinks=(r.sinks||[]).map(function(x){return {name:x.name,bal:x.bal/r.gr};});return o;}),real:true});}
 /* Câu ngắn dưới biểu đồ: nếu lương không tăng, và những gì chưa tính */
 function fcSay(F0,F,real){var L=[],i=F.n-1;var val=function(G){var z=G.rows[i];return (z.free-z.card)/(real?z.gr:1);};
@@ -3658,7 +3662,10 @@ function fcEvents(F){
  if(F.raises.length){var r0=F.raises[0],rz=F.raises[F.raises.length-1];add(r0.date,'📈','Tăng lương '+fcPct(F.fs.raisePct),mil(r0.from)+' → '+mil(r0.to)+(F.raises.length>1?'. '+fcEvery(F.fs.raiseEvery)+' một lần, tới '+fmtMY(rz.date)+' là '+mil(rz.to)+(F.real?' (tiền năm đó)':''):''),'+'+mil(r0.to-r0.from),'inc');}
  ['tet','oth'].forEach(function(k){var l=F.raw.filter(function(r){return r[k]>0;});if(l.length)add(l[0].date,'🎁',k==='tet'?'Thưởng Tết':'Thưởng khác',l.length>1?'Nhận lại mỗi năm':'','+'+mil(l[0][k]),'inc');});
  if(ms.short)add(ms.short.date,'⚠️',esc(ms.short.fund)+' không đủ cho '+esc(ms.short.name),'Phần thiếu lấy từ tiền dư','thiếu '+mil(ms.short.amt),'exp');
- if(ms.neg)add(ms.neg.date,'⚠️','Bắt đầu thiếu tiền','Chi nhiều hơn tiền đang có','thiếu '+milT(at(ms.neg.date)>=0?R[at(ms.neg.date)].card:ms.neg.amt),'exp');
+ if(ms.draw){var d0=R[at(ms.draw.date)];add(ms.draw.date,'🛟','Rút quỹ khẩn cấp','Bù phần thiếu, quỹ còn '+mil(d0.E)+(ms.draw.n>1?'. Có '+ms.draw.n+' kỳ phải rút trong thời gian đang xem':''),'−'+mil(d0.fromE),'exp');}
+ if(ms.re)add(ms.re,'🛟','Quỹ khẩn cấp đủ lại','',mil(F.Et),'inc');
+ if(ms.dry&&!(ms.neg&&ms.neg.date===ms.dry.date))add(ms.dry.date,'⚠️','Quỹ khẩn cấp đã hết, nợ thẻ tăng thêm','Phần thiếu còn lại thành nợ thẻ, phải trả lãi','thêm '+milT(ms.dry.amt/(F.real?R[at(ms.dry.date)].gr:1)),'exp');
+ if(ms.neg)add(ms.neg.date,'⚠️',ms.draw?'Quỹ khẩn cấp đã hết, bắt đầu thiếu tiền':'Bắt đầu thiếu tiền',ms.draw?'Phần thiếu thành nợ thẻ, phải trả lãi':'Chi nhiều hơn tiền đang có','thiếu '+milT(at(ms.neg.date)>=0?R[at(ms.neg.date)].card:ms.neg.amt),'exp');
  var z=R[R.length-1],zv=z.free-z.card;ev.push({d:z.date,i:R.length-1,ic:F.fs.span==='retire'?'🌴':'🏁',t:F.fs.span==='retire'?'Nghỉ hưu, năm '+F.fs.retireY:'Kỳ cuối đang xem',s:'Tiền dư '+milT(zv)+' · Quỹ khẩn cấp '+milT(z.E)+(z.loans>0?' · Còn nợ vay '+milT(z.loans):''),v:'',c:zv<0?'exp':'',n:1e6,end:1});
  return ev.sort(function(a,b){return !a.d!==!b.d?(a.d?-1:1):a.d<b.d?-1:a.d>b.d?1:a.n-b.n;});
 }
@@ -3701,7 +3708,7 @@ function fcRead(F,i){
   '<div class="fcbar">'+P.map(function(x){return '<i style="flex:'+(x[1]/w*1000).toFixed(1)+' 1 0;background:'+x[2]+'"></i>';}).join('')+'</div>'+
   '<div class="fcpts">'+P.map(function(x){return '<span><i style="background:'+x[2]+'"></i>'+x[0]+'<b>'+mil(x[1])+'</b></span>';}).join('')+'</div>'+
   r.bigs.map(function(x){return '<p class="fcover">'+fcBigIc(x.name)+' '+esc(x.name)+' <b>'+mil(x.amt)+'</b>: '+fcBigSrc(x)+'.</p>';}).join('')+
-  (tot>inc+1?'<p class="exp fcover">Chi nhiều hơn thu '+mil(tot-inc)+', lấy từ tiền dư'+(v<0?' hoặc thành nợ thẻ':'')+'.</p>':'')+'</div>';
+  (tot>inc+1?'<p class="exp fcover">Chi nhiều hơn thu '+mil(tot-inc)+': '+[[r.fromE,'rút quỹ khẩn cấp '],[tot-inc-r.fromE-r.nd,'lấy từ tiền dư '],[r.nd,'thành nợ thẻ ']].filter(function(x){return x[0]>=5e4;}).map(function(x){return x[1]+mil(x[0]);}).join(', ')+'.</p>':'')+'</div>';
 }
 /* Tiền dư, tiền thưởng chảy qua các chặng nào */
 function fcSteps(F){
@@ -3711,6 +3718,7 @@ function fcSteps(F){
  var h='<div class="card fcflow"><div class="fcft">💵 Lương còn dư mỗi kỳ</div><div class="fcfr">'+card+ar+em+ar+node('💰','Để dư','trả trước khoản vay nếu muốn',done&&!(F.card0>0)?'now':'')+'</div>';
  var bn=[];if(fs.tet)bn.push('Tết '+mil(fs.tet)+', tháng '+fs.tetMonth);if(fs.oth)bn.push('Khác '+mil(fs.oth)+', tháng '+fs.othMonth);
  if(bn.length)h+='<div class="fcft">🎁 Thưởng <small>'+bn.join(' · ')+'</small></div><div class="fcfr">'+(fs.tet&&sinks0()?node('🧧','Quỹ định trước','chỉ thưởng Tết')+ar:'')+node('💳','Trả nợ thẻ','')+ar+node('📅','Quỹ sắp thiếu','có khoản định kỳ')+ar+node('🛟','Quỹ khẩn cấp','')+ar+node('🫙','Quỹ khác','')+'</div>';
+ if(F.Et>0||F.E0>0||F.rows.some(function(r){return r.E>0;}))h+='<p class="fcover">🛟 Kỳ nào thiếu tiền thì rút quỹ khẩn cấp trước, quỹ hết mới thành nợ thẻ.</p>';
  return h+'</div>';
 }
 function fcPct(v){return String(v).replace('.',',')+'%';}
@@ -3733,7 +3741,7 @@ function fcAssume(F){
 function fcRows(F){
  var dueTxt=function(l,sh,g){return l&&l.length?'<small>Đến hạn: '+l.map(function(x){return esc(x.r.name)+' '+mil(x.r.amount/(F.real&&g||1))+' ('+fmtDM(x.occ)+')';}).join(', ')+'</small>'+(sh>0?'<small class="exp">Quỹ thiếu '+mil(sh)+', lấy từ tiền dư</small>':''):'';};
  var bigTxt=function(l){return l.map(function(x){return '<small>'+fcBigIc(x.name)+' '+esc(x.name)+' '+mil(x.amt)+': '+fcBigSrc(x)+'</small>';}).join('');};
- var one=function(r){return '<div class="row"><span class="row-main"><span>Kỳ '+fmtD(r.date)+(r.bonus?' · '+r.bonusName+' '+mil(r.bonus):'')+'</span><small>'+(r.card?(F.card0>0&&!F.ms.neg?'Còn thiếu để hết nợ thẻ ':'Thiếu tiền ')+mil(r.card):'Tiền dư '+mil(r.free))+' · Quỹ khẩn cấp '+mil(r.E)+' · Dư nợ vay '+mil(r.loans)+'</small>'+(r.sinks&&r.sinks.length?'<small>'+r.sinks.map(function(s){return esc(s.name)+' '+mil(s.bal);}).join(' · ')+'</small>':'')+dueTxt(r.dues,r.short,r.gr)+bigTxt(r.bigs)+'</span><span class="tx-amt'+(r.net<0?' exp':'')+'">'+mil(r.net)+'</span></div>';};
+ var one=function(r){return '<div class="row"><span class="row-main"><span>Kỳ '+fmtD(r.date)+(r.bonus?' · '+r.bonusName+' '+mil(r.bonus):'')+'</span><small>'+(r.card?(F.card0>0&&!F.ms.neg?'Còn thiếu để hết nợ thẻ ':'Thiếu tiền ')+mil(r.card):'Tiền dư '+mil(r.free))+' · Quỹ khẩn cấp '+mil(r.E)+' · Dư nợ vay '+mil(r.loans)+'</small>'+(r.fromE>0?'<small class="exp">Rút quỹ khẩn cấp '+mil(r.fromE)+' để bù phần thiếu</small>':'')+(r.sinks&&r.sinks.length?'<small>'+r.sinks.map(function(s){return esc(s.name)+' '+mil(s.bal);}).join(' · ')+'</small>':'')+dueTxt(r.dues,r.short,r.gr)+bigTxt(r.bigs)+'</span><span class="tx-amt'+(r.net<0?' exp':'')+'">'+mil(r.net)+'</span></div>';};
  var first=F.dues0&&F.dues0.length||F.big0.list.length?'<div class="row"><span class="row-main"><span>Từ nay tới '+fmtD(F.cy.to)+'</span>'+dueTxt(F.dues0,F.short0)+bigTxt(F.big0.list)+'</span></div>':'';
  if(F.n<=24)return '<div class="card">'+first+F.rows.map(one).join('')+'</div>';
  var ys=[],m={};F.rows.forEach(function(r){var y=r.date.slice(0,4);if(!m[y]){m[y]=[];ys.push(y);}m[y].push(r);}); /* xem dài: gộp theo năm, bấm để mở từng kỳ */
@@ -3748,6 +3756,7 @@ function fcNotes(F){
  if(F.sp)L.push('Mỗi kỳ nạp thêm '+mil(F.sp)+' vào quỹ chi không thường xuyên, ngoài thiết yếu và linh hoạt.');
  L.push('Khoản định kỳ gắn quỹ trừ vào quỹ khi đến hạn, quỹ thiếu thì lấy từ tiền dư. Các khoản chi khác từ quỹ (như chi Tết) chỉ được tính khi đã khai ở Khoản chi lớn hoặc Khoản định kỳ.');
  if(fs.bigs.length)L.push('Khoản chi lớn nhập theo giá hôm nay, tăng theo mức giá cả tăng, trừ vào kỳ lương đã chọn. Quỹ được chọn trả trước, thiếu thì lấy từ tiền dư. Thưởng về sau nạp bù cho quỹ đó, mức mục tiêu trong dự báo cũng tăng theo giá cả.');
+ L.push('Nhận lương xong mà vẫn thiếu tiền thì lấy quỹ khẩn cấp bù trước, quỹ hết mới thành nợ thẻ và tính lãi. Các kỳ sau trả hết nợ thẻ rồi nạp lại quỹ. Nợ thẻ đang có hôm nay vẫn trả dần bằng tiền dư, dự báo không tự lấy quỹ khẩn cấp để trả.');
  if(fs.tet||fs.oth)L.push('Thưởng nhận lại hằng năm với số tiền không đổi.');
  L.push('Tăng lương áp vào lương; giá cả tăng áp vào thiết yếu, linh hoạt và khoản chi lớn. Mức nạp quỹ, thưởng và khoản định kỳ gắn quỹ giữ nguyên.');
  L.push('Tiền dư để yên, không tính lãi gửi tiết kiệm hay đầu tư. Lãi suất vay giữ như hiện nay.');
