@@ -17,7 +17,7 @@
   --accent:#0f6e63; --accent-ink:#ffffff; --accent-soft:#dfeeea;
   --inc:#1f8a5b; --exp:#e34948; --inc-text:#176f49; --exp-text:#c23b35;
   --warn-bg:#fff3d6; --warn-text:#7a5200; --shadow:0 8px 20px rgba(20,25,30,.18);
-  --c1:#2a78d6; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100; --c5:#e87ba4; --c6:#008300; --c7:#6250d6; --c8:#007c9c; --c-other:#9aa0a6;
+  --c1:#2a78d6; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100; --c5:#e87ba4; --c6:#008300; --c7:#6250d6; --c8:#007c9c; --c9:#a3482f; --c-other:#9aa0a6;
   --expb-text:#a92c27; --loan-text:#5a3fc0; --rem-text:#1c62b8;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -30,7 +30,7 @@
     --accent:#39b39f; --accent-ink:#0c1f1c; --accent-soft:#1d3733;
     --inc:#1f9d67; --exp:#e66767; --inc-text:#4cc38a; --exp-text:#f0786b;
     --warn-bg:#3a2f12; --warn-text:#f1cf7a; --shadow:0 8px 20px rgba(0,0,0,.45);
-    --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300; --c7:#9085e9; --c8:#0a93b8; --c-other:#6f777f;
+    --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300; --c7:#9085e9; --c8:#0a93b8; --c9:#b9623f; --c-other:#6f777f;
     --expb-text:#f0786b; --loan-text:#b3a6ff; --rem-text:#74b3f7;
     --hc1:#1c4d46; --hc2:#143631; --hco:#2b323b; --hcl:#434c57; --tm:#8ec5ff;
     color-scheme:dark;
@@ -41,7 +41,7 @@
   --accent:#39b39f; --accent-ink:#0c1f1c; --accent-soft:#1d3733;
   --inc:#1f9d67; --exp:#e66767; --inc-text:#4cc38a; --exp-text:#f0786b;
   --warn-bg:#3a2f12; --warn-text:#f1cf7a; --shadow:0 8px 20px rgba(0,0,0,.45);
-  --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300; --c7:#9085e9; --c8:#0a93b8; --c-other:#6f777f;
+  --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300; --c7:#9085e9; --c8:#0a93b8; --c9:#b9623f; --c-other:#6f777f;
   --expb-text:#f0786b; --loan-text:#b3a6ff; --rem-text:#74b3f7;
   --hc1:#1c4d46; --hc2:#143631; --hco:#2b323b; --hcl:#434c57; --tm:#8ec5ff;
   color-scheme:dark;
@@ -144,7 +144,7 @@ label.f{display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px}
 .fcbox{padding:8px 8px 6px}.fcsvg{touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:pointer}.fcsvg .fcn{font-size:10.5px;font-weight:600;fill:var(--ink);stroke:var(--surface);stroke-width:3px;paint-order:stroke;font-variant-numeric:tabular-nums}.fclg{flex-wrap:wrap;gap:4px 14px}
 .fcread{margin-top:10px;padding:10px 14px 12px}.fcnav{display:flex;align-items:center;justify-content:space-between;text-align:center}.fcnav small{display:block}.fcnav button{width:44px;height:44px;border-radius:50%;background:var(--surface2);font-size:22px;line-height:1}.fcnav button:disabled{opacity:.35}
 .fckp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}.fckp small{display:block}.fckp b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}.fcin{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-top:1px solid var(--line);padding-top:10px}
-.fcbar{display:flex;gap:2px;height:22px;margin:6px 0 8px;border-radius:6px;overflow:hidden}.fcbar i{min-width:3px}.fcpts{display:grid;grid-template-columns:1fr 1fr;gap:5px 16px;font-size:13px;color:var(--ink2)}.fcpts span{display:flex;align-items:center}.fcpts i{width:10px;height:10px;border-radius:3px;margin-right:6px;flex:0 0 auto}.fcpts b{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:6px}.fcover{font-size:13px;margin-top:8px}
+.fcbar{display:flex;gap:2px;height:22px;margin:6px 0 8px;border-radius:6px;overflow:hidden}.fcbar i{min-width:3px}.fcbar{position:relative}.fcbar u{position:absolute;top:0;bottom:0;width:3px;margin-left:-1.5px;background:var(--ink);box-shadow:0 0 0 1.5px var(--surface)}.fcmk{display:block;margin:-2px 0 4px}.fct{display:grid;grid-template-columns:10px 1fr auto 62px;gap:0 8px;align-items:baseline;padding:6px 0;font-size:14px}.fct+.fct{border-top:1px solid var(--line)}.fct i{width:10px;height:10px;border-radius:3px}.fct i.no{background:none}.fct small{display:block;line-height:1.4}.fct b,.fct em{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.fct em{font-style:normal;font-size:13px;color:var(--ink2)}.fct em.exp{color:var(--exp)}.fct.hd{padding:2px 0 4px}.fct.hd span,.fct.hd b,.fct.hd em{font-size:12px;font-weight:400;color:var(--ink2)}.fcend{margin-top:6px;border-top:2px solid var(--line);padding-top:2px}.fct.sum span{grid-column:1/3;font-weight:600}.fcbn small{display:block;margin-top:6px}.fcover{font-size:13px;margin-top:8px}
 .fcroad{padding:6px 14px}.fcm{display:flex;gap:10px;align-items:flex-start;padding:8px 0;position:relative;font-size:15px}.fcm-d{flex:0 0 58px;font-size:12.5px;color:var(--ink2);padding-top:6px;font-variant-numeric:tabular-nums}.fcm-i{flex:0 0 30px;height:30px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:15px;position:relative;z-index:1}.fcm:not(:last-child)::before{content:'';position:absolute;left:82px;top:20px;bottom:-20px;width:2px;background:var(--line)}.fcm-t{flex:1;min-width:0;padding-top:4px}.fcm-t small{display:block}.fcm>b{font-size:14px;padding-top:5px;white-space:nowrap;font-variant-numeric:tabular-nums}.fcm.off{opacity:.65}
 .fcflow{padding:10px 12px 12px}.fcft{font-size:14px;font-weight:600;margin:2px 0 8px}.fcfr+.fcft{margin-top:14px}.fcfr{display:flex;align-items:stretch;gap:2px}.fcn1{flex:1 1 0;min-width:0;background:var(--surface2);border:1.5px solid transparent;border-radius:10px;padding:7px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px}.fcn1 i{font-style:normal;font-size:18px}.fcn1 b{font-size:12px;line-height:1.25}.fcn1 small{font-size:11px;line-height:1.25;color:var(--ink2)}.fcn1.now{border-color:var(--accent);background:var(--accent-soft)}.fcar{align-self:center;color:var(--ink3);font-size:16px}.fcv{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .amt-unit{font-size:13px;color:var(--ink3)}
@@ -1209,7 +1209,7 @@ function subGuide(){
   '<h3>5q. Bản 2.12</h3><p><b>Khoản chi lớn trong Dự báo</b>: ở phần Giả định, thêm các khoản như du lịch mỗi năm, đổi điện thoại 3 năm một lần, sửa nhà 5 năm một lần. Nhập số tiền theo giá hôm nay, chọn kỳ lương sẽ chi và lấy tiền từ quỹ nào; quỹ thiếu thì phần còn lại trừ vào tiền dư. Tới kỳ app nhắc: đã chi, bỏ qua lần này, hoặc dời ngày. Chỉ nhập khoản chưa có trong ngân sách hằng tháng và chưa khai ở Khoản định kỳ.</p>'+
   '<h3>5r. Bản 2.13</h3><p><b>Tổng quan</b>: phần đầu trang là một thẻ màu có vòng tròn phần trăm đã chi và số tiền mỗi ngày còn được tiêu (tiền còn lại chia đều cho các ngày còn lại). Thẻ đổi sang nền xám đậm khi đã vượt mức linh hoạt. Vạch trên các thanh là hôm nay: phần tô màu dài quá vạch nghĩa là đang chi nhanh hơn số ngày đã qua. Thiết yếu và Trả nợ vay cũng có thanh tô màu theo phần đã chi, đã trả.</p>'+
   '<h3>5s. Bản 2.14</h3><p>Màn <b>Ngân sách kỳ lương</b> cùng kiểu với Tổng quan: thẻ màu ở đầu trang, mỗi dòng có thanh tô màu và số còn lại. Bấm một dòng để xem từng hạng mục; hạng mục có mức được chi cũng có thanh riêng. Dòng màu cam là nhóm đã vượt nhưng tổng linh hoạt vẫn còn trong mức.</p>'+
-  '<h3>5t. Bản 2.15</h3><p><b>Dự báo dòng tiền</b>: kỳ nào nhận lương xong vẫn thiếu tiền thì dự báo rút quỹ khẩn cấp trước, quỹ hết mới tính thành nợ thẻ có lãi. Kỳ đó ghi rõ rút bao nhiêu, và có mốc trong danh sách mốc.</p>'+
+  '<h3>5t. Bản 2.15</h3><p><b>Dự báo dòng tiền</b>: kỳ nào nhận lương xong vẫn thiếu tiền thì dự báo rút quỹ khẩn cấp trước, quỹ hết mới tính thành nợ thẻ có lãi. Kỳ đó ghi rõ rút bao nhiêu, và có mốc trong danh sách mốc. Bảng của từng kỳ lương xếp theo thứ tự trừ tiền: trả nợ vay, thiết yếu, linh hoạt, khoản chi lớn, nạp quỹ; cột Còn lại cho biết sau mỗi khoản còn bao nhiêu.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -3700,15 +3700,23 @@ function fcPick(i){if(!FCV||!$('#fc-read'))return;i=Math.max(0,Math.min(FCV.F.n-
 /* Một kỳ đang chọn: số dư cuối kỳ và tiền lương kỳ đó đi đâu */
 function fcRead(F,i){
  var r=F.rows[i],v=r.free-r.card,q=F.raw[i];var nm=function(x){return F.real&&x>0?'<small class="fcnm">năm đó: '+milT(x)+'</small>':'';};
- var P=[['Thiết yếu',r.need,'var(--c1)'],['Linh hoạt',r.flex,'var(--c4)'],['Khoản chi lớn',r.bigFree,'var(--c8)'],['Nạp các quỹ',r.outF,'var(--c5)'],['Trả khoản vay',r.loanPay,'var(--c7)'],['Bù quỹ thiếu',r.short,'var(--c-other)'],['Dư ra',r.left,'var(--inc)'],['Quỹ khẩn cấp',r.outE,'var(--c2)'],['Trả nợ thẻ',r.toCard,'var(--c-other)'],['Lãi thẻ',r.int,'var(--exp)']].filter(function(x){return x[1]>0;});
- var tot=P.reduce(function(s,x){return s+x[1];},0),inc=r.salary+r.bonus,w=Math.max(tot,inc)||1;
+ /* Thứ tự tiền đi: các khoản chi trước, phần còn lại (hoặc còn thiếu) sau. Thanh màu xếp cùng thứ tự với bảng */
+ var ok=function(x){return x[1]>0;};
+ var C=[['Trả nợ vay',r.loanPay,'var(--c9)'],['Thiết yếu',r.need,'var(--c1)'],['Linh hoạt',r.flex,'var(--c4)'],['Khoản chi lớn',r.bigFree,'var(--c8)'],['Nạp các quỹ',r.outF,'var(--c5)'],['Bù quỹ thiếu',r.short,'var(--c-other)'],['Lãi thẻ',r.int,'var(--exp)']].filter(ok);
+ var D=[['Trả nợ thẻ',r.toCard,'var(--c-other)'],['Nạp quỹ khẩn cấp',r.outE,'var(--c2)'],['Để dư',r.left,'var(--inc)']].filter(ok);
+ var P=C.concat(D),tot=P.reduce(function(s,x){return s+x[1];},0),inc=r.salary+r.bonus,w=Math.max(tot,inc)||1;
+ var run=inc,sg=function(x){return (x<=-5e4?'−':'')+mil(Math.abs(x));};
+ var bigs=r.bigs.map(function(x){return '<small>'+fcBigIc(x.name)+' '+esc(x.name)+' '+mil(x.amt)+(x.fund>0?', '+(x.free>0?'trong đó ':'')+esc(x.fn)+' trả '+mil(x.fund):x.fn?', '+esc(x.fn)+' đã hết tiền':'')+'</small>';}).join('');
+ var tr=function(x,sub,last,pre){return '<div class="fct"><i'+(x[2]?' style="background:'+x[2]+'"':' class="no"')+'></i><span>'+x[0]+(sub||'')+'</span><b>'+(pre||'')+mil(x[1])+'</b><em'+(last<=-5e4?' class="exp"':'')+'>'+(last==null?'':sg(last))+'</em></div>';};
+ var body=C.map(function(x){run-=x[1];return tr(x,x[0]==='Khoản chi lớn'?bigs:x[0]==='Nạp các quỹ'?'<small>Ngoài quỹ khẩn cấp</small>':'',run);}).join('');
+ var S=[['Rút quỹ khẩn cấp',r.fromE],['Lấy từ tiền dư',tot-inc-r.fromE-r.nd],['Thành nợ thẻ',r.nd]].filter(function(x){return x[1]>=5e4;}),neg=run<=-5e4,mix=S.length&&D.length;
  return '<div class="card fcread"><div class="fcnav"><button data-act="fc-step" data-n="-1" aria-label="Kỳ trước"'+(i?'':' disabled')+'>‹</button><span><b>Kỳ lương '+fmtD(r.date)+'</b><small>'+(F.real?'Theo giá hôm nay':'Chạm hoặc kéo trên biểu đồ để đổi kỳ')+'</small></span><button data-act="fc-step" data-n="1" aria-label="Kỳ sau"'+(i<F.n-1?'':' disabled')+'>›</button></div>'+
   '<div class="fckp"><div><small>'+(v<0?(F.card0>0&&!F.ms.neg?'Nợ thẻ còn':'Thiếu tiền'):'Tiền dư')+'</small><b class="'+(v<0?'exp':'inc')+'">'+milT(Math.abs(v))+'</b>'+nm(Math.abs(q.free-q.card))+'</div><div><small>Quỹ khẩn cấp</small><b>'+milT(r.E)+'</b>'+nm(q.E)+'</div><div><small>Còn nợ vay</small><b>'+milT(r.loans)+'</b>'+nm(q.loans)+'</div></div>'+
   '<div class="fcin"><span>💵 '+(r.bonus?'Lương '+mil(r.salary)+' + '+r.bonusName+' '+mil(r.bonus):'Lương')+'</span><b>'+mil(inc)+'</b></div>'+
-  '<div class="fcbar">'+P.map(function(x){return '<i style="flex:'+(x[1]/w*1000).toFixed(1)+' 1 0;background:'+x[2]+'"></i>';}).join('')+'</div>'+
-  '<div class="fcpts">'+P.map(function(x){return '<span><i style="background:'+x[2]+'"></i>'+x[0]+'<b>'+mil(x[1])+'</b></span>';}).join('')+'</div>'+
-  r.bigs.map(function(x){return '<p class="fcover">'+fcBigIc(x.name)+' '+esc(x.name)+' <b>'+mil(x.amt)+'</b>: '+fcBigSrc(x)+'.</p>';}).join('')+
-  (tot>inc+1?'<p class="exp fcover">Chi nhiều hơn thu '+mil(tot-inc)+': '+[[r.fromE,'rút quỹ khẩn cấp '],[tot-inc-r.fromE-r.nd,'lấy từ tiền dư '],[r.nd,'thành nợ thẻ ']].filter(function(x){return x[0]>=5e4;}).map(function(x){return x[1]+mil(x[0]);}).join(', ')+'.</p>':'')+'</div>';
+  '<div class="fcbar">'+P.map(function(x){return '<i style="flex:'+(x[1]/w*1000).toFixed(1)+' 1 0;background:'+x[2]+'"></i>';}).join('')+(tot>inc+1?'<u style="left:'+(inc/tot*100).toFixed(1)+'%"></u>':'')+'</div>'+(tot>inc+1?'<small class="fcmk">Vạch dọc: hết '+(r.bonus?'lương, thưởng':'lương')+' ở đây</small>':'')+
+  '<div class="fctb"><div class="fct hd"><i class="no"></i><span>Lương chi theo thứ tự</span><b>Số tiền</b><em>Còn lại</em></div>'+body+'</div>'+
+  (r.bigFree>0?'':bigs?'<div class="fcbn">'+bigs+'</div>':'')+
+  (S.length||D.length?'<div class="fctb fcend"><div class="fct sum"><span>'+(neg?'Còn thiếu, bù bằng':mix?'Còn lại':'Còn lại, dùng để')+'</span><b class="'+(neg?'exp':'inc')+'">'+mil(Math.abs(run))+'</b><em></em></div>'+S.map(function(x){return tr(x,'',null,mix?'+':'');}).join('')+D.map(function(x){return tr(x,'',null,mix?'−':'');}).join('')+'</div>':'')+'</div>';
 }
 /* Tiền dư, tiền thưởng chảy qua các chặng nào */
 function fcSteps(F){
