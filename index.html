@@ -3625,8 +3625,9 @@ function fcCut(o,c){var cut=c.before-c.after,lh=c.cat&&catById(c.cat)&&catAttr(c
    kind[id]: 'k' tính mỗi kỳ, 'r' lâu lâu mới có, 'x' bỏ hẳn, 'd' đã tính riêng (khoản định kỳ từ quỹ, khoản chi lớn, khoản đang tạm dừng). Lựa chọn của người dùng (keepTx, rareTx, skipTx) luôn thắng.
    Khoản chi đã đổi mức (ví dụ học phí giảm): các kỳ trước ngày đổi được tính lại theo mức mới (shifts: các lần đổi đã khép lại) */
 var RARE_MIN=3e6;
-function fcCounted(t){var a=t.amount,cf=catFund(catById(t.categoryId));
- return recList().some(function(r){return r.kind==='expense'&&(r.fundId||r.paused)&&r.categoryId===t.categoryId&&a>=r.amount*0.8&&a<=r.amount*1.25;})||!!cf&&fcSettings().bigs.some(function(c){return c.fundId===cf;});}
+/* Đã tính riêng: đúng hạng mục và số tiền (lệch tới 10%) của khoản định kỳ trả từ quỹ hoặc đang tạm dừng; hoặc cùng tên với khoản chi lớn đã khai */
+function fcCounted(t){var a=t.amount,c=catById(t.categoryId),n=c?stripVN(c.name):'';
+ return recList().some(function(r){return r.kind==='expense'&&(r.fundId||r.paused)&&r.categoryId===t.categoryId&&Math.abs(a-r.amount)<=r.amount*0.1;})||!!n&&fcSettings().bigs.some(function(x){var m=stripVN(x.name);return !!m&&(m.indexOf(n)>=0||n.indexOf(m)>=0);});}
 function rareKinds(ps){
  var f=S.settings.forecast||{},auto={},kind={},by={},bd=bDater(),big=[];
  if(ps.length>=4){liveTx().forEach(function(t){if(t.type!=='expense'||t.fundId||t.overFund||txNeed(t)==='NO')return;var d=bd(t);for(var i=0;i<ps.length;i++)if(d>=ps[i].from&&d<=ps[i].to){var c=t.categoryId||'none',a=by[c]||(by[c]=ps.map(function(){return 0;}));a[i]+=t.amount;if(t.amount>=RARE_MIN)big.push({t:t,c:c,i:i});return;}});
