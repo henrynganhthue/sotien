@@ -2490,10 +2490,12 @@ function homeCard(st,pi,lv,still){ /* still: chỉ để xem, dùng ở màn Ng�
   '<span class="hc-foot"><span>Đã chi '+grp(st.flex)+' / '+grp(cap)+'</span>'+(cy.late?'':'<span class="hc-day">Ngày '+pi.day+'/'+pi.total+'</span>')+(cy.first?'<span>Kỳ đầu: tính theo '+cy.planDays+' ngày</span>':'')+'</span>'+(still?'</div>':'</button>');
 }
 /* 2.16: từ nay tới ngày lương có đủ tiền không, cùng số với Kế hoạch trả nợ. lv 2: hết tiền trước ngày lương hoặc không trả nổi nợ dù chưa chi gì; 1: đủ tới ngày lương nhờ quẹt thẻ nhưng lương các kỳ sau không trả hết thẻ; 0: đủ. max: chi tối đa từ nay tới ngày lương để khỏi thiếu */
+/* Từ nay tới ngày lương chi tối đa bao nhiêu để không hụt. fl: phần thường quẹt thẻ; bớt chi thì tiền mặt chỉ bớt theo tỷ lệ phần trả bằng tiền mặt */
+function spendCap(P,pre,net,fl){var s=P.spendRes,c=s-fl;return Math.max(0,Math.round(Math.min(s+net,pre>=0?s:c>0?s*Math.max(0,c+pre)/c:0)));}
 function payGap(){
  if(!(budget().salary>0))return null;var P=cardPlan(),o=cardSetAside(P),pre=o.split?o.pre:o.max+o.later,net=o.split?o.net:o.max;
- var g={lv:0,pay:P.payday,plan:P.spendRes,max:Math.max(0,P.spendRes+Math.min(pre,net)),short:0};
- if(pre<=-1e5||(net<=-1e5&&g.max<1e5)){g.lv=2;g.short=Math.max(-pre,-net);g.cash=pre<=-1e5;g.fl=o.split;}else if(net<=-1e5){g.lv=1;g.short=-net;}
+ var g={lv:0,pay:P.payday,plan:P.spendRes,max:spendCap(P,pre,net,o.split?o.fl:0),short:0};
+ if(pre<=-1e5||(net<=-1e5&&g.max<1e5)){g.lv=2;g.cash=pre<=-1e5;g.short=g.cash?-pre:-net;g.later=g.cash?Math.max(0,pre-net):0;g.fl=o.split;}else if(net<=-1e5){g.lv=1;g.short=-net;}
  return g;
 }
 function homePayGap(){
@@ -2503,7 +2505,7 @@ function homePayGap(){
  if(g.lv===1)return '<div class="notice col"><b>Đủ tiền tới ngày lương nhờ quẹt thẻ, nhưng kỳ sau thiếu '+upTr(g.short)+'</b><span>Nếu chi hết ngân sách, lương các kỳ sau không trả hết tiền thẻ. '+lim+'</span><div class="btnrow" style="margin:0">'+go+'<button class="btn sm" data-act="paygap-seen">Thu gọn</button></div></div>';
  var l=liveFunds().map(function(f){var n=fundNeeds(f);return {f:f,x:n?n.extra:0};}).filter(function(q){return q.x>=1e5;}).sort(function(a,b){return b.x-a.x;})[0],e=emergencyFund(),E=e?fundBalance(e):0;
  var tip=l?' '+esc(l.f.name)+' đang thừa '+dnTr(l.x)+', có thể rút phần này trước.':g.max<1e5&&E>=1e5?' Giảm chi rồi vẫn thiếu thì mới dùng quỹ khẩn cấp (đang có '+mil(E)+'), và nạp bù ở kỳ lương sau.':'';
- return '<div class="notice col red"><b>'+(g.cash?'Không đủ tiền tới ngày lương '+d:'Không đủ tiền trả nợ')+', thiếu '+upTr(g.short)+'</b><span>'+(g.cash?(g.fl?'Tính cả phần thường quẹt thẻ, chi':'Chi')+' hết ngân sách thì hết tiền trước ngày lương. ':'')+lim+tip+'</span>'+go+'</div>';
+ return '<div class="notice col red"><b>'+(g.cash?'Không đủ tiền tới ngày lương '+d:'Không đủ tiền trả nợ')+', thiếu '+upTr(g.short)+'</b><span>'+(g.cash?(g.fl?'Tính cả phần thường quẹt thẻ, chi':'Chi')+' hết ngân sách thì hết tiền trước ngày lương. '+(g.later>=1e5?'Kỳ sau còn thiếu thêm '+upTr(g.later)+' tiền thẻ. ':''):'')+lim+tip+'</span>'+go+'</div>';
 }
 function homeBudget(){
  var bb=budget();if(!bb.flex&&!bb.need&&!bb.salary)return '<div class="notice col"><b>Chưa có mức ngân sách</b><span>Đặt mức chi mỗi kỳ lương để app theo dõi số còn được tiêu.</span><button class="btn primary sm" data-act="budget-edit">Đặt mức ngân sách</button></div>';
@@ -2854,7 +2856,7 @@ function openBonusSplit(t){
   fields:fields,saveLabel:'Ghi',
   onSave:function save(v){var tot=v.card||0;fs.forEach(function(f){tot+=v['f_'+f.id]||0;});if(tot>t.amount)return toast('Tổng '+grp(tot)+' vượt số thưởng '+grp(t.amount),true),false;
    var up=0;fs.forEach(function(f){up+=fundUp(f,v['f_'+f.id]||0);});var rc=roomCheck(up,v,save);if(rc!==null)return rc;
-   return addFundMoves(fs.map(function(f){return {fundId:f.id,amount:v['f_'+f.id]||0,date:t.date,source:'bonus',txId:t.id,note:'Từ thưởng '+fmtDM(t.date),from:t.accountId};}),t).then(function(){toast('Đã chia '+fmtMoney(tot-(v.card||0))+' vào quỹ');render();scheduleAutoSync();
+   return addFundMoves(fs.map(function(f){return {fundId:f.id,amount:v['f_'+f.id]||0,date:t.date,source:'bonus',txId:t.id,note:'Từ thưởng '+fmtDM(t.date),from:t.accountId};}),t).then(function(){var sf=tot-(v.card||0);if(sf||!v.card)toast(sf?'Đã chia '+fmtMoney(sf)+' vào quỹ':'Chưa nạp quỹ nào, tiền thưởng để lại trong tài khoản');render();scheduleAutoSync();
     var tcd=tc?Math.max(0,-(balances()[tc.id]||0)):v.card;var payNow=Math.min(v.card||0,tcd);if((v.card||0)>payNow)setTimeout(function(){toast('Còn '+grp(v.card-payNow)+' để trả thẻ khác',true);},2600);
     if(payNow>0)setTimeout(function(){openEntry(null,{type:'transfer',amount:payNow,note:'Trả nợ thẻ từ thưởng '+fmtDM(t.date)+((v.card||0)>payNow?' · còn '+grp(v.card-payNow)+' trả thẻ khác':''),accountId:t.accountId,toAccountId:tc?tc.id:null,toCard:!tc});},300);});}});
  bonusLeft();
@@ -4140,7 +4142,7 @@ function cardSetAside(P){
 /* Bảng tiền ở đầu trang Kế hoạch trả nợ: tiền đang có trừ mọi khoản phải lo tới ngày lương, kèm kết luận */
 var dnTr=function(v){return mil(Math.floor(v/1e5)*1e5);},upTr=function(v){return mil(Math.ceil(v/1e5)*1e5);};
 function splitText(P,o){
- var d=fmtDM(P.payday),lim=P.spendRes+o.net,use=' Nếu quẹt thẻ khoảng '+mil(Math.round(o.fl/1e5)*1e5)+' như các kỳ trước';
+ var d=fmtDM(P.payday),lim=spendCap(P,o.pre,o.net,o.fl),use=' Nếu quẹt thẻ khoảng '+mil(Math.round(o.fl/1e5)*1e5)+' như các kỳ trước';
  var t=use+(o.pre<=-1e5?' thì tới ngày lương '+d+' vẫn hụt khoảng '+upTr(-o.pre)+' tiền mặt.':o.pre<1e5?' thì vừa đủ tiền tới ngày lương '+d+'.':' thì đủ tiền tới ngày lương '+d+', còn khoảng '+dnTr(o.pre)+'.');
  if(o.net>-1e5)return t+' Số còn lại cộng với lương các kỳ sau '+(o.net<0?'gần đủ':'đủ')+' trả tiền thẻ.';
  return t+(o.flLater>0?(o.pre<=-1e5?' Tính cả':' Nhưng tính cả')+' tiền thẻ phải trả ở các kỳ lương sau thì thiếu khoảng '+upTr(-o.net)+'.':'')+(lim>=1e5?' Muốn khỏi thiếu, từ nay tới ngày lương chi khoảng '+dnTr(lim)+' thay vì '+mil(P.spendRes)+', kể cả quẹt thẻ.':' Tiền đang có không đủ trả nợ, kể cả khi chưa chi tiêu gì.');
