@@ -221,6 +221,7 @@ pre.code{font-family:var(--mono);font-size:12px;white-space:pre;overflow-x:auto;
 .kv b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;min-width:min-content} /* min-content: số, ngày không bị ép hẹp rồi cắt mất đuôi */
 .card>.kv:last-child{border-bottom:0}
 button.kv{width:100%;text-align:left}
+button.kvb{flex-wrap:wrap}.kvb b{margin-left:auto}.kvb .meter{flex:0 0 100%;margin:-5px 0 3px}
 .bcard{margin-top:10px} .kv.btot>span:first-child{color:var(--ink);font-weight:600}
 .kv.bx .bx-ic{font-style:normal;display:inline-block;width:16px;color:var(--ink3);font-size:12px}
 .bsub-wrap{background:var(--surface2);border-bottom:1px solid var(--line)}
@@ -1201,7 +1202,7 @@ function subGuide(){
   '<h3>5o. Bản 2.10.4</h3><p><b>Kế hoạch trả nợ</b>: số tiền dời sang kỳ sau nhờ quẹt thẻ nay tính theo từng hạng mục: tiền còn được chi nhân với tỷ lệ hay quẹt thẻ của hạng mục đó ở tối đa 6 kỳ lương trước. Bấm dòng <b>Dời sang kỳ sau nhờ quẹt thẻ</b> để xem từng hạng mục, mở thêm để xem từng thẻ trả ngày nào.</p>'+
   '<h3>5p. Bản 2.11</h3><p><b>Dự báo dòng tiền</b>: số tiền hiện ngay trên biểu đồ; chạm hoặc kéo trên biểu đồ để xem từng kỳ, tiền lương kỳ đó đi đâu. Xem được 5 năm, 10 năm hoặc tới năm nghỉ hưu. Phần Giả định thêm tăng lương định kỳ, giá cả tăng, và các khoản chi sẽ đổi mức từ một kỳ lương (ví dụ học phí từ năm học sau). Tới kỳ đó app nhắc và sửa mức ngân sách giúp. Xem từ 5 năm trở lên thì số quy về giá hôm nay, bấm Tiền năm đó để xem số chưa quy đổi.</p>'+
   '<h3>5q. Bản 2.12</h3><p><b>Khoản chi lớn trong Dự báo</b>: ở phần Giả định, thêm các khoản như du lịch mỗi năm, đổi điện thoại 3 năm một lần, sửa nhà 5 năm một lần. Nhập số tiền theo giá hôm nay, chọn kỳ lương sẽ chi và lấy tiền từ quỹ nào; quỹ thiếu thì phần còn lại trừ vào tiền dư. Tới kỳ app nhắc: đã chi, bỏ qua lần này, hoặc dời ngày. Chỉ nhập khoản chưa có trong ngân sách hằng tháng và chưa khai ở Khoản định kỳ.</p>'+
-  '<h3>5r. Bản 2.13</h3><p><b>Tổng quan</b>: phần đầu trang là một thẻ màu có vòng tròn phần trăm đã chi và số tiền mỗi ngày còn được tiêu (tiền còn lại chia đều cho các ngày còn lại). Thẻ đổi sang nền xám đậm khi đã vượt mức linh hoạt. Vạch trên các thanh là hôm nay: phần tô màu dài quá vạch nghĩa là đang chi nhanh hơn số ngày đã qua.</p>'+
+  '<h3>5r. Bản 2.13</h3><p><b>Tổng quan</b>: phần đầu trang là một thẻ màu có vòng tròn phần trăm đã chi và số tiền mỗi ngày còn được tiêu (tiền còn lại chia đều cho các ngày còn lại). Thẻ đổi sang nền xám đậm khi đã vượt mức linh hoạt. Vạch trên các thanh là hôm nay: phần tô màu dài quá vạch nghĩa là đang chi nhanh hơn số ngày đã qua. Thiết yếu và Trả nợ vay cũng có thanh tô màu theo phần đã chi, đã trả.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -2432,12 +2433,13 @@ function homeBudget(){
  var st=budgetStatus();var cy=st.cy;var pi=paceInfo(cy);var flv=alertLevel('flex',st.flex,st.cap.flex,pi,true);
  return closeNotice()+homeAlerts(st)+homeCard(st,pi,flv)+homeFundGap()+
   '<div class="card groups">'+['nhau','vo','anngoai','khac','phithe'].map(function(k){return groupLine(k,st,pi);}).join('')+
-  '</div><div class="card" style="margin-top:10px">'+homeBudRow('TY','Thiết yếu',grp(st.need)+' / '+grp(st.cap.need),st.need>st.cap.need)+
-  homeBudRow('debt','Trả nợ vay',grp(st.debt)+(st.cap.debt?' / '+grp(st.cap.debt):''))+
+  '</div><div class="card" style="margin-top:10px">'+homeBudRow('TY','Thiết yếu',grp(st.need)+' / '+grp(st.cap.need),st.need>st.cap.need,meterMark(st.need,st.cap.need,null,alertLevel('TY',st.need,st.cap.need,pi)))+
+  homeBudRow('debt','Trả nợ vay',grp(st.debt)+(st.cap.debt?' / '+grp(st.cap.debt):''),false,st.cap.debt?meterBar(Math.min(st.debt,st.cap.debt),st.cap.debt):'')+ /* trả nợ nhiều hơn lịch không phải vượt mức: thanh đầy, không tô đỏ */
   (st.fund?homeBudRow('fund','Chi từ quỹ',grp(st.fund)):'')+
   (st.pending?'<div class="kv"><span>Đã ghi, chờ tính vào kỳ sau</span><b>'+grp(st.pending)+'</b></div>':'')+'</div>';
 }
-function homeBudRow(k,label,val,bad){return '<button class="kv" data-act="drill" data-k="hb" data-v="'+k+'"><span>'+label+' <i class="go">›</i></span><b class="'+(bad?'exp':'')+'">'+val+'</b></button>';
+/* bar: thanh tỷ lệ đã chi, không có vạch hôm nay vì các khoản này thường trả dồn vào vài ngày */
+function homeBudRow(k,label,val,bad,bar){return '<button class="kv'+(bar?' kvb':'')+'" data-act="drill" data-k="hb" data-v="'+k+'"><span>'+label+' <i class="go">›</i></span><b class="'+(bad?'exp':'')+'">'+val+'</b>'+(bar||'')+'</button>';
 }
 /* Bỏ phần trong ngoặc ở tên hạng mục */
 function noParen(t){var f=String(t||'').trim();return f.replace(/\s*\(.*?\)\s*/g,' ').trim()||f;}
