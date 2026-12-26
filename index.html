@@ -21,6 +21,7 @@
   --expb-text:#a92c27; --loan-text:#5a3fc0; --rem-text:#1c62b8;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --hc1:#0f6e63; --hc2:#0a4d45; --hco:#1f2937; --hcl:transparent; --tm:#0a84ff;
   --r:14px; --tab-h:62px;
 }
 @media (prefers-color-scheme: dark){
@@ -31,6 +32,7 @@
     --warn-bg:#3a2f12; --warn-text:#f1cf7a; --shadow:0 8px 20px rgba(0,0,0,.45);
     --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300; --c7:#9085e9; --c8:#0a93b8; --c-other:#6f777f;
     --expb-text:#f0786b; --loan-text:#b3a6ff; --rem-text:#74b3f7;
+    --hc1:#1c4d46; --hc2:#143631; --hco:#2b323b; --hcl:#434c57; --tm:#8ec5ff;
     color-scheme:dark;
   }
 }
@@ -41,6 +43,7 @@
   --warn-bg:#3a2f12; --warn-text:#f1cf7a; --shadow:0 8px 20px rgba(0,0,0,.45);
   --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300; --c7:#9085e9; --c8:#0a93b8; --c-other:#6f777f;
   --expb-text:#f0786b; --loan-text:#b3a6ff; --rem-text:#74b3f7;
+  --hc1:#1c4d46; --hc2:#143631; --hco:#2b323b; --hcl:#434c57; --tm:#8ec5ff;
   color-scheme:dark;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -62,7 +65,6 @@ h2{font-size:12.5px;font-weight:600;color:var(--ink2);text-transform:uppercase;l
 .hero-label{font-size:13px;color:var(--ink2)}
 .hero-amt{font-size:34px;font-weight:700;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums;word-break:break-all}
 .hero-sub{font-size:14px;color:var(--ink2);margin-top:4px;display:flex;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
-button.hero{width:100%;text-align:left;display:block;border-radius:12px}
 .hero-link{font-size:13px;color:var(--accent);margin-top:8px;font-weight:500}
 .home-chart{display:flex;gap:14px;align-items:center;padding:14px 14px 4px}
 .home-chart .donut-btn{flex:0 0 auto;border-radius:50%;line-height:0}
@@ -219,6 +221,7 @@ pre.code{font-family:var(--mono);font-size:12px;white-space:pre;overflow-x:auto;
 .kv b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;min-width:min-content} /* min-content: số, ngày không bị ép hẹp rồi cắt mất đuôi */
 .card>.kv:last-child{border-bottom:0}
 button.kv{width:100%;text-align:left}
+button.kvb{flex-wrap:wrap}.kvb b{margin-left:auto}.kvb .meter{flex:0 0 100%;margin:-5px 0 3px}
 .bcard{margin-top:10px} .kv.btot>span:first-child{color:var(--ink);font-weight:600}
 .kv.bx .bx-ic{font-style:normal;display:inline-block;width:16px;color:var(--ink3);font-size:12px}
 .bsub-wrap{background:var(--surface2);border-bottom:1px solid var(--line)}
@@ -251,7 +254,26 @@ textarea{min-height:72px;resize:vertical}
 .notice.col .btn{margin-top:4px}
 .fold{margin:4px 0 8px}.fold summary{font-size:14px;font-weight:600;color:var(--ink2);padding:10px 2px;cursor:pointer}.fold .kv small{color:var(--ink3)}
 .meter.over i{background:var(--exp)}
-.meter{position:relative}.meter.warn i{background:#d99a00}.meter.cam i{background:#e0782b}.meter .tm{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--ink);opacity:.55}
+.meter{position:relative}.meter.warn i{background:#d99a00}.meter.cam i{background:#e0782b}.groups .meter{overflow:visible}.meter .tm{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--tm);box-shadow:0 0 0 2px var(--surface)}
+/* 2.13: thẻ đầu Trang chủ. Đã vượt mức thì nền xám đậm */
+.hcard{--f:#fff;--f2:#d3e7e2;--bar:#a5ecd3;--say:#fff;--cut:var(--hc2);display:block;width:100%;text-align:left;color:var(--f);background:linear-gradient(165deg,var(--hc1),var(--hc2));border:1px solid transparent;border-radius:20px;padding:12px 15px;margin:6px 0 12px;font-variant-numeric:tabular-nums}
+.hcard.warn{--bar:#ffd27a;--say:#ffd98f}
+.hcard.over{--f2:#cbd2da;--bar:#fb7185;--say:#fda4af;--cut:var(--hco);background:var(--hco);border-color:var(--hcl)}
+.hcard:active{opacity:1;transform:scale(.985)}
+.hc-top,.hc-foot{display:flex;justify-content:space-between;align-items:center;gap:4px 8px;flex-wrap:wrap;font-size:13px;color:var(--f2)}
+.hc-top em{font-style:normal;font-weight:600;font-size:12.5px;color:var(--f);background:rgba(255,255,255,.12);border-radius:99px;padding:3px 10px;white-space:nowrap}
+.hc-mid{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 11px}
+.hc-mid>span{min-width:0}.hc-mid span span{display:block}
+.hc-l{font-size:14px;color:var(--f2)}
+.hc-a{font-size:min(35px,8.9vw);font-weight:700;letter-spacing:-.025em;line-height:1.2;white-space:nowrap}
+.hc-a.m{font-size:min(30px,7.7vw)}.hc-a.s{font-size:min(26px,6.7vw)}
+.hc-a small{font-size:.62em;font-weight:600;color:inherit;margin-left:.12em;letter-spacing:0}
+.over .hc-a{color:var(--bar)}
+.hc-say{font-size:13.5px;font-weight:500;color:var(--say)}
+.hc-ring{width:76px;height:76px;flex:none}.hc-ring circle{fill:none;stroke:rgba(255,255,255,.18);stroke-width:7.5}.hc-ring .p{stroke:var(--bar);stroke-linecap:round}
+.hc-ring text{fill:var(--f);font:700 17px var(--font);text-anchor:middle}.hc-ring .t{fill:var(--f2);font:500 11px var(--font)}
+.hcard .meter{background:rgba(255,255,255,.18);margin:0 0 8px;overflow:visible}.hcard .meter i{background:var(--bar)}.hcard .meter .tm{background:#fff;box-shadow:0 0 0 2px var(--cut)}
+.hc-day::before{content:"";display:inline-block;width:3px;height:11px;border-radius:2px;background:#fff;margin-right:6px;vertical-align:-1px}
 .cam{color:#d9661f}.bp-note{font-size:13px;color:var(--ink2);padding:0 14px 10px;line-height:1.4}
 .al-list{margin:2px 0 0;padding:0 0 0 18px;font-size:14px}.al-list li{margin:2px 0}
 .close-res{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0}
@@ -267,7 +289,6 @@ textarea{min-height:72px;resize:vertical}
 .sp-row input.sp-amt{flex:1;text-align:right}
 .sp-row button{color:var(--ink3);padding:4px 6px}
 .chips.quick{padding-top:12px} .drill .drill-x{width:40px;height:40px;font-size:22px;padding:0;color:var(--ink2);border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex:0 0 auto} .cat-row.d .nm{flex:0 1 118px;min-width:0} .cat-row.d .amt{flex:0 0 auto} .fwrap .fx{flex:0 0 40px!important;display:flex;align-items:center;justify-content:center} .modal.pull .modal-box::before{content:'';display:block;width:38px;height:5px;border-radius:3px;background:var(--line);margin:-6px auto 8px} .drill .modal-box::before{position:relative;z-index:3} .chips.wrap{flex-wrap:wrap;overflow:visible} .drill-top{position:sticky;top:-12px;margin:-12px 0 0;padding-top:12px;background:var(--surface);z-index:2} .drill-x{width:40px;height:40px;font-size:22px;border-radius:50%;background:var(--surface2);display:flex;align-items:center;justify-content:center;flex:0 0 auto} .modal.pull .modal-box{overscroll-behavior:contain;overscroll-behavior-y:none;will-change:transform} .fwrap{display:flex;min-width:0;border-radius:12px;background:var(--surface2)} .fwrap.on{background:var(--accent);color:var(--accent-ink)} .fwrap .fbtn{flex:1;background:transparent} .fwrap .fx{flex:0 0 34px;color:inherit;font-size:14px;opacity:.9} .cat-row.d .crt{flex-basis:48px!important;border-left:1px solid var(--line)} .cat-row.d{padding:0;gap:0} .cat-row.d .crm{display:flex;align-items:center;gap:10px;flex:1;min-width:0;padding:11px 4px 11px 14px;text-align:left} .cat-row.d .crt{flex:0 0 40px;align-self:stretch;color:var(--ink2);font-size:14px} .cat-sub button{display:flex;justify-content:space-between;gap:10px;width:100%;padding:4px 0;text-align:left;font-variant-numeric:tabular-nums;color:var(--ink2)} button.kv{width:100%;text-align:left} .tbl [data-act]{cursor:pointer} .bars .hit{cursor:pointer} .modal.drill{z-index:25} .drill .modal-box{max-height:86vh;padding-top:12px} .drill-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px} .drill-h h3{margin:0 0 2px} .drill-h small{color:var(--ink2);font-size:12.5px} .drill-x{font-size:18px;color:var(--ink2);padding:2px 6px} .drill-tot{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--ink2);padding:10px 0 4px;font-variant-numeric:tabular-nums} .drill-tot b{font-size:17px} .drill-list .day:first-child{margin-top:6px} .hfilt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px} .fbtn{display:flex;align-items:center;gap:6px;min-width:0;padding:7px 10px;border-radius:12px;background:var(--surface2);text-align:left} .fbtn small{font-size:11.5px;color:var(--ink2);flex:0 0 auto} .fbtn span{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .fbtn i{font-style:normal;color:var(--ink2);font-size:12px} .fbtn.on{background:var(--accent);color:var(--accent-ink)} .fbtn.on small,.fbtn.on i{color:inherit;opacity:.85} .swipe-hint{position:fixed;left:0;top:50%;z-index:60;width:40px;height:40px;border-radius:50%;background:var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--ink2);pointer-events:none;transform:translate(-46px,-50%)} .swipe-hint.ok{background:var(--accent);color:var(--accent-ink)} .debt-hl .debt-top{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;border-bottom:1px solid var(--line);text-align:left} .debt-hl .debt-top>span:not(.chev){flex:1;min-width:0} .debt-hl .debt-top small{display:block;font-size:12px;color:var(--ink2)} .debt-hl .debt-top b{display:block;font-size:20px;font-variant-numeric:tabular-nums} .debt-p{display:flex;align-items:baseline;gap:8px;width:100%;padding:12px 14px;border-bottom:1px solid var(--line);text-align:left} .debt-p:last-child{border-bottom:0} .debt-p .debt-n{font-size:17px;font-weight:600} .debt-p .debt-n{flex:1;min-width:0} .debt-p .dps{display:flex;flex-direction:column;align-items:flex-end;gap:2px} .debt-p .dp{display:flex;align-items:baseline;gap:8px} .debt-p small{color:var(--ink2);font-size:12.5px} .debt-p b{font-size:18px;font-variant-numeric:tabular-nums}
-.hero .meter{margin:8px 0 2px}
 /* 2.10 */
 .subseg.per button{flex:1 1 auto;padding:9px 3px;font-size:13px}
 .sortbar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:8px 0 8px}.sortbar small{color:var(--ink2);font-size:13px}.sortbar .seg button{min-height:36px;padding:5px 14px}
@@ -338,7 +359,7 @@ textarea{min-height:72px;resize:vertical}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2.12.0';
+var APP_VERSION='2.13.0';
 var GS_CODE=`/**
  * SỔ TIỀN – mã Apps Script đồng bộ app với Google Sheets
  *
@@ -1181,6 +1202,7 @@ function subGuide(){
   '<h3>5o. Bản 2.10.4</h3><p><b>Kế hoạch trả nợ</b>: số tiền dời sang kỳ sau nhờ quẹt thẻ nay tính theo từng hạng mục: tiền còn được chi nhân với tỷ lệ hay quẹt thẻ của hạng mục đó ở tối đa 6 kỳ lương trước. Bấm dòng <b>Dời sang kỳ sau nhờ quẹt thẻ</b> để xem từng hạng mục, mở thêm để xem từng thẻ trả ngày nào.</p>'+
   '<h3>5p. Bản 2.11</h3><p><b>Dự báo dòng tiền</b>: số tiền hiện ngay trên biểu đồ; chạm hoặc kéo trên biểu đồ để xem từng kỳ, tiền lương kỳ đó đi đâu. Xem được 5 năm, 10 năm hoặc tới năm nghỉ hưu. Phần Giả định thêm tăng lương định kỳ, giá cả tăng, và các khoản chi sẽ đổi mức từ một kỳ lương (ví dụ học phí từ năm học sau). Tới kỳ đó app nhắc và sửa mức ngân sách giúp. Xem từ 5 năm trở lên thì số quy về giá hôm nay, bấm Tiền năm đó để xem số chưa quy đổi.</p>'+
   '<h3>5q. Bản 2.12</h3><p><b>Khoản chi lớn trong Dự báo</b>: ở phần Giả định, thêm các khoản như du lịch mỗi năm, đổi điện thoại 3 năm một lần, sửa nhà 5 năm một lần. Nhập số tiền theo giá hôm nay, chọn kỳ lương sẽ chi và lấy tiền từ quỹ nào; quỹ thiếu thì phần còn lại trừ vào tiền dư. Tới kỳ app nhắc: đã chi, bỏ qua lần này, hoặc dời ngày. Chỉ nhập khoản chưa có trong ngân sách hằng tháng và chưa khai ở Khoản định kỳ.</p>'+
+  '<h3>5r. Bản 2.13</h3><p><b>Tổng quan</b>: phần đầu trang là một thẻ màu có vòng tròn phần trăm đã chi và số tiền mỗi ngày còn được tiêu (tiền còn lại chia đều cho các ngày còn lại). Thẻ đổi sang nền xám đậm khi đã vượt mức linh hoạt. Vạch trên các thanh là hôm nay: phần tô màu dài quá vạch nghĩa là đang chi nhanh hơn số ngày đã qua. Thiết yếu và Trả nợ vay cũng có thanh tô màu theo phần đã chi, đã trả.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -2391,19 +2413,33 @@ function applySeed(){
 function meterBar(spent,cap){var pctv=cap>0?Math.min(100,Math.round(spent/cap*100)):(spent>0?100:0);var over=spent>cap;return '<div class="meter'+(over?' over':'')+'"><i style="width:'+pctv+'%"></i></div>';}
 function groupLine(key,st,pi){var spent=st.groups[key]||0,cap=st.cap.groups[key]||0;if(key==='phithe'&&!spent)return '';var left=cap-spent;var flexOk=st.flex<=st.cap.flex;var lv=pi?alertLevel('grp',spent,cap,pi,flexOk):0;var cls=left<0?(flexOk?'cam':'exp'):'';
  return '<button class="gl" data-act="drill" data-k="hb" data-v="'+key+'"><div class="gl-h"><span>'+GROUP_LABEL[key]+' <i class="go">›</i></span><span class="'+cls+'">'+(left<0?(cap?'vượt ':'phát sinh ')+grp(-left)+(flexOk?' · đang bù từ nhóm khác':''):'còn '+grp(left))+'</span></div>'+(pi?meterMark(spent,cap,pi,lv):meterBar(spent,cap))+'<small>đã chi '+grp(spent)+' / '+grp(cap)+'</small></button>';}
+/* 2.13: thẻ đầu Trang chủ: số còn được tiêu linh hoạt, vòng tròn % đã chi, thanh có vạch hôm nay. Bấm vào mở màn Ngân sách */
+function homeCard(st,pi,lv){
+ var cy=st.cy,cap=st.cap.flex,left=st.flexLeft,over=left<0;
+ var pc=cap>0?Math.round(st.flex/cap*100):(st.flex>0?100:0);if(over&&pc<=100)pc=101;if(left>0&&pc>=100)pc=99; /* làm tròn không được nói sai đã vượt hay chưa */
+ var day=left/pi.left,u=day>=100000?10000:1000;day=Math.floor(day/u)*u;
+ var say=!(cap>0)?'Chưa đặt mức linh hoạt':over?'Đã vượt mức của kỳ này':left===0?'Đã dùng hết mức của kỳ này':cy.late?'Chưa có lương kỳ mới':pi.left===1?'Hôm nay là ngày cuối kỳ':day<1000?'Còn chưa tới 1.000 đ/ngày':
+  lv===1?(st.flex/cap>pi.p?'Chi nhanh':'Sắp hết')+' · còn '+grp(day)+' đ/ngày':'Mỗi ngày còn khoảng '+grp(day)+' đ';
+ var num=(over?'−':'')+grp(left),size=num.length>11?' s':num.length>10?' m':'';
+ return '<button class="hcard'+(over?' over':lv===1?' warn':'')+'" data-act="more" data-sub="budget">'+
+  '<span class="hc-top"><span>'+(cy.startNoSalary?'Kỳ đầu ':'Kỳ lương ')+fmtDM(cy.from)+' – '+fmtDM(cy.to)+'</span><em>'+(cy.late?'Chờ lương':'Còn '+(cy.daysLeft+1)+' ngày')+' ›</em></span>'+
+  '<span class="hc-mid"><span><span class="hc-l">Còn được tiêu linh hoạt</span><span class="hc-a'+size+'">'+num+'<small>đ</small></span><span class="hc-say">'+say+'</span></span>'+
+  '<svg class="hc-ring" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="35"/>'+(pc>0?'<circle class="p" cx="40" cy="40" r="35" pathLength="100" stroke-dasharray="'+Math.min(100,pc)+' 100" transform="rotate(-90 40 40)"/>':'')+'<text x="40" y="43">'+(cap>0?(pc>999?'>999':pc)+'%':'–')+'</text><text class="t" x="40" y="57">đã chi</text></svg></span>'+
+  meterMark(st.flex,cap,pi,0)+
+  '<span class="hc-foot"><span>Đã chi '+grp(st.flex)+' / '+grp(cap)+'</span>'+(cy.late?'':'<span class="hc-day">Ngày '+pi.day+'/'+pi.total+'</span>')+(cy.first?'<span>Kỳ đầu: tính theo '+cy.planDays+' ngày</span>':'')+'</span></button>';
+}
 function homeBudget(){
  var bb=budget();if(!bb.flex&&!bb.need&&!bb.salary)return '<div class="notice col"><b>Chưa có mức ngân sách</b><span>Đặt mức chi mỗi kỳ lương để app theo dõi số còn được tiêu.</span><button class="btn primary sm" data-act="budget-edit">Đặt mức ngân sách</button></div>';
- var st=budgetStatus();var cy=st.cy;var left=st.flexLeft;var pi=paceInfo(cy);var flv=alertLevel('flex',st.flex,st.cap.flex,pi,true);
- var perDay=(!cy.late&&pi.left<=3&&left>0)?'<span>Còn '+grp(left)+' · tối đa '+grp(Math.floor(left/pi.left/1000)*1000)+'/ngày ('+pi.left+' ngày)</span>':'';
- var head=(cy.startNoSalary?'Kỳ đầu ':'Kỳ lương ')+fmtDM(cy.from)+' – '+fmtDM(cy.to)+(cy.late?' (chưa có lương kỳ mới)':(cy.daysLeft?' · còn '+(cy.daysLeft+1)+' ngày kể cả hôm nay':' · hôm nay là ngày cuối kỳ'));
- return closeNotice()+homeAlerts(st)+'<button class="hero" data-act="more" data-sub="budget"><div class="hero-label">'+head+'</div><div class="hero-label" style="margin-top:6px">Còn được tiêu linh hoạt</div><div class="hero-amt'+(left<0?' exp':'')+'">'+fmtMoney(left)+'</div>'+meterMark(st.flex,st.cap.flex,pi,flv)+'<div class="hero-sub"><span>Đã chi '+grp(st.flex)+' / '+grp(st.cap.flex)+'</span>'+(cy.first?'<span>Kỳ đầu: tính theo '+cy.planDays+' ngày</span>':'')+perDay+'</div></button>'+homeFundGap()+
+ var st=budgetStatus();var cy=st.cy;var pi=paceInfo(cy);var flv=alertLevel('flex',st.flex,st.cap.flex,pi,true);
+ return closeNotice()+homeAlerts(st)+homeCard(st,pi,flv)+homeFundGap()+
   '<div class="card groups">'+['nhau','vo','anngoai','khac','phithe'].map(function(k){return groupLine(k,st,pi);}).join('')+
-  '</div><div class="card" style="margin-top:10px">'+homeBudRow('TY','Thiết yếu',grp(st.need)+' / '+grp(st.cap.need),st.need>st.cap.need)+
-  homeBudRow('debt','Trả nợ vay',grp(st.debt)+(st.cap.debt?' / '+grp(st.cap.debt):''))+
+  '</div><div class="card" style="margin-top:10px">'+homeBudRow('TY','Thiết yếu',grp(st.need)+' / '+grp(st.cap.need),st.need>st.cap.need,meterMark(st.need,st.cap.need,null,alertLevel('TY',st.need,st.cap.need,pi)))+
+  homeBudRow('debt','Trả nợ vay',grp(st.debt)+(st.cap.debt?' / '+grp(st.cap.debt):''),false,st.cap.debt?meterBar(Math.min(st.debt,st.cap.debt),st.cap.debt):'')+ /* trả nợ nhiều hơn lịch không phải vượt mức: thanh đầy, không tô đỏ */
   (st.fund?homeBudRow('fund','Chi từ quỹ',grp(st.fund)):'')+
   (st.pending?'<div class="kv"><span>Đã ghi, chờ tính vào kỳ sau</span><b>'+grp(st.pending)+'</b></div>':'')+'</div>';
 }
-function homeBudRow(k,label,val,bad){return '<button class="kv" data-act="drill" data-k="hb" data-v="'+k+'"><span>'+label+' <i class="go">›</i></span><b class="'+(bad?'exp':'')+'">'+val+'</b></button>';
+/* bar: thanh tỷ lệ đã chi, không có vạch hôm nay vì các khoản này thường trả dồn vào vài ngày */
+function homeBudRow(k,label,val,bad,bar){return '<button class="kv'+(bar?' kvb':'')+'" data-act="drill" data-k="hb" data-v="'+k+'"><span>'+label+' <i class="go">›</i></span><b class="'+(bad?'exp':'')+'">'+val+'</b>'+(bar||'')+'</button>';
 }
 /* Bỏ phần trong ngoặc ở tên hạng mục */
 function noParen(t){var f=String(t||'').trim();return f.replace(/\s*\(.*?\)\s*/g,' ').trim()||f;}
