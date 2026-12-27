@@ -374,7 +374,7 @@ button.hcard:active{opacity:1;transform:scale(.985)}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2.25.0';
+var APP_VERSION='2.25.1';
 var GS_CODE=`/**
  * SỔ TIỀN – mã Apps Script đồng bộ app với Google Sheets
  *
@@ -1248,6 +1248,7 @@ function subGuide(){
   '<h3>5zb. Bản 2.23</h3><p><b>Kế hoạch trả nợ</b> hiện bằng ba biểu đồ. Biểu đồ đầu cho biết từng kỳ lương phải trả thẻ và vay bao nhiêu, kỳ thiếu tiền có viền đỏ, chạm cột để xem từng khoản và bấm Ghi trả. Biểu đồ thứ hai là nợ còn lại tới khi hết, đường nét đứt là nếu không trả trước. Biểu đồ thứ ba so tiền dư dùng được với số cần để tất toán khoản vay. Các bảng trước đây nằm ở mục Chi tiết cuối trang.</p>'+
   '<h3>5zc. Bản 2.24</h3><p><b>Kế hoạch trả nợ</b>: chạm ô <b>Có để trả nợ</b> để xem từng khoản cộng trừ ra số đó. Chạm dòng Tiền dư kỳ trước để xem tiếp kỳ trước đó.</p>'+
   '<h3>5zd. Bản 2.25</h3><p><b>Dự báo dòng tiền</b>: thẻ tín dụng nay trả theo hạn từng sao kê, cùng cách tính với Kế hoạch trả nợ. Đường xanh liền là tiền dư sau khi trừ hết nợ thẻ, đường xanh chấm là tiền còn nằm trong tài khoản, gồm cả phần đã quẹt mà chưa tới hạn trả. Phần đã quẹt chưa trả không phải tiền dư. Chạm một mốc ở Các mốc sắp tới thì biểu đồ và khung kỳ lương nhảy tới đúng kỳ đó.</p><p><b>Kế hoạch trả nợ</b>: chạm một mốc thì biểu đồ nhảy tới kỳ đó. Chạm ô <b>Có để trả nợ</b> thì mở đúng kỳ đó ở Dự báo dòng tiền để xem cách tính. Các cột có thêm phần ước tính sẽ quẹt thẻ.</p><p><b>Quỹ cần xử lý</b> ở Trang chủ: số cần nạp tính như cũ, còn mức cảnh báo theo dự báo. Đỏ: dự báo không đủ tiền trước ngày chi. Cam: chỉ đủ nhờ thưởng, chỉ đủ khi giữ đúng ngân sách, hoặc đủ tiền nhưng phải nạp ngay. Đủ chắc thì không hiện. Mở quỹ để xem nên giảm còn bao nhiêu hay lùi tới ngày nào.</p><p><b>Tài sản và nợ</b>: hình nửa vòng chia phần tài sản và phần nợ theo đúng số tiền. Biểu đồ tài sản ròng ngay bên dưới, nét liền là đã qua, nét đứt là dự báo. Chạm một thời điểm thì hình nửa vòng đổi theo.</p>'+
+  '<h3>5ze. Bản 2.25.1</h3><p><b>Dự báo dòng tiền</b>: cuối khung kỳ lương nay tính ra đúng số Tiền dư ghi ở đầu khung: tiền thêm vào tài khoản kỳ này, cộng tiền có từ kỳ trước, trừ phần đã quẹt thẻ mà chưa trả.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -4034,7 +4035,9 @@ function fcRead(F,i){
  var C=[['Trả nợ vay',r.loanPay,'var(--c9)','loan'],['Trả thẻ tới hạn',r.cardPay,'var(--c2)','card'],['Thiết yếu',r.need,'var(--c1)','spend'],['Linh hoạt',r.flex,'var(--c4)','spend'],['Phần quẹt thẻ, kỳ sau mới trả',-r.newU,'','due'],['Khoản chi lớn',r.bigFree,'var(--c8)','big'],['Nạp các quỹ',r.outF,'var(--c5)','outF'],['Bù quỹ thiếu',r.short,'var(--c-other)','short'],['Lãi thẻ',r.int,'var(--exp)','']].filter(ok);
  var opt=(r.paid||[]).reduce(function(s,x){return s+x.amt+x.fee;},0),draw=r.fromS+r.fromL+r.fromE,dl=r.cash-r.prev-(now?r.start:0),old=Math.max(0,Math.min(dl,-r.prev));
  if(now){dl=r.cash;old=0;}
- var D=now?[['Để dư',Math.max(0,r.cash),'var(--inc)','cash']].filter(ok):[['Nạp quỹ khẩn cấp',r.outE,'var(--c5)','E'],['Trả trước khoản vay',opt,'var(--c9)','loan'],['Trả phần thiếu kỳ trước',old,'var(--c-other)','cash'],['Để dư',Math.max(0,dl-old),'var(--inc)','cash']].filter(ok);
+ /* 2.25.1: dl là tiền trong tài khoản tăng thêm, chưa phải tiền dư (còn phần đã quẹt thẻ chưa trả). Cộng tiền kỳ trước, trừ phần đã quẹt thì ra đúng Tiền dư ở đầu khung */
+ var hasP=!now&&Math.abs(r.prev)>=5e4&&(r.prev>0||r.cash<=-5e4),hasU=r.U>=5e4,left=hasP||hasU?(now?'Còn trong tài khoản':'Thêm vào tài khoản'):'Để dư';
+ var D=now?[[left,Math.max(0,r.cash),'var(--inc)','cash']].filter(ok):[['Nạp quỹ khẩn cấp',r.outE,'var(--c5)','E'],['Trả trước khoản vay',opt,'var(--c9)','loan'],['Trả phần thiếu kỳ trước',old,'var(--c-other)','cash'],[left,Math.max(0,dl-old),'var(--inc)','cash']].filter(ok);
  var inc=now?r.start:r.salary+r.bonus,cut=r.newU,bar=C.filter(function(x){return x[1]>0;}).map(function(x){return x.slice();});
  ['Linh hoạt','Thiết yếu'].forEach(function(n){bar.forEach(function(x){if(x[0]===n){var u=Math.min(cut,x[1]);x[1]-=u;cut-=u;}});});
  var P=bar.concat(D).filter(ok),tot=P.reduce(function(s,x){return s+x[1];},0),w=Math.max(tot,inc)||1;
@@ -4048,8 +4051,10 @@ function fcRead(F,i){
  var must=r.loanPay+r.cardPay,have=r.cash+must+opt-draw,a0=r.prev,sp=a0+inc-have,kv=function(l,x,sm,c,k,pre){return '<div class="kv'+(c||'')+on(k)+'"><span>'+l+(sm?'<small>'+sm+'</small>':'')+'</span><b'+(x<=-5e4?' class="exp"':'')+'>'+(pre||(x<=-5e4?'−':''))+dpM(Math.abs(x))+'</b></div>';};
  var debt='<div class="fcdebt">'+kv('Có để trả nợ',have,now?'Tiền đang có '+dpM(inc)+(sp>=5e4?' − chi tiêu tới ngày lương '+dpM(sp):''):(a0<=-5e4?'Thiếu từ kỳ trước −'+dpM(-a0):'Tiền kỳ trước '+dpM(a0))+' + lương'+(r.bonus?', thưởng ':' ')+dpM(inc)+(sp>=0?' − chi tiêu, nạp quỹ '+dpM(sp):' + phần quẹt thẻ chưa trả '+dpM(-sp)),'','have')+
   (must?kv('Phải trả vay và thẻ',must,'','','must','−'):'')+(opt?kv('Trả trước khoản vay (tự chọn)',opt,'','','','−'):'')+(draw>=5e4?kv('Lấy từ các quỹ để bù',draw,'','','from','+'):'')+
-  kv(r.cash<=-5e4?'= Thiếu tiền':'= Tiền trong tài khoản '+(now?'tới ngày lương':'cuối kỳ'),r.cash,'Không gồm tiền trong quỹ',' fsum','cash')+(r.U>=5e4?kv('Đã quẹt thẻ, chưa trả',r.U,'Để trả thẻ các kỳ sau, không phải tiền dư','','due','−')+kv('= Tiền dư',v,'',' fsum','due'):'')+
-  (v<=-1e5&&r.cash>-5e4?'<p class="fcwarn">Tài khoản còn tiền nhờ thẻ chưa tới hạn. Lương kỳ sau phải gánh phần này.</p>':'')+'</div>';
+  kv(r.cash<=-5e4?'= Thiếu tiền':'= Tiền trong tài khoản '+(now?'tới ngày lương':'cuối kỳ'),r.cash,'Không gồm tiền trong quỹ',' fsum','cash')+
+  '</div>';
+ var ln=function(l,x,sm,k,pre){return tr([l,Math.abs(x),'',k],sm?'<small>'+sm+'</small>':'',null,pre||(x<=-5e4?'−':''));},sum=function(l,x){return '<div class="fct sum'+on('due')+'"><span>'+l+'</span><b class="'+(x<=-5e4?'exp':'inc')+'">'+(x<=-5e4?'−':'')+mil(Math.abs(x))+'</b><em></em></div>';};
+ var toFree=hasP||hasU?'<div class="fctb fcend">'+(hasP?ln(r.prev>0?'Tiền có từ kỳ trước':'Thiếu từ kỳ trước',r.prev,r.prev>0&&dl<=-5e4&&S.some(function(x){return x[0]==='Lấy từ tiền kỳ trước';})?'Đã lấy '+mil(Math.min(-dl,r.prev))+' ở trên':'','cash',r.prev>0?'+':''):'')+(hasU?(hasP?ln('Tiền trong tài khoản',r.cash,'','cash','= '):'')+ln('Đã quẹt thẻ, chưa trả',r.U,'Để dành trả thẻ các kỳ sau','due','−'):'')+sum(!hasU&&r.cash<=-5e4?'Thiếu tiền cuối kỳ':'Tiền dư cuối kỳ',v)+(v<=-1e5&&r.cash>-5e4?'<p class="fcwarn">Tài khoản còn tiền nhờ thẻ chưa tới hạn. Lương kỳ sau phải gánh phần này.</p>':'')+'</div>':'';
  var ev=UI.fcEv!=null&&FCV&&FCV.ev[UI.fcEv],bk=UI.fcVia&&H==='have';
  return '<div class="card fcread"><div class="fcnav"><button data-act="fc-step" data-n="-1" aria-label="Kỳ trước"'+(i?'':' disabled')+'>‹</button><span><b>'+(now?'Từ nay tới '+(F.cy.late?'khi lương về':fmtD(addDays(r.end,1))):'Kỳ lương '+fmtD(r.date))+'</b><small>'+(F.real?'Theo giá hôm nay':'Chạm hoặc kéo trên biểu đồ để đổi kỳ')+'</small></span><button data-act="fc-step" data-n="1" aria-label="Kỳ sau"'+(i<F.n?'':' disabled')+'>›</button></div>'+
   (ev?'<button class="fcbk" data-act="fc-back">'+ev.ic+' '+ev.t+'<span>Về danh sách mốc ↓</span></button>':bk?'<button class="fcbk" data-act="back" data-sub="debtplan">🎯 Có để trả nợ<span>‹ Về Kế hoạch trả nợ</span></button>':'')+(bk?debt:'')+
@@ -4059,7 +4064,7 @@ function fcRead(F,i){
   '<div class="fcbar">'+P.map(function(x){return '<i style="flex:'+(x[1]/w*1000).toFixed(1)+' 1 0;background:'+x[2]+'"></i>';}).join('')+(tot>inc+1?'<u style="left:'+(inc/tot*100).toFixed(1)+'%"></u>':'')+'</div>'+(tot>inc+1?'<small class="fcmk">Vạch dọc: hết '+(now?'tiền đang có':r.bonus?'lương, thưởng':'lương')+' ở đây</small>':'')+
   '<div class="fctb"><div class="fct hd"><i class="no"></i><span>'+(now?'Phải lo tới ngày lương':'Lương chi theo thứ tự')+'</span><b>Số tiền</b><em>Còn lại</em></div>'+body+'</div>'+
   (r.bigFree>0?'':bigs?'<div class="fcbn'+on('big')+'">'+bigs+'</div>':'')+
-  (S.length||D.length?'<div class="fctb fcend"><div class="fct sum"><span>'+(neg?now?'Còn thiếu':'Còn thiếu, bù bằng':mix?'Còn lại':'Còn lại, dùng để')+'</span><b class="'+(neg?'exp':'inc')+'">'+mil(Math.abs(run))+'</b><em></em></div>'+S.map(function(x){return now?'':tr(x,'',null,mix?'+':'');}).join('')+D.map(function(x){return tr(x,'',null,mix?'−':'');}).join('')+'</div>':'')+(r.wait&&r.wait.length?'<div class="fcbn'+on('big')+'"><small class="exp">⏳ Hoãn vì chưa đủ tiền: '+r.wait.map(function(x){return esc(x.name)+' '+mil(x.amt);}).join(', ')+'</small></div>':'')+(r.skip>=5e4?'<div class="fcbn'+on('outF')+'"><small>✋ Không đủ tiền nên bớt nạp quỹ '+mil(r.skip)+'</small></div>':'')+(bk?'':debt)+'</div>';
+  (S.length||D.length?'<div class="fctb fcend"><div class="fct sum"><span>'+(neg?now?'Còn thiếu':'Còn thiếu, bù bằng':mix?'Còn lại':'Còn lại, dùng để')+'</span><b class="'+(neg?'exp':'inc')+'">'+mil(Math.abs(run))+'</b><em></em></div>'+S.map(function(x){return now?'':tr(x,'',null,mix?'+':'');}).join('')+D.map(function(x){return tr(x,'',null,mix?'−':'');}).join('')+'</div>':'')+(r.wait&&r.wait.length?'<div class="fcbn'+on('big')+'"><small class="exp">⏳ Hoãn vì chưa đủ tiền: '+r.wait.map(function(x){return esc(x.name)+' '+mil(x.amt);}).join(', ')+'</small></div>':'')+(r.skip>=5e4?'<div class="fcbn'+on('outF')+'"><small>✋ Không đủ tiền nên bớt nạp quỹ '+mil(r.skip)+'</small></div>':'')+toFree+(bk?'':debt)+'</div>';
 }
 /* Tiền dư, tiền thưởng chảy qua các chặng nào */
 function fcSteps(F){
