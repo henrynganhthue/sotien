@@ -14,7 +14,7 @@
 /* Layout: ứng dụng một cột cho điện thoại; số dư ở đầu, dải tài khoản, danh sách trong thẻ, thanh tab cố định dưới với nút + nổi */
 :root{
   --bg:#f3f1ea; --surface:#ffffff; --surface2:#e9e6dd; --ink:#1a1c1e; --ink2:#5a5f66; --ink3:#8d939a; --line:#dedbd2;
-  --accent:#0f6e63; --accent-ink:#ffffff; --accent-soft:#dfeeea;
+  --accent:#0f6e63; --accent-ink:#ffffff; --need:#a8500c; --accent-soft:#dfeeea;
   --inc:#1f8a5b; --exp:#e34948; --inc-text:#176f49; --exp-text:#c23b35;
   --warn-bg:#fff3d6; --warn-text:#7a5200; --shadow:0 8px 20px rgba(20,25,30,.18);
   --c1:#2a78d6; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100; --c5:#e87ba4; --c6:#008300; --c7:#6250d6; --c8:#007c9c; --c9:#a3482f; --c-other:#9aa0a6;
@@ -27,7 +27,7 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#15181b; --surface:#1f2327; --surface2:#2a2f34; --ink:#eceef0; --ink2:#a8afb6; --ink3:#767e86; --line:#30363c;
-    --accent:#39b39f; --accent-ink:#0c1f1c; --accent-soft:#1d3733;
+    --accent:#39b39f; --accent-ink:#0c1f1c; --need:#f0a04b; --accent-soft:#1d3733;
     --inc:#1f9d67; --exp:#e66767; --inc-text:#4cc38a; --exp-text:#f0786b;
     --warn-bg:#3a2f12; --warn-text:#f1cf7a; --shadow:0 8px 20px rgba(0,0,0,.45);
     --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300; --c7:#9085e9; --c8:#0a93b8; --c9:#b9623f; --c-other:#6f777f;
@@ -38,7 +38,7 @@
 }
 :root[data-theme="dark"]{
   --bg:#15181b; --surface:#1f2327; --surface2:#2a2f34; --ink:#eceef0; --ink2:#a8afb6; --ink3:#767e86; --line:#30363c;
-  --accent:#39b39f; --accent-ink:#0c1f1c; --accent-soft:#1d3733;
+  --accent:#39b39f; --accent-ink:#0c1f1c; --need:#f0a04b; --accent-soft:#1d3733;
   --inc:#1f9d67; --exp:#e66767; --inc-text:#4cc38a; --exp-text:#f0786b;
   --warn-bg:#3a2f12; --warn-text:#f1cf7a; --shadow:0 8px 20px rgba(0,0,0,.45);
   --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300; --c7:#9085e9; --c8:#0a93b8; --c9:#b9623f; --c-other:#6f777f;
@@ -152,6 +152,15 @@ button.fcm,button.dpr{width:100%;text-align:left}.fcm.on .fcm-t>span,.dpr.on .ro
 .plline{fill:none;stroke:var(--c7);stroke-width:3;stroke-opacity:.45;stroke-linejoin:round;stroke-linecap:round}.pltg.on.fcsp i{opacity:1;margin-right:0}.fcgs p i,.fcgap i{width:15px;height:15px;border-radius:50%;background:var(--exp);color:#fff;font:700 11px/15px inherit;font-style:normal;text-align:center}.fcgs p i{display:inline-block;font-weight:700;font-size:11px;line-height:15px;vertical-align:1px;margin-right:6px}.fcgs>div{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px;align-items:center}.fcgs button{min-height:36px;padding:0 12px;border-radius:10px;background:var(--surface2);color:var(--exp-text);font-weight:600;font-variant-numeric:tabular-nums}.fcgap{margin:10px 0 0}.fcgap button{display:flex;gap:9px;align-items:flex-start;width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--exp) 11%,var(--surface));margin-top:6px}.fcgap i{flex:none;margin-top:2px;font-weight:700;font-size:11px;line-height:15px}.fcgap span{flex:1;min-width:0}.fcgap b{color:var(--exp-text)}.fcgap small{display:block;color:var(--ink2);line-height:1.4}.fcgap em{flex:none;font-style:normal;font-size:13px;color:var(--accent);margin-top:2px}.gapw{padding:12px 14px}.gapw+.gapw{border-top:1px solid var(--line)}.gapw small{display:block;line-height:1.45;margin:2px 0 0}.gapb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.fcgs p.muted{margin-top:8px;font-size:12.5px}.pltg{display:flex;align-items:center;gap:6px;min-height:36px;padding:0 10px;margin:2px 0 2px -2px;border-radius:10px;background:var(--surface2);font-size:inherit;color:var(--ink3)}.pltg i{background:var(--c7);opacity:.3}.pltg.on{color:var(--ink2)}.pltg.on i{opacity:.6}.pltg b{color:var(--accent);font-weight:600}.plbar{display:flex;align-items:center;gap:10px;margin:10px 0 0;flex-wrap:wrap}.plbar .btn{min-height:44px;background:var(--surface);border:1px solid var(--line)}.plbar .btn.ghost{background:none;border:0;color:var(--accent)}.plbar span{flex:1;min-width:140px;font-size:13px;color:var(--ink2);line-height:1.4}
 .plin{color:#6250d6!important}@media (prefers-color-scheme:dark){.plin{color:#a69df0!important}}:root[data-theme="dark"] .plin{color:#a69df0!important}:root[data-theme="light"] .plin{color:#6250d6!important}
 .plsay{text-align:center;font-size:19px;line-height:1.35;font-weight:700;margin:14px 0 6px}.plh{font-size:14px;font-weight:600;margin:16px 0 4px}.plr{display:grid;grid-template-columns:1fr 62px 62px 64px;gap:0 4px;align-items:center;width:100%;text-align:left;padding:8px 0;font-size:14px;border-top:1px solid var(--line)}.plr em,.plr b{font-style:normal;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.plr.hd{font-size:12px;color:var(--ink2);border-top:0;padding:4px 0}.plr.hd b{font-weight:400}.plr.sub{padding:4px 0 4px 14px;border-top:0;color:var(--ink2);font-size:13px}.plr.sum{font-weight:700;border-top:1.5px solid var(--ink3)}button.plr span{color:var(--accent)}.plr small{display:block}.plon{background:var(--accent-soft)}.plrg .plsay{margin-top:4px}
+.hc-day.tap{padding:11px 12px;margin:-11px -12px}
+.dcal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.dcal>small{text-align:center;font-size:12px;color:var(--ink2);padding:0 0 2px}
+.dcal button{display:flex;flex-direction:column;min-width:0;height:60px;padding:0;border-radius:9px;overflow:hidden;background:var(--surface2);font-variant-numeric:tabular-nums;color:var(--ink)}
+.dcal button b{height:21px;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;line-height:1}.dcal button i{flex:1;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11.5px;line-height:1;white-space:nowrap}
+.dc-f{--t:var(--accent)}.dc-n{--t:var(--need)}
+.d1{background:color-mix(in srgb,var(--t) 14%,var(--surface))}.d2{background:color-mix(in srgb,var(--t) 28%,var(--surface))}.d3{background:color-mix(in srgb,var(--t) 46%,var(--surface))}.d4{background:color-mix(in srgb,var(--t) 75%,var(--surface));color:#0c1412}.d5{background:var(--t);color:var(--accent-ink)}
+.dcal .d0 b{font-weight:400;color:var(--ink2)}.dcal .d0 b,.dcal .ft b{height:auto;flex:1}.dcal .ft{background:none;border:1px dashed var(--line)}.dcal .ft b{font-weight:400;color:var(--ink3)}.dcal .td b{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}.dcal .on{outline:2.5px solid var(--ink);outline-offset:1px}
+.dcsum{display:flex;gap:8px;margin:8px 0 4px}.dcsum>div{flex:1;min-width:0;text-align:center}.dcsum b{display:block;font-size:19px;font-variant-numeric:tabular-nums}.dcsum small{display:flex;align-items:center;justify-content:center;gap:3px;color:var(--ink2);font-size:13px}.dclg{display:inline-flex;gap:2px;margin:4px 0 2px}.dclg i{width:15px;height:9px;border-radius:2px}.dcn{text-align:center;color:var(--ink2);font-size:13px;margin:4px 0 10px}
+.dcg+.dcg{margin-top:10px}.dcdot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--t);margin-right:6px}
 .plw>div{display:grid;grid-template-columns:1fr 96px 64px;gap:0 8px;align-items:center;padding:6px 0;font-size:14px}.plw i{position:relative;height:12px;border-left:1px solid transparent;background:linear-gradient(var(--ink3),var(--ink3)) center/1px 100% no-repeat}.plw u{position:absolute;top:1px;bottom:1px;border-radius:3px}.plw u.p{left:50%;background:var(--inc)}.plw u.n{right:50%;background:var(--exp)}.plw b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fcread{margin-top:10px;padding:10px 14px 12px}.fcnav{display:flex;align-items:center;justify-content:space-between;text-align:center}.fcnav small{display:block}.fcnav button{width:44px;height:44px;border-radius:50%;background:var(--surface2);font-size:22px;line-height:1}.fcnav button:disabled{opacity:.35}
 .fcmain{margin:10px 0 2px}.fcmain>small{display:block}.fcmain>b{font-size:25px;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums}.fcmain p{margin-top:1px;font-size:14px;color:var(--ink2)}.fcmain p b{color:var(--ink)}.fcmain p.cam,.fcmain p.cam b{color:#d9661f}.fckp{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:10px 8px;margin:10px 0 8px}.fcall{margin:0 0 12px}.fcall small{display:block;color:var(--ink3);line-height:1.4}.fcall>div{display:flex;justify-content:space-between;gap:12px;margin-top:6px}.fcall span{color:var(--ink2)}.fcall b{font-variant-numeric:tabular-nums;white-space:nowrap}.fckp small{display:block}.fckp b{font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}.fcin{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-top:1px solid var(--line);padding-top:10px}
@@ -384,7 +393,7 @@ button.hcard:active{opacity:1;transform:scale(.985)}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2.31.0';
+var APP_VERSION='2.32.0';
 var GS_CODE=`/**
  * SỔ TIỀN – mã Apps Script đồng bộ app với Google Sheets
  *
@@ -1202,7 +1211,7 @@ function viewReports(){
 }
 
 function subHeader(title,backLabel,backSub){return '<header class="top"><button class="back" data-act="back"'+(backSub?' data-sub="'+backSub+'"':'')+'>‹ '+(backLabel||({home:'Tổng quan',reports:'Báo cáo',history:'Lịch sử'}[UI.tab]||'Khác'))+'</button><span class="ov-top ttl" style="position:static;padding:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+title+'</span><span style="min-width:48px"></span></header>';}
-function renderSub(sub){return ({plans:subPlans,accounts:subAccounts,categories:subCategories,sync:subSync,export:subExport,pin:subPin,guide:subGuide,debts:subDebts,'debt-person':subDebtPerson,cards:subCards,card:subCard,budget:subBudget,close:subClose,funds:subFunds,fund:subFund,net:subNet,netmonths:subNetMonths,forecast:subForecast,recurring:subRecurring,debtplan:subDebtPlan,loan:subLoan,recon:subRecon,quick:subQuick,events:subEvents,event:subEvent})[sub]();}
+function renderSub(sub){return ({daycal:subDayCal,plans:subPlans,accounts:subAccounts,categories:subCategories,sync:subSync,export:subExport,pin:subPin,guide:subGuide,debts:subDebts,'debt-person':subDebtPerson,cards:subCards,card:subCard,budget:subBudget,close:subClose,funds:subFunds,fund:subFund,net:subNet,netmonths:subNetMonths,forecast:subForecast,recurring:subRecurring,debtplan:subDebtPlan,loan:subLoan,recon:subRecon,quick:subQuick,events:subEvents,event:subEvent})[sub]();}
 
 function personRow(p){
  var sub=[];if(p.recv>0)sub.push('Còn phải thu '+grp(p.recv));if(p.recv<0)sub.push('Thu dư '+grp(-p.recv));if(p.pay>0)sub.push('Còn phải trả '+grp(p.pay));if(p.pay<0)sub.push('Trả dư '+grp(-p.pay));if(!sub.length)sub.push('Đã tất toán');
@@ -1307,6 +1316,7 @@ function subGuide(){
   '<h3>5zi. Bản 2.29</h3><p><b>Dự báo dòng tiền</b>: đường cam trên biểu đồ là tổng các quỹ, chạm chú thích để tách thành Quỹ khẩn cấp và Các quỹ khác cộng lại. Đường này là nhiều quỹ cộng lại nên vẫn có thể trên 0 dù một quỹ bị thiếu. Dấu đỏ là kỳ mà quỹ không đủ và tiền dư của kỳ đó cũng không bù nổi. Chạm dấu đỏ để xem quỹ nào thiếu bao nhiêu, rồi chạm Cách xử lý để xem gợi ý. App chỉ gợi ý, không tự chuyển tiền giữa các quỹ.</p><p><b>Quỹ cần xử lý</b> ở Trang chủ: chạm Đã xem để ẩn một quỹ, chạm Xem lại để mở ra. Quỹ tự hiện lại khi sang kỳ lương mới, khi từ cam thành đỏ, thiếu cho khoản khác, hoặc thiếu nhiều hơn rõ rệt.</p>'+
   '<h3>5zj. Bản 2.30</h3><p><b>Lưu kế hoạch</b> ở Dự báo giữ số của mọi kỳ lương tới hết năm nghỉ hưu. Chưa nhập năm sinh, tuổi nghỉ thì giữ 10 năm. Bản lưu từ trước vẫn chỉ có 5 năm, muốn đủ thì lưu bản mới. Mở một bản để xem bản đó có số tới tháng nào.</p>'+
   '<h3>5zk. Bản 2.31</h3><p><b>So với kế hoạch</b>: chọn Từng kỳ, 1 năm, 5 năm, 10 năm hoặc Toàn bộ. Kỳ đã xong thì cộng lại rồi so với thực tế. Kỳ chưa tới thì so kế hoạch đã lưu với dự báo hiện tại, nên thấy ngay thay đổi hôm nay làm lệch bao nhiêu về sau. Kỳ đang chạy không cộng vào hai bảng, phần lệch của kỳ này nằm trong dòng Còn dư lúc bắt đầu. Từ 5 năm trở lên thì cả hai bên quy về giá hôm nay bằng cùng một mức.</p>'+
+  '<h3>5zl. Bản 2.32</h3><p><b>Lịch chi tiêu</b>: ở Trang chủ, chạm Ngày 6/34 để mở lịch của kỳ lương. Màu xanh là chi linh hoạt, màu cam là chi thiết yếu, càng đậm là chi càng nhiều. Chạm một ngày để xem các khoản đã chi. Có thể xem riêng từng mục, bấm mũi tên để xem kỳ trước.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -2612,8 +2622,36 @@ function homeCard(st,pi,lv,still){ /* still: chỉ để xem, dùng ở màn Ng�
   (q.cut?'<span class="hc-cut">'+(q.bud>0?'Ngân sách còn '+mil(q.bud)+', bớt '+mil(Math.min(q.cut,q.bud))+' vì '+q.why+'.':q.why.charAt(0).toUpperCase()+q.why.slice(1)+'.')+(q.more?' Thiết yếu cũng cần bớt '+mil(q.more)+'.':'')+'</span>':'')+
   (q.no?'<span class="hc-cut hc-no">'+q.no+'</span>':'')+
   meterMark(st.flex,cap,pi,0)+
-  '<span class="hc-foot"><span>Đã chi '+grp(st.flex)+' / '+grp(cap)+'</span>'+(cy.late?'':'<span class="hc-day">Ngày '+pi.day+'/'+pi.total+'</span>')+(cy.first?'<span>Kỳ đầu: tính theo '+cy.planDays+' ngày</span>':'')+'</span>'+(still?'</div>':'</button>');
+  '<span class="hc-foot"><span>Đã chi '+grp(st.flex)+' / '+grp(cap)+'</span>'+(cy.late?'':still?'<span class="hc-day">Ngày '+pi.day+'/'+pi.total+'</span>':'<span class="hc-day tap" role="button" data-act="day-cal" aria-label="Ngày '+pi.day+' trên '+pi.total+', xem lịch chi tiêu">Ngày '+pi.day+'/'+pi.total+' ›</span>')+(cy.first?'<span>Kỳ đầu: tính theo '+cy.planDays+' ngày</span>':'')+'</span>'+(still?'</div>':'</button>');
 }
+/* 2.32: lịch chi tiêu của một kỳ lương, mở từ "Ngày 6/34" ở Trang chủ. Cùng cách tính với budgetStatus nên tổng khớp số Đã chi:
+   khoản ghi "tính vào kỳ khác" thì theo kỳ áp dụng; ngày nằm ngoài kỳ thì để riêng (out). k: flex linh hoạt, need thiết yếu */
+function dayCal(cy,k){var o={by:{},sum:{},out:[],outSum:0,tot:0,max:0},bd=bDater();
+ liveTx().forEach(function(t){if(t.type!=='expense'||t.fundId)return;var d=bd(t),n=txNeed(t);
+  if((n==='TY'?'need':n==='NO'?'':'flex')!==k||d<cy.from||d>cy.to)return;o.tot+=t.amount;if(t.date<cy.from||t.date>cy.to){o.out.push(t);o.outSum+=t.amount;return;}
+  (o.by[t.date]=o.by[t.date]||[]).push(t);o.sum[t.date]=(o.sum[t.date]||0)+t.amount;});
+ Object.keys(o.sum).forEach(function(d){o.max=Math.max(o.max,o.sum[d]);});return o;}
+/* 5 mức đậm nhạt theo căn bậc hai, để một ngày chi rất lớn không làm các ngày khác nhạt hết. Mỗi tông màu so trong mục của nó */
+function dayLv(v,max){return v>0&&max>0?Math.min(5,Math.max(1,Math.ceil(Math.sqrt(v/max)*5-1e-9))):0;}
+function dayShort(v){return v>=999500?(v>=9.95e6?String(Math.round(v/1e6)):(v/1e6).toFixed(1).replace('.',',').replace(',0',''))+'tr':v>=1000?Math.round(v/1000)+'k':String(Math.round(v));}
+function subDayCal(){var td=todayStr(),cy=cycleAt(UI.dcAt||td),k=UI.dcK||'both',st=cycleStarts().starts,h=subHeader('Lịch chi tiêu'),d,i,sel=UI.dcDay,W=['T2','T3','T4','T5','T6','T7','CN'],WD=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'],wd=function(x){return parseYMD(x).getDay();};
+ var G=[{k:'flex',c:'dc-f',n:'Linh hoạt'},{k:'need',c:'dc-n',n:'Thiết yếu'}].filter(function(g){return k==='both'||k===g.k;});G.forEach(function(g){g.o=dayCal(cy,g.k);});
+ var prev=st.some(function(x){return x<cy.from;}),next=cy.to<td,outs=G.reduce(function(s,g){return s+g.o.outSum;},0);if(sel!=='out'&&!(sel>=cy.from&&sel<=cy.to))sel=td>=cy.from&&td<=cy.to?td:'';if(sel==='out'&&!outs)sel='';
+ h+='<div class="seg fcspan">'+[['both','Cả hai'],['flex','Linh hoạt'],['need','Thiết yếu']].map(function(x){return '<button data-act="dc-k" data-v="'+x[0]+'" class="'+(k===x[0]?'on':'')+'" aria-pressed="'+(k===x[0])+'">'+x[1]+'</button>';}).join('')+'</div>';
+ var end=cy.to<td?cy.to:td,n=dayDiff(cy.from,end)+1,idle=0;for(d=cy.from;d<=end;d=addDays(d,1))if(!G.some(function(g){return g.o.sum[d];}))idle++;
+ h+='<div class="card fcbox"><div class="fcnav"><button data-act="dc-go" data-v="'+addDays(cy.from,-1)+'" aria-label="Kỳ trước"'+(prev?'':' disabled')+'>‹</button><span><b>Kỳ '+fmtDM(cy.from)+' – '+fmtDM(cy.to)+'</b><small>'+(cy.to<td?'Đã xong, '+n+' ngày':'Ngày '+n+'/'+(dayDiff(cy.from,cy.to)+1))+'</small></span><button data-act="dc-go" data-v="'+addDays(cy.to,1)+'" aria-label="Kỳ sau"'+(next?'':' disabled')+'>›</button></div>'+
+  '<div class="dcsum">'+G.map(function(g){return '<div class="'+g.c+'"><small>'+g.n+'</small><b>'+grp(g.o.tot)+' đ</b><small>Ít <span class="dclg">'+[1,2,3,4,5].map(function(x){return '<i class="d'+x+'"></i>';}).join('')+'</span> Nhiều</small></div>';}).join('')+'</div><p class="dcn">'+(idle?idle+' ngày không chi':'Ngày nào cũng có chi')+'</p>';
+ h+='<div class="dcal">'+W.map(function(x){return '<small>'+x+'</small>';}).join('');for(i=(wd(cy.from)+6)%7;i>0;i--)h+='<span></span>';
+ for(d=cy.from;d<=cy.to;d=addDays(d,1)){var on=G.filter(function(g){return g.o.sum[d];}),ft=d>td&&!on.length;
+  h+='<button data-act="dc-day" data-v="'+d+'" class="'+(ft?'ft':on.length?'':'d0')+(d===td?' td':'')+(d===sel?' on':'')+'" aria-pressed="'+(d===sel)+'" aria-label="'+fmtD(d)+', '+(on.length?on.map(function(g){return g.n.toLowerCase()+' '+grp(g.o.sum[d])+' đồng';}).join(', '):ft?'chưa tới':'không chi')+'"><b>'+(d===cy.from||d.slice(8)==='01'?fmtDM(d):Number(d.slice(8)))+'</b>'+on.map(function(g){return '<i class="'+g.c+' d'+dayLv(g.o.sum[d],g.o.max)+'">'+dayShort(g.o.sum[d])+'</i>';}).join('')+'</button>';}
+ h+='</div><p class="hint">'+(k==='both'?'Mỗi màu đậm nhạt so riêng trong mục của nó. ':'')+'Không gồm trả nợ vay và chi từ quỹ.</p></div>';
+ if(outs)h+='<button class="notice" data-act="dc-day" data-v="out">Có '+grp(outs)+' đ chi ngoài các ngày này nhưng tính vào kỳ này. Chạm để xem.</button>';
+ if(sel){var L=G.map(function(g){var l=(sel==='out'?g.o.out:g.o.by[sel]||[]).slice().sort(function(a,b){return b.amount-a.amount;});return {g:g,l:l,t:l.reduce(function(s,x){return s+x.amount;},0)};}).filter(function(x){return x.l.length;});
+  h+='<h2 id="dc-l">'+(sel==='out'?'Chi ngoài các ngày của kỳ':WD[wd(sel)]+', '+fmtDM(sel)+(sel===td?' (hôm nay)':''))+'</h2>';
+  L.forEach(function(x){h+='<div class="card dcg"><div class="kv '+x.g.c+'"><span><i class="dcdot"></i>'+x.g.n+'</span><b>'+grp(x.t)+' đ</b></div>'+x.l.map(function(t){return txRow(t,sel==='out');}).join('')+'</div>';});
+  if(!L.length)h+='<p class="hint">'+(sel>td?'Ngày này chưa tới.':'Không có khoản '+(k==='both'?'linh hoạt hay thiết yếu':G[0].n.toLowerCase())+' nào.')+'</p>';}
+ else h+='<p class="hint">Chạm một ngày để xem các khoản đã chi.</p>';
+ return h;}
 /* 2.16: từ nay tới ngày lương có đủ tiền không, cùng số với Kế hoạch trả nợ. lv 2: hết tiền trước ngày lương hoặc không trả nổi nợ dù chưa chi gì; 1: đủ tới ngày lương nhờ quẹt thẻ nhưng lương các kỳ sau không trả hết thẻ; 0: đủ. max: chi tối đa từ nay tới ngày lương để khỏi thiếu */
 /* Từ nay tới ngày lương chi tối đa bao nhiêu để không hụt. fl: phần thường quẹt thẻ; bớt chi thì tiền mặt chỉ bớt theo tỷ lệ phần trả bằng tiền mặt */
 function spendCap(P,pre,net,fl){var s=P.spendRes,c=s-fl;return Math.max(0,Math.round(Math.min(s+net,pre>=0?s:c>0?s*Math.max(0,c+pre)/c:0)));}
@@ -5214,6 +5252,10 @@ var ACT2={
  'fgap-seen':function(el){fundSeenSet(el.getAttribute('data-id'),true);},
  'fgap-back':function(el){fundSeenSet(el.getAttribute('data-id'),false);},
  'fgap-all':function(){UI.fgapAll=!UI.fgapAll;render();},
+ 'day-cal':function(){UI.dcAt='';UI.dcDay='';UI.dcK='both';UI.sub='daycal';render();window.scrollTo(0,0);},
+ 'dc-k':function(el){UI.dcK=el.getAttribute('data-v');render();},
+ 'dc-go':function(el){UI.dcAt=el.getAttribute('data-v');UI.dcDay='';render();},
+ 'dc-day':function(el){UI.dcDay=el.getAttribute('data-v');render();},
  'alert-seen':function(){var st=budgetStatus();var A=budgetAlerts(st);var m={};A.list.forEach(function(a){m[a.key]=a.level;});var o={};o[st.cy.from]=m;setSetting('alertSeen',o).then(render,function(){toast('Không lưu được',true);});},
  'close-open':function(el){UI.closeFrom=el.getAttribute('data-from');UI.closeBack=el.getAttribute('data-back')||null;UI.sub='close';render();window.scrollTo(0,0);},
  'close-save':function(el){var f=el.getAttribute('data-from');var cy=cycleAt(f);if(preV2(cy))return;var o=Object.assign({},closings());var ok0=closingKey(cy);var old=ok0?o[ok0]:null;if(ok0&&ok0!==cy.from)delete o[ok0];var ns=closeSnap(cy);if(old){['capNeed','capFlex','capGroups','capDebt','phase'].forEach(function(k){if(old[k]!=null)ns[k]=old[k];});if(old.factor&&cy.factor&&old.factor!==cy.factor){var kf=cy.factor/old.factor;ns.capNeed=Math.round(ns.capNeed*kf/1000)*1000;ns.capFlex=Math.round(ns.capFlex*kf/1000)*1000;var g2={};Object.keys(ns.capGroups||{}).forEach(function(g){g2[g]=Math.round(ns.capGroups[g]*kf/1000)*1000;});ns.capGroups=g2;} /* kỳ đổi số ngày: trần theo tỉ lệ mới */ns.result=Math.round((ns.capNeed-ns.need)+(ns.capFlex-ns.flex));}o[cy.from]=ns; /* chốt lại: giữ trần lúc chốt lần đầu */var ks=Object.keys(o).sort();while(ks.length>36){delete o[ks.shift()];}setSetting('closings',o).then(function(){toast('Đã chốt kỳ '+fmtDM(cy.from)+' – '+fmtDM(cy.to));render();scheduleAutoSync();},function(e){toast('Không lưu được: '+e.message,true);});},
