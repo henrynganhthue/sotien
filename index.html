@@ -384,7 +384,7 @@ button.hcard:active{opacity:1;transform:scale(.985)}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2.29.1';
+var APP_VERSION='2.30.0';
 var GS_CODE=`/**
  * SỔ TIỀN – mã Apps Script đồng bộ app với Google Sheets
  *
@@ -1305,6 +1305,7 @@ function subGuide(){
   '<h3>5zg. Bản 2.27</h3><p><b>Ghi giao dịch</b>: nút Lưu to nằm ngang ở dưới, ngay trên bàn phím số. Phím số cao hơn để vừa hết màn hình. Nút hạng mục nhanh ghi đúng tên hạng mục, tên dài thì chữ nhỏ lại.</p><p><b>Lưu kế hoạch</b> (Dự báo dòng tiền): giữ lại số của các kỳ lương tới và các giả định như hôm nay. Bản đã lưu không đổi về sau. Lưu được nhiều bản và chọn một bản để so; trên biểu đồ có thêm đường mờ của bản đó, ẩn hiện được. Mỗi kỳ lương xong, mục So với kế hoạch cho biết để dư nhiều hơn hay ít hơn, do khoản nào. Khoản chi lớn trả bằng tiền tài khoản mà app chưa nhận ra thì chạm dòng Khoản chi lớn để chọn. Các bản đã lưu có trong file sao lưu và tab CaiDat trên Google Sheet.</p><p><b>Quỹ</b>: chạm dòng Nạp mỗi kỳ lương trong từng quỹ để sửa số tiền ngay tại đó. Chia lương, Ngân sách và Dự báo đổi theo.</p>'+
   '<h3>5zh. Bản 2.28</h3><p><b>Dự báo dòng tiền</b>: ở khung Kỳ lương, dòng Nạp các quỹ ghi rõ từng quỹ nạp bao nhiêu, phần nào trích từ thưởng, quỹ nào không đủ tiền nạp. Chạm một quỹ để mở quỹ đó, bấm ‹ Dự báo để về đúng kỳ đang xem.</p>'+
   '<h3>5zi. Bản 2.29</h3><p><b>Dự báo dòng tiền</b>: đường cam trên biểu đồ là tổng các quỹ, chạm chú thích để tách thành Quỹ khẩn cấp và Các quỹ khác cộng lại. Đường này là nhiều quỹ cộng lại nên vẫn có thể trên 0 dù một quỹ bị thiếu. Dấu đỏ là kỳ mà quỹ không đủ và tiền dư của kỳ đó cũng không bù nổi. Chạm dấu đỏ để xem quỹ nào thiếu bao nhiêu, rồi chạm Cách xử lý để xem gợi ý. App chỉ gợi ý, không tự chuyển tiền giữa các quỹ.</p><p><b>Quỹ cần xử lý</b> ở Trang chủ: chạm Đã xem để ẩn một quỹ, chạm Xem lại để mở ra. Quỹ tự hiện lại khi sang kỳ lương mới, khi từ cam thành đỏ, thiếu cho khoản khác, hoặc thiếu nhiều hơn rõ rệt.</p>'+
+  '<h3>5zj. Bản 2.30</h3><p><b>Lưu kế hoạch</b> ở Dự báo giữ số của mọi kỳ lương tới hết năm nghỉ hưu. Chưa nhập năm sinh, tuổi nghỉ thì giữ 10 năm. Bản lưu từ trước vẫn chỉ có 5 năm, muốn đủ thì lưu bản mới. Mở một bản để xem bản đó có số tới tháng nào.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -4261,7 +4262,7 @@ function fcRead(F,i){
 /* ================= Sổ Tiền 2.27: lưu kế hoạch dòng tiền, so với thực tế =================
    S.settings.plans = {list:[bản đã lưu], base:mã bản làm mốc, hide:ẩn đường trên biểu đồ, seen:kỳ đã nhắc, marks:{mã giao dịch: 1 là khoản chi lớn, 0 là không}}.
    Bản đã lưu giữ số của từng kỳ và các giả định lúc lưu, không tính lại. Số thực tế thì tính lại từ sổ mỗi lần mở. */
-var PL_N=60,PL_MAX=30,PL_NEAR=5e5;
+var PL_MAX=30,PL_CELL=45000,PL_NEAR=5e5;
 /* Thứ tự cột của một kỳ (lưu dạng mảng cho gọn): bigT là cả khoản lớn và khoản định kỳ gắn quỹ, bigF là phần trả bằng tiền tài khoản; fund là nạp trừ rút; free là còn dư thật cuối kỳ (đã trừ nợ thẻ), gr là mức giá cả */
 var PL_K=['date','end','inc','need','flex','loan','bigT','bigF','fund','int','cash','owe','free','E','gr','bigs'];
 function plansOf(){var p=S.settings.plans||{};return {list:Array.isArray(p.list)?p.list:[],base:p.base||'',hide:!!p.hide,seen:p.seen||'',marks:p.marks||{}};}
@@ -4274,13 +4275,17 @@ function planPack(r){var rd=Math.round,sum=function(l,k){return (l||[]).reduce(f
  return [r.date,r.end,rd(r.salary+r.bonus),rd(r.need),rd(r.flex),rd(r.loanPay),rd(sum(r.bigs,'amt')+dueT),rd((r.bigFree||0)+(r.short||0)),rd(r.outF+r.outE-r.fromS-r.fromL-r.fromE),rd(r.int),rd(r.cash),rd(r.U),rd(r.free-r.card),rd(r.E),Math.round(r.gr*1e4)/1e4,
   (r.bigs||[]).map(function(x){return [x.name,rd(x.amt),x.fn||''];}).concat((r.dues||[]).map(function(x){return [x.r.name,rd(x.r.amount),x.s.f.name];}))];}
 /* Chụp lại dự báo hôm nay. Không gồm phần thử trả trước khoản vay của màn Kế hoạch trả nợ */
-function planMake(name){var F=forecast({n:PL_N}),b=F.b,fs=F.fs;
+/* 2.30: giữ số tới hết năm nghỉ hưu; chưa đặt năm sinh, tuổi nghỉ thì 10 năm. Bản lưu từ trước chỉ có 60 kỳ */
+function planFc(){return forecast({span:fcSettings().ry?'retire':'120'});}
+function planEnd(x){return x.rows[x.rows.length-1][0];}
+function planTo(x){return fmtMY(planEnd(x));}
+function planMake(name){var F=planFc(),b=F.b,fs=F.fs;
  return {id:uid(),name:name,at:nowIso(),day:todayStr(),app:APP_VERSION,
   A:{salary:b.salary,payDay:b.payDay,need:b.need,flex:b.flex,groups:Object.assign({},b.groups),emergency:b.emergency,tet:fs.tet,tetMonth:fs.tetMonth,oth:fs.oth,othMonth:fs.othMonth,raisePct:fs.raisePct,raiseEvery:fs.raiseEvery,raiseYm:fs.raiseYm,inflPct:fs.inflPct,
    changes:fs.changes.map(function(c){return {name:c.name,before:c.before,after:c.after,ym:c.ym};}),bigs:fs.bigs.map(function(c){return {name:c.name,amount:c.amount,every:c.every,ym:c.ym,date:c.date,fund:c.fundId?fundName(c.fundId):''};}),
    funds:liveFunds().filter(function(f){return f.kind!=='emergency'&&f.perCycle>0;}).map(function(f){return {name:f.name,per:f.perCycle};})},
   rows:F.pts.map(planPack)};}
-function planOk(x){return !!(x&&x.id&&validYMD(x.day)&&x.A&&Array.isArray(x.rows)&&x.rows.length>1&&x.rows.length<200&&x.rows.every(function(r){return Array.isArray(r)&&r.length>=15&&validYMD(r[0])&&validYMD(r[1])&&r.slice(2,15).every(function(v){return typeof v==='number'&&isFinite(v);});}));}
+function planOk(x){return !!(x&&x.id&&validYMD(x.day)&&x.A&&Array.isArray(x.rows)&&x.rows.length>1&&x.rows.length<700&&x.rows.every(function(r){return Array.isArray(r)&&r.length>=15&&validYMD(r[0])&&validYMD(r[1])&&r.slice(2,15).every(function(v){return typeof v==='number'&&isFinite(v);});}));}
 /* Ghép kỳ của kế hoạch với kỳ thật: theo thứ tự thời gian, lệch tối đa 10 ngày (lương về sớm, trễ), mỗi kỳ thật chỉ ghép một lần. Chỉ lấy kỳ đã xong */
 function planPairs(pl){var td=todayStr(),st=cycleStarts().starts,used={},out=[];
  planRows(pl).forEach(function(r,i){if(!i||r.date>td)return;var best='',d0=11;st.forEach(function(x){var d=Math.abs(dayDiff(x,r.date));if(!used[x]&&d<d0){d0=d;best=x;}});
@@ -4321,7 +4326,7 @@ function planSay(o){var d=o.d;if(Math.abs(d)<PL_NEAR)return {t:'Sát kế hoạc
  var why=!l.length||!tot?'':Math.abs(l[0].v)>=tot*0.5?'chủ yếu do '+nm(l[0]):l.length>1&&Math.abs(l[0].v)+Math.abs(l[1].v)>=tot*0.75?'do '+nm(l[0])+' và '+nm(l[1]):'do nhiều khoản';
  return {t:'Để dư '+(up?'nhiều hơn':'ít hơn')+' kế hoạch '+mil(Math.abs(d))+(why?', '+why:''),c:up?'inc':'exp',s:''};}
 /* Đường kế hoạch trên biểu đồ dự báo: ghép theo ngày cuối kỳ, ngoài phần đã lưu thì để trống, không kéo dài thêm */
-function planLine(F,F0,real){var pl=planBase();if(!pl||UI.fcVia)return null;var R=planRows(pl),v=F0.pts.map(function(q){var b=null,d0=13;R.forEach(function(r){var d=Math.abs(dayDiff(r.end,q.end));if(d<d0){d0=d;b=r;}});return b?b.cash/(real?q.gr:1):null;});
+function planLine(F,F0,real){var pl=planBase();if(!pl||UI.fcVia)return null;var R=planRows(pl),k=0,v=F0.pts.map(function(q){var b=null,d0=13,i,d,lo=addDays(q.end,-13),hi=addDays(q.end,13);while(k<R.length&&R[k].end<lo)k++;for(i=k;i<R.length&&R[i].end<=hi;i++){d=Math.abs(dayDiff(R[i].end,q.end));if(d<d0){d0=d;b=R[i];}}return b?b.cash/(real?q.gr:1):null;});
  return v.some(function(x){return x!=null;})?v:null;}
 function planPoly(v,X,Y){var o='',run=[];v.concat([null]).forEach(function(x,i){if(x!=null){run.push(X(i).toFixed(1)+','+Y(x).toFixed(1));return;}if(run.length>1)o+='<polyline class="plline" points="'+run.join(' ')+'"/>';run=[];});return o;}
 function planTitle(pl){return pl.name||'Kế hoạch '+fmtD(pl.day);}
@@ -4329,8 +4334,8 @@ function planBar(){if(UI.fcVia)return '';var p=plansOf(),pl=planBase();
  if(!pl)return '<div class="plbar"><button class="btn sm" data-act="pl-save">📌 Lưu kế hoạch</button><span>Giữ lại số hôm nay để sau này so với thực tế.</span></div>';
  return '<div class="plbar"><button class="btn sm" data-act="more" data-sub="plans">📌 So với kế hoạch ›</button><button class="btn sm ghost" data-act="pl-save">Lưu bản mới</button></div>';}
 function planSaveForm(){var p=plansOf(),b=planBase();if(!(budget().salary>0))return toast('Đặt lương và ngân sách trước',true);if(p.list.length>=PL_MAX)return toast('Đã có '+PL_MAX+' bản. Xóa bớt bản cũ trước',true);
- var f=[{key:'name',label:'Tên',value:'Kế hoạch '+fmtD(todayStr())}];if(b)f.push({key:'base',label:'So thực tế với',type:'select',value:'old',options:[['old','Vẫn là bản cũ: '+planTitle(b)],['new','Bản mới này']]});
- openForm({title:'Lưu kế hoạch',text:'Giữ lại số của '+PL_N+' kỳ lương tới và các giả định như hôm nay. Sau này đổi ngân sách hay ghi thêm giao dịch thì bản này vẫn giữ nguyên.',focus:false,fields:f,onSave:function(v){
+ var f=[{key:'name',label:'Tên',value:'Kế hoạch '+fmtD(todayStr())}],ry=fcSettings().ry,done=b&&planPairs(b).some(function(q){return q.cy&&!q.run&&!q.no;});if(b)f.push({key:'base',label:'So thực tế với',type:'select',value:done?'old':'new',options:[['old','Vẫn là bản cũ: '+planTitle(b)],['new','Bản mới này']]});
+ openForm({title:'Lưu kế hoạch',text:(ry?'Giữ lại số của mọi kỳ lương tới hết năm nghỉ hưu '+ry:'Giữ lại số của 10 năm tới')+' và các giả định như hôm nay. '+(ry?'':'Muốn giữ tới lúc nghỉ hưu thì nhập năm sinh và tuổi nghỉ ở phần Giả định của Dự báo trước. ')+'Sau này đổi ngân sách hay ghi thêm giao dịch thì bản này vẫn giữ nguyên.',focus:false,fields:f,onSave:function(v){
   var x=planMake(v.name||'Kế hoạch '+fmtD(todayStr())),ch={list:p.list.concat([x]),seen:cycleAt().from};ch.base=!b||v.base==='new'?x.id:b.id;return plansSave(ch).then(function(){toast('Đã lưu kế hoạch');render();});}});}
 /* Màn So với kế hoạch */
 function subPlans(){var p=plansOf(),pl=planBase(),h=subHeader('So với kế hoạch','Dự báo','forecast');
@@ -4340,7 +4345,7 @@ function subPlans(){var p=plansOf(),pl=planBase(),h=subHeader('So với kế ho�
   if(D.length>1)h+='<h2>Các kỳ đã xong</h2><div class="card">'+D.map(function(q,j){var c=planCmp(pl,q);return '<button class="row'+(j===i?' plon':'')+'" data-act="pl-pick" data-n="'+j+'"><span class="row-main"><span>'+fmtDM(q.cy.from)+' – '+fmtD(q.cy.to)+'</span><small>'+c.say.t+'</small></span><b class="'+(Math.abs(c.d)<PL_NEAR?'':c.d<0?'exp':'inc')+'">'+plSg(c.d)+'</b></button>';}).reverse().join('')+'</div>';}
  else{var n=planRow(pl.rows[1]);h+='<div class="notice col"><b>Chưa có kỳ lương nào để so</b><span>'+(R?'Kỳ '+fmtD(R.cy.from)+' – '+fmtD(R.cy.to)+' đang chạy. Kỳ này xong thì app so ngay ở đây.':'Kỳ đầu tiên so được bắt đầu khoảng '+fmtD(n.date)+', xong khoảng '+fmtD(n.end)+'. Kỳ đang chạy lúc lưu không so vì chỉ còn một phần.')+'</span></div>';}
  if(N.length)h+='<p class="hint">'+N.map(function(q){return q.no;}).join('<br>')+'</p>';
- h+='<h2>Các bản đã lưu</h2><div class="card">'+p.list.slice().reverse().map(function(x){var on=x.id===pl.id;return '<button class="row" data-act="pl-open" data-id="'+esc(x.id)+'"><span class="pin-n'+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="row-main"><span>'+esc(planTitle(x))+'</span><small>'+(on?'Đang dùng để so':'Lưu ngày '+fmtD(x.day))+'</small></span><span class="chev">›</span></button>';}).join('')+'</div>'+
+ h+='<h2>Các bản đã lưu</h2><div class="card">'+p.list.slice().reverse().map(function(x){var on=x.id===pl.id;return '<button class="row" data-act="pl-open" data-id="'+esc(x.id)+'"><span class="pin-n'+(on?' on':'')+'">'+(on?'✓':'')+'</span><span class="row-main"><span>'+esc(planTitle(x))+'</span><small>'+(on?'Đang dùng để so':'Lưu ngày '+fmtD(x.day))+', có số tới '+planTo(x)+'</small></span><span class="chev">›</span></button>';}).join('')+'</div>'+(fcSettings().ry>Number(planEnd(pl).slice(0,4))?'<p class="hint">Bản đang dùng để so chỉ có số tới '+planTo(pl)+'. Muốn có đủ tới năm nghỉ hưu '+fcSettings().ry+' thì lưu bản mới.</p>':'')+
   '<button class="btn" data-act="pl-save">📌 Lưu bản mới hôm nay</button><button class="btn ghost" data-act="pl-paste">Lấy lại từ Google Sheet</button>'+
   '<details class="fold"><summary>Cách so</summary><div class="card prose"><p>Kế hoạch giữ nguyên như lúc lưu. Số thực tế tính từ giao dịch đã ghi, nên sửa giao dịch cũ thì số thực tế đổi theo.</p><p>Hơn hay kém kế hoạch tính theo phần còn dư thật, tức là tiền trong tài khoản trừ hết nợ thẻ. Nhờ vậy quẹt thẻ nhiều mà chưa tới hạn trả vẫn bị tính là đã chi.</p><p>Chi bằng thẻ tính vào kỳ lúc quẹt. Trả nợ thẻ không tính là chi thêm lần nữa.</p><p>Khoản khác gồm cho vay, đi vay, mua vàng, điều chỉnh số dư và lãi thẻ dự kiến.</p><p>Khoản tính sang kỳ khác là khoản trả ở kỳ này nhưng tính vào ngân sách kỳ trước hoặc kỳ sau, ví dụ học phí đóng ngay trước ngày lương.</p></div></details>';
  return h;}
@@ -4369,18 +4374,19 @@ function planBigPick(){var pl=planBase();if(!pl)return;var D=planPairs(pl).filte
  $('#layers').appendChild(el);el.addEventListener('click',function(e){var b=e.target.closest('[data-pick]');if(b){var t=l.filter(function(x){return x.id===b.getAttribute('data-pick');})[0];if(t&&!t.fundId){ch[t.id]=on(t)?0:1;var y=$('.modal-box',el).scrollTop;$('#plb',el).innerHTML=body();$('.modal-box',el).scrollTop=y;}return;}
   if(e.target.closest('[data-m="cancel"]')||e.target===el)return el.remove();if(e.target.closest('[data-m="ok"]'))plansSave({marks:Object.assign(marks,ch)}).then(function(){el.remove();render();},function(){toast('Không lưu được',true);});});}
 /* Xem một bản đã lưu: các giả định lúc đó, dùng làm mốc hoặc xóa */
-function planOpen(id){var p=plansOf(),x=p.list.filter(function(q){return q.id===id;})[0];if(!x)return;var A=x.A,on=planBase()===x,kv=function(l,v){return '<div class="kv"><span>'+l+'</span><b>'+v+'</b></div>';},R=planRows(x);
+function planOpen(id){var p=plansOf(),x=p.list.filter(function(q){return q.id===id;})[0];if(!x)return;var A=x.A,on=planBase()===x,kv=function(l,v){return '<div class="kv"><span>'+l+'</span><b>'+v+'</b></div>';},R=planRows(x),Y=R.length>13?R.filter(function(r,i){return i&&(i===R.length-1||R[i+1].date.slice(0,4)!==r.date.slice(0,4));}):[];
  var h=kv('Lương mỗi kỳ',mil(A.salary))+(A.tet?kv('Thưởng Tết','tháng '+A.tetMonth+': '+mil(A.tet)):'')+(A.oth?kv('Thưởng khác','tháng '+A.othMonth+': '+mil(A.oth)):'')+kv('Thiết yếu',mil(A.need))+kv('Linh hoạt',mil(A.flex))+(A.emergency?kv('Nạp quỹ khẩn cấp',mil(A.emergency)):'')+(A.funds||[]).map(function(f){return kv('Nạp '+esc(f.name),mil(f.per));}).join('')+
   (A.bigs||[]).map(function(b){return kv(esc(b.name)+'<small style="display:block">'+(b.date?fmtD(b.date):ymText(b.ym))+', '+fcBigEvery(b.every).toLowerCase()+(b.fund?', từ '+esc(b.fund):'')+'</small>',mil(b.amount));}).join('')+(A.changes||[]).map(function(c){return kv(esc(c.name)+'<small style="display:block">từ '+ymText(c.ym)+'</small>',mil(c.before)+' → '+mil(c.after));}).join('')+
   (A.raisePct?kv('Tăng lương',fcPct(A.raisePct)+', '+fcEvery(A.raiseEvery).toLowerCase()):'')+(A.inflPct?kv('Giá cả tăng mỗi năm',fcPct(A.inflPct)):'');
- var el=document.createElement('div');el.className='modal pull';el.innerHTML='<div class="modal-box"><h3>'+esc(planTitle(x))+'</h3><p>Lưu ngày '+fmtD(x.day)+'. Bản này không đổi theo ngân sách hay giao dịch ghi sau.</p><h2>Giả định lúc lưu</h2><div class="card">'+h+'</div><h2>Tiền trong tài khoản cuối kỳ</h2><div class="card">'+R.slice(1,13).map(function(r){return kv('Kỳ lương '+fmtD(r.date),(r.cash<0?'−':'')+mil(Math.abs(r.cash)));}).join('')+'</div>'+
+ var el=document.createElement('div');el.className='modal pull';el.innerHTML='<div class="modal-box"><h3>'+esc(planTitle(x))+'</h3><p>Lưu ngày '+fmtD(x.day)+', có số của <b>'+(R.length-1)+' kỳ lương, tới '+planTo(x)+'</b>. Bản này không đổi theo ngân sách hay giao dịch ghi sau.</p><h2>Giả định lúc lưu</h2><div class="card">'+h+'</div><h2>Tiền trong tài khoản, '+Math.min(12,R.length-1)+' kỳ đầu</h2><div class="card">'+R.slice(1,13).map(function(r){return kv('Kỳ lương '+fmtD(r.date),(r.cash<0?'−':'')+mil(Math.abs(r.cash)));}).join('')+'</div>'+
+  (Y.length?'<h2>Cuối mỗi năm, tới '+planTo(x)+'</h2><div class="card">'+Y.map(function(r){var v=r.cash/(A.inflPct?r.gr:1);return kv(r.date.slice(0,4),(v<0?'−':'')+milT(Math.abs(v)));}).join('')+'</div>'+(A.inflPct?'<p class="hint">Các năm tính theo giá hôm nay, giống biểu đồ Dự báo khi xem từ 5 năm.</p>':''):'')+
   (on?'':'<button class="btn primary fcwide" data-m="base">Dùng bản này để so</button><p class="hint">Đổi bản để so thì kết quả của các kỳ đã xong cũng tính lại theo bản này.</p>')+'<div class="modal-actions pin-act"><button class="btn danger" data-m="del">Xóa bản này</button><span class="sp"></span><button class="btn ghost" data-m="cancel">Đóng</button></div></div>';
  $('#layers').appendChild(el);el.addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(!b){if(e.target===el)el.remove();return;}var m=b.getAttribute('data-m');if(m==='cancel')return el.remove();
   if(m==='base')return plansSave({base:x.id}).then(function(){UI.plI=null;el.remove();toast('Đã đổi bản để so');render();},function(){toast('Không lưu được',true);});
   if(m==='del')confirmBox('Xóa '+esc(planTitle(x))+'?','Xóa rồi thì không so với bản này được nữa. Dòng của bản này trên Google Sheet cũng mất ở lần đồng bộ tới.','Xóa').then(function(ok){if(!ok)return;var l=plansOf().list.filter(function(q){return q.id!==x.id;});plansSave({list:l,base:on?(l.length?l[l.length-1].id:''):plansOf().base}).then(function(){UI.plI=null;el.remove();toast('Đã xóa');render();},function(){toast('Không lưu được',true);});});});}
 /* Dán lại bản đã đồng bộ lên Google Sheet (tab CaiDat), dùng khi đổi máy mà không có file sao lưu */
-function planPaste(){openForm({title:'Lấy lại từ Google Sheet',text:'Mở Google Sheet của Sổ Tiền, tab CaiDat, tìm dòng bắt đầu bằng "Kế hoạch đã lưu". Chép ô bên phải rồi dán vào đây.',focus:false,saveLabel:'Lấy lại',fields:[{key:'t',label:'Nội dung ô',type:'textarea',value:''}],onSave:function(v){
- var x=null,t=v.t.trim();if(/^".*"$/.test(t)&&/""/.test(t))t=t.slice(1,-1).replace(/""/g,'"');try{x=JSON.parse(t);}catch(e){}if(!planOk(x))return toast('Nội dung chưa đúng, hãy chép trọn ô',true),false;
+function planPaste(){openForm({title:'Lấy lại từ Google Sheet',text:'Mở Google Sheet của Sổ Tiền, tab CaiDat, tìm dòng bắt đầu bằng "Kế hoạch đã lưu". Chép ô bên phải rồi dán vào đây. Bản dài nằm ở nhiều ô, có ghi ô 1/2, ô 2/2: chép hết các ô đó rồi dán chung một lần.',focus:false,saveLabel:'Lấy lại',fields:[{key:'t',label:'Nội dung ô',type:'textarea',value:''}],onSave:function(v){
+ var q=planParse(v.t),x=q.x;if(q.two)return toast('Đang có ô của hai bản khác nhau, mỗi lần chỉ dán một bản',true),false;if(q.miss)return toast('Bản này có '+q.n+' ô, còn thiếu ô '+q.miss.join(', '),true),false;if(!planOk(x))return toast('Nội dung chưa đúng, hãy chép trọn ô',true),false;
  var p=plansOf();if(p.list.some(function(q){return q.id===x.id;}))return toast('Bản này đã có trong app',true),false;if(p.list.length>=PL_MAX)return toast('Đã có '+PL_MAX+' bản. Xóa bớt bản cũ trước',true),false;
  var l=p.list.concat([x]).sort(function(a,b){return a.at<b.at?-1:1;});return plansSave({list:l,base:p.base||x.id}).then(function(){toast('Đã lấy lại kế hoạch');render();});}});}
 /* Nhắc nhẹ ở Trang chủ trong 10 ngày đầu kỳ lương, mỗi kỳ một lần tới khi lưu hoặc bỏ qua */
@@ -4388,7 +4394,17 @@ function planNotice(){if(!(budget().salary>0))return '';var cy=cycleAt(),p=plans
  var pl=planBase(),c=null;if(pl){var D=planPairs(pl).filter(function(q){return q.cy&&!q.run&&!q.no;}),z=D[D.length-1];if(z&&z.cy.to===addDays(cy.from,-1))c=planCmp(pl,z);}
  return '<div class="notice col"><b>📌 '+(c?'Kỳ vừa xong: '+c.say.t:'Lưu kế hoạch cho kỳ lương mới?')+'</b><span>'+(c?'Anh có thể lưu thêm một bản kế hoạch theo số hôm nay.':'Giữ lại số dự báo hôm nay để sau này so với thực tế.')+'</span><div class="btnrow" style="margin-top:4px">'+(c?'<button class="btn sm" data-act="more" data-sub="plans">Xem so sánh</button>':'')+'<button class="btn sm'+(c?'':' primary')+'" data-act="pl-save">Lưu kế hoạch</button><button class="btn sm ghost" data-act="pl-skip">Bỏ qua</button></div></div>';}
 /* Mỗi bản một dòng ở tab CaiDat; ô của Google Sheet chứa tối đa 50.000 ký tự */
-function planSheet(add){var b=planBase();plansOf().list.forEach(function(x){var j=JSON.stringify(x);add('Kế hoạch đã lưu: '+planTitle(x)+(b===x?' (đang dùng để so)':''),j.length<49000?j:'quá dài, chỉ có trong app');});
+/* Một ô Google Sheet chứa tối đa 50.000 ký tự: bản dài thì chia ra nhiều ô, mỗi ô có số thứ tự và mã bản ở đầu, dấu hết ở cuối để dán lại ghép đúng */
+function planCells(x){var j=JSON.stringify(x),P=[],i=0,e,c;if(j.length<=PL_CELL)return [j];
+ while(i<j.length){e=Math.min(j.length,i+PL_CELL);c=j.charCodeAt(e-1);if(e<j.length&&c>=0xD800&&c<=0xDBFF)e--;P.push(j.slice(i,e));i=e;}
+ return P.map(function(t,k){return '[[ô '+(k+1)+'/'+P.length+' '+x.id+']]'+t+'[[hết]]';});}
+/* Đọc nội dung dán từ Sheet: một ô, hoặc nhiều ô (không cần đúng thứ tự). Trả về {x: bản} hoặc {miss: các ô còn thiếu} */
+function planParse(t){var un=function(v){return v.replace(/""/g,'"');},by={},id='',n=0,re=/("?)\[\[ô (\d+)\/(\d+) ([^\]\s]+)\]\]([\s\S]*?)\[\[hết\]\]/g,m,i,a=[],miss=[];
+ while((m=re.exec(t))){if(id&&m[4]!==id)return {two:1};id=m[4];n=Number(m[3]);by[m[2]]=m[1]?un(m[5]):m[5];}
+ if(id){for(i=1;i<=n;i++){if(by[i]==null)miss.push(i);else a.push(by[i]);}if(miss.length)return {miss:miss,n:n};t=a.join('');}
+ else{t=t.trim();if(/^".*"$/.test(t)&&/""/.test(t))t=un(t.slice(1,-1));}
+ try{return {x:JSON.parse(t)};}catch(e){return {};}}
+function planSheet(add){var b=planBase();plansOf().list.forEach(function(x){var n='Kế hoạch đã lưu: '+planTitle(x)+(b===x?' (đang dùng để so)':''),P=planCells(x);P.forEach(function(c,i){add(n+(P.length>1?' (ô '+(i+1)+'/'+P.length+')':''),c);});});
  if(b)planPairs(b).filter(function(q){return q.cy&&!q.run&&!q.no;}).slice(-12).forEach(function(q){var c=planCmp(b,q);add('So với kế hoạch: kỳ '+fmtD(q.cy.from)+' – '+fmtD(q.cy.to),c.say.t+'; để dư kế hoạch '+Math.round(c.P)+', thực tế '+Math.round(c.A)+'; '+c.why.filter(function(w){return w.v;}).map(function(w){return w.n+' '+(w.v>0?'+':'')+w.v;}).join(', '));});}
 /* Tiền dư, tiền thưởng chảy qua các chặng nào */
 function fcSteps(F){
