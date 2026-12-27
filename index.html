@@ -236,7 +236,7 @@ pre.code{font-family:var(--mono);font-size:12px;white-space:pre;overflow-x:auto;
 .kv>span:first-child{color:var(--ink2);flex:0 1 auto;min-width:0}
 .kv b{font-weight:600;font-variant-numeric:tabular-nums;text-align:right;min-width:min-content} /* min-content: số, ngày không bị ép hẹp rồi cắt mất đuôi */
 .card>.kv:last-child{border-bottom:0}
-button.kv{width:100%;text-align:left}
+button.kv{width:100%;text-align:left}.fper em{font-style:normal;font-weight:500;color:var(--accent);margin-left:4px}.fper b{white-space:nowrap}
 button.kvb{flex-wrap:wrap}.kvb b{margin-left:auto}.kvb .meter{flex:0 0 100%;margin:-5px 0 3px}
 .bcard{margin-top:10px}
 /* 2.14: màn Ngân sách cùng kiểu Trang chủ */
@@ -1302,7 +1302,7 @@ function subGuide(){
   '<h3>5zd. Bản 2.25</h3><p><b>Dự báo dòng tiền</b>: thẻ tín dụng nay trả theo hạn từng sao kê, cùng cách tính với Kế hoạch trả nợ. Đường xanh liền là tiền dư sau khi trừ hết nợ thẻ, đường xanh chấm là tiền còn nằm trong tài khoản, gồm cả phần đã quẹt mà chưa tới hạn trả. Phần đã quẹt chưa trả không phải tiền dư. Chạm một mốc ở Các mốc sắp tới thì biểu đồ và khung kỳ lương nhảy tới đúng kỳ đó.</p><p><b>Kế hoạch trả nợ</b>: chạm một mốc thì biểu đồ nhảy tới kỳ đó. Chạm ô <b>Có để trả nợ</b> thì mở đúng kỳ đó ở Dự báo dòng tiền để xem cách tính. Các cột có thêm phần ước tính sẽ quẹt thẻ.</p><p><b>Quỹ cần xử lý</b> ở Trang chủ: số cần nạp tính như cũ, còn mức cảnh báo theo dự báo. Đỏ: dự báo không đủ tiền trước ngày chi. Cam: chỉ đủ nhờ thưởng, chỉ đủ khi giữ đúng ngân sách, hoặc đủ tiền nhưng phải nạp ngay. Đủ chắc thì không hiện. Mở quỹ để xem nên giảm còn bao nhiêu hay lùi tới ngày nào.</p><p><b>Tài sản và nợ</b>: hình nửa vòng chia phần tài sản và phần nợ theo đúng số tiền. Biểu đồ tài sản ròng ngay bên dưới, nét liền là đã qua, nét đứt là dự báo. Chạm một thời điểm thì hình nửa vòng đổi theo.</p>'+
   '<h3>5ze. Bản 2.25.1</h3><p><b>Dự báo dòng tiền</b>: cuối khung kỳ lương nay tính ra đúng số Tiền dư ghi ở đầu khung: tiền thêm vào tài khoản kỳ này, cộng tiền có từ kỳ trước, trừ phần đã quẹt thẻ mà chưa trả.</p>'+
   '<h3>5zf. Bản 2.26</h3><p><b>Dự báo dòng tiền</b>: số chính là tiền trong tài khoản, ngay dưới ghi phần để dành trả thẻ và phần còn dư thật. Trên biểu đồ, đường liền là tiền trong tài khoản, đường chấm là còn dư thật. Lời khuyên nạp quỹ, trả trước khoản vay vẫn chỉ dùng phần còn dư thật. Khung kỳ lương ghi riêng phần thẻ đã quẹt và phần ước tính sẽ quẹt; chạm số ước tính để xem cách tính.</p><p><b>Tài sản và nợ</b>: biểu đồ tài sản ròng ghi số tiền ngay trên đường, chạm điểm nào thì hiện số của điểm đó.</p><p><b>Logo ngân hàng, ví</b>: app tự nhận theo tên tài khoản. Muốn đổi logo hoặc dùng emoji thì vào Khác → Tài khoản, chọn tài khoản rồi sửa mục Logo. Thẻ, khoản vay, sổ tiết kiệm có nhãn nhỏ để phân biệt với tài khoản cùng ngân hàng.</p><p><b>Màn ghi giao dịch</b>: gọn lại để vừa một trang. Có sẵn 5 tài khoản hay dùng nhất trong 90 ngày, tính riêng cho Chi, Thu, Chuyển, Vay nợ; tài khoản khác thì chạm Khác.</p>'+
-  '<h3>5zg. Bản 2.27</h3><p><b>Ghi giao dịch</b>: nút Lưu to nằm ngang ở dưới, ngay trên bàn phím số. Phím số cao hơn để vừa hết màn hình. Nút hạng mục nhanh ghi đúng tên hạng mục, tên dài thì chữ nhỏ lại.</p><p><b>Lưu kế hoạch</b> (Dự báo dòng tiền): giữ lại số của các kỳ lương tới và các giả định như hôm nay. Bản đã lưu không đổi về sau. Lưu được nhiều bản và chọn một bản để so; trên biểu đồ có thêm đường mờ của bản đó, ẩn hiện được. Mỗi kỳ lương xong, mục So với kế hoạch cho biết để dư nhiều hơn hay ít hơn, do khoản nào. Khoản chi lớn trả bằng tiền tài khoản mà app chưa nhận ra thì chạm dòng Khoản chi lớn để chọn. Các bản đã lưu có trong file sao lưu và tab CaiDat trên Google Sheet.</p>'+
+  '<h3>5zg. Bản 2.27</h3><p><b>Ghi giao dịch</b>: nút Lưu to nằm ngang ở dưới, ngay trên bàn phím số. Phím số cao hơn để vừa hết màn hình. Nút hạng mục nhanh ghi đúng tên hạng mục, tên dài thì chữ nhỏ lại.</p><p><b>Lưu kế hoạch</b> (Dự báo dòng tiền): giữ lại số của các kỳ lương tới và các giả định như hôm nay. Bản đã lưu không đổi về sau. Lưu được nhiều bản và chọn một bản để so; trên biểu đồ có thêm đường mờ của bản đó, ẩn hiện được. Mỗi kỳ lương xong, mục So với kế hoạch cho biết để dư nhiều hơn hay ít hơn, do khoản nào. Khoản chi lớn trả bằng tiền tài khoản mà app chưa nhận ra thì chạm dòng Khoản chi lớn để chọn. Các bản đã lưu có trong file sao lưu và tab CaiDat trên Google Sheet.</p><p><b>Quỹ</b>: chạm dòng Nạp mỗi kỳ lương trong từng quỹ để sửa số tiền ngay tại đó. Chia lương, Ngân sách và Dự báo đổi theo.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -2863,22 +2863,32 @@ function fundUsage(f){
  return '<div class="card prose fund-use">'+L.map(function(x){return '<p>'+x+'</p>';}).join('')+'</div>';
 }
 function fundStatus(f,bal){
- var b=budget(),rows=[],m=fundMode(f),o=fundNeeds(f),kv=function(k,v,c){rows.push('<div class="kv"><span>'+k+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>');};
+ var b=budget(),rows=[],m=fundMode(f),o=fundNeeds(f),kv=function(k,v,c){rows.push('<div class="kv"><span>'+k+'</span><b'+(c?' class="'+c+'"':'')+'>'+v+'</b></div>');},
+  per=function(k,v){if(f.archived)return kv(k,v);rows.push('<button class="kv fper" data-act="fund-per"><span>'+k+'</span><b>'+v+' <em>Sửa ›</em></b></button>');}; /* 2.27: chạm để sửa mức nạp ngay tại đây */
  if(m==='em'){
-  var M=emMonth(),Et=emTarget(f);kv('Nạp mỗi kỳ lương',hotCard()>0?'tạm dừng, trả nợ thẻ quá hạn trước':grp(b.emergency));
+  var M=emMonth(),Et=emTarget(f);per('Nạp mỗi kỳ lương'+(hotCard()>0?'<br><small>Đang tạm dừng, trả nợ thẻ quá hạn trước</small>':''),grp(b.emergency));
   if(M>0){kv('Chi một tháng<br><small>Thiết yếu '+grp(b.need||0)+' + trả nợ '+grp(b.debt||0)+' (theo ngân sách)</small>',grp(M));kv('Đủ trang trải'+(bal>0?'<br><small>'+grp(bal)+' ÷ '+grp(M)+'</small>':''),bal>0?'khoảng '+monthsText(bal/M):'chưa có tiền');[[.5,'nửa tháng'],[1,'1 tháng'],[3,'3 tháng']].forEach(function(q){var x=M*q[0];kv('Mốc '+q[1]+' thiết yếu và trả nợ ('+mil(x)+')',bal>=x?'đã đạt':'còn thiếu '+grp(x-Math.max(0,bal)));});}
   if(f.target)kv('Mục tiêu tự đặt '+grp(f.target),bal>=f.target?'đã đạt':'còn thiếu '+grp(f.target-Math.max(0,bal)));
   if(bal<Et&&b.salary>0){var F=forecast();kv('Dự kiến đạt '+(f.target?'mục tiêu':'3 tháng'),F.ms.em?'kỳ lương '+fmtD(F.ms.em):'sau '+F.n+' kỳ lương tới');}
  }else{
   if(o){if(o.now>0)kv('Cần nạp ngay cho '+esc(o.nowAt.n)+' '+fmtD(o.nowAt.d)+'<br><small>Các khoản tới ngày đó '+grp(o.now+o.bal)+' − số dư '+grp(o.bal)+', vì trước đó không có kỳ lương nào</small>',grp(o.now),'exp');
    kv('Cần nạp mỗi kỳ lương'+(o.at?'<br><small>Đủ cho mọi khoản tới '+fmtD(o.at.d)+', không tính thưởng chưa nhận. Cách tính ở ngay dưới</small>':'<br><small>Số dư đã đủ cho các khoản sắp tới</small>'),o.per>0?grp(o.per):'không cần',o.per-(f.perCycle||0)>=5e4?'exp':'');}
-  kv('Đang đặt mỗi kỳ',grp(f.perCycle||0));
+  per('Nạp mỗi kỳ lương',grp(f.perCycle||0));
   if(o){var fa=o.tot-o.near;kv('Phải chi trong 12 tháng tới',grp(o.near));if(fa>0)kv('Khoản xa hơn, tính một lần kế tiếp<br><small>'+o.far.map(function(x){return esc(x.n)+' '+fmtD(x.d)+(o.far.length>1?' '+grp(x.a):'');}).join(', ')+'</small>',grp(fa));kv('Phần thừa<br><small>'+(o.extra>0?'Số dư '+grp(bal)+' − '+(fa>0?'hai mục trên':'mục trên')+' '+grp(o.tot):bal<o.tot?'Số dư '+grp(Math.max(0,bal))+' chưa bằng '+(fa>0?'hai mục trên cộng lại, ':'mục trên, ')+grp(o.tot):o.per>0||o.now>0?'Chưa có vì vẫn cần nạp thêm':'Số dư vừa đủ '+grp(o.tot))+'</small>',o.extra>0?grp(o.extra):'không&nbsp;có',o.extra>0?'inc':'');}
   if(m==='slow'&&f.target)kv('Mức tối đa',grp(f.target));
   var y1=addDays(todayStr(),-365),sp=0,ov=0;liveTx().forEach(function(t){if(t.type!=='expense'||t.date<=y1)return;if(t.fundId===f.id)sp+=t.amount;else if(!t.fundId&&t.overFund===f.id)ov+=t.amount;});kv('Đã chi từ quỹ 12 tháng qua<br><small>Các khoản ghi "Chi từ quỹ" này từ '+fmtD(addDays(y1,1))+'</small>',grp(sp));
   if(ov)kv('Chi vượt quỹ 12 tháng qua (đã tính vào ngân sách kỳ)',grp(ov));
  }
  return '<div class="card">'+rows.join('')+'</div>'+(m==='em'?'':fundCalc(o));
+}
+/* Sửa mức nạp mỗi kỳ lương của một quỹ. Quỹ khẩn cấp: số này nằm ở Ngân sách (budget.emergency); quỹ khác: ở chính quỹ (perCycle) */
+function fundPerForm(f){
+ var em=fundMode(f)==='em',b=budget(),old=em?b.emergency||0:f.perCycle||0,o=em?null:fundNeeds(f),rest=b.salary-(b.debt+b.need+b.flex+b.emergency+sinkPerCycle())+old;
+ openForm({title:'Nạp mỗi kỳ lương',text:esc(f.name)+(o&&o.per>0?'. Cần khoảng '+grp(o.per)+' mỗi kỳ để đủ cho các khoản sắp tới':'')+(b.salary>0?'. Sau các mức khác ở Ngân sách, lương còn '+(rest<0?'thiếu '+grp(-rest):grp(rest)):'')+'. Để 0 nếu không nạp.',fields:[{key:'v',label:'Số tiền mỗi kỳ',type:'money',value:old}],
+  onSave:function(v){var x=v.v||0,save;if(x===old)return;
+   if(em)save=setSetting('budget',Object.assign({},S.settings.budget||{},{emergency:x}));
+   else{var u0=f.updatedAt,s0=f.synced,p0=f.perCycle;f.perCycle=x;f.updatedAt=nowIso();f.synced=0;save=DBX.put('funds',f).catch(function(e){f.perCycle=p0;f.updatedAt=u0;f.synced=s0;throw e;});}
+   return save.then(function(){toast(!x?'Đã ngừng nạp mỗi kỳ':b.salary>0&&x>rest&&x>old?'Đã lưu. Các mức cộng lại vượt lương '+grp(x-rest):'Mỗi kỳ lương nạp '+grp(x));render();scheduleAutoSync();});}});
 }
 /* Số kỳ lương đang xem ở Dự báo dòng tiền */
 function forecastSpan(){var fs=fcSettings();return fs.retireY?12:fs.cycles;}
@@ -5022,6 +5032,7 @@ var ACT2={
  'fund-add':function(){fundForm(null);},
  'fund-match':function(){var f=fundById(UI.fundId);if(f&&f.accountId)fundMatch(f);},
  'fund-edit':function(){var f=fundById(UI.fundId);if(f)fundForm(f);},
+ 'fund-per':function(){var f=fundById(UI.fundId);if(f)fundPerForm(f);},
  'fund-setper':function(el){var f=fundById(UI.fundId);if(!f)return;var old=f.perCycle,u0=f.updatedAt,s0=f.synced;f.perCycle=Number(el.getAttribute('data-v'))||0;f.updatedAt=nowIso();f.synced=0;DBX.put('funds',f).then(function(){toast(f.perCycle?'Mỗi kỳ lương nạp '+grp(f.perCycle):'Đã ngừng nạp mỗi kỳ');render();scheduleAutoSync();},function(){f.perCycle=old;f.updatedAt=u0;f.synced=s0;toast('Không lưu được',true);});},
  'paygap-seen':function(){var g=payGap();if(g)setSetting('payGapSeen',{from:cycleAt().from,short:g.short}).then(render,function(){toast('Không lưu được',true);});},
  'fc-real':function(){fcRealPick();},
