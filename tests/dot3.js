@@ -127,7 +127,7 @@ module.exports = {
   'trả trước vay: trả hằng tháng chưa đủ lãi thì vẫn nói trả trước sẽ ra sao': async k => {
     const p = await k.open(); await vay(p, 100, { rate: 12, monthly: 0.8 * M }); const c = await so(p, 50 * M); A.ok(c.bad && c.ok); A.ok(c.monthsNow > 90 && c.monthsNow < 105, c.monthsNow + ' tháng');
     A.match(await man(p, 'debtplan'), /Trả trước ngay 50\.000\.000 thì hết nợ sau \d+ tháng/);
-    const d = await so(p, 10 * M); A.ok(!d.ok); A.ok(d.min >= 20 * M && d.min < 21.5 * M, d.min); A.ok((await so(p, d.min)).ok); A.ok(!(await so(p, d.min - 1e5)).ok); await vay(p, 60, { rate: 12, monthly: 0.51 * M }); A.ok((await so(p, 10 * M)).ok); A.deepEqual(p.errs, []);
+    const d = await so(p, 10 * M); A.ok(!d.ok); A.ok(d.min >= 20 * M && d.min < 21.5 * M, d.min); A.ok((await so(p, d.min)).ok); A.ok(!(await so(p, d.min - 1e5)).ok); await vay(p, 100, { rate: 12, monthly: 0.1 * M, feePct: 3 }); A.match(await man(p, 'debtplan'), /vẫn chưa đủ, cần khoảng 9\d\.\d00\.000 trở lên, cộng phí khoảng 2\.\d{3}\.000, thì nợ mới giảm/); await vay(p, 60, { rate: 12, monthly: 0.51 * M }); A.ok((await so(p, 10 * M)).ok); A.deepEqual(p.errs, []);
   },
   'ngày nhắc trả: bỏ qua cuối tuần và ngày lễ, hạn ngân hàng giữ nguyên': async k => {
     const p = await k.open(), by = d => p.run(d => payByDate(d), d);
