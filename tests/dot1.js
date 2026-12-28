@@ -66,6 +66,11 @@ module.exports = {
     await p.run(() => { const g = BKDB.add; BKDB.add = v => g(v).then(k => DBX.put('transactions', { id: 'tabB', type: 'expense', amount: 5e6, date: '2026-12-28', accountId: 'nh' }).then(() => k)); });
     await file(p, d); await dongY(p); const sau = await trongMay(p); A.ok(sau[1].split(',').includes('tabB')); A.equal(sau[1].split(',').length, truoc[1].split(',').length + 1); A.equal(await p.run(() => BKDB.all().then(l => l.length)), 0);
   },
+  'khôi phục: tab khác vừa đổi cài đặt thì cũng dừng lại': async k => {
+    const p = await k.open(), truoc = await trongMay(p), d = await banSao(p); d.transactions = d.transactions.slice(0, 1);
+    await p.run(() => { const g = BKDB.add; BKDB.add = v => g(v).then(k => DBX.put('settings', { key: 'budget', value: { salary: 1 } }).then(() => k)); });
+    await file(p, d); await dongY(p); A.deepEqual(await trongMay(p), truoc); A.equal(await p.run(() => DBX.getAll('settings').then(l => l.find(x => x.key === 'budget').value.salary)), 1);
+  },
   'khôi phục: đang đồng bộ thì chưa cho khôi phục': async k => {
     const p = await k.open(), truoc = await trongMay(p), d = await banSao(p); d.transactions = d.transactions.slice(0, 2);
     await p.run(() => { syncing = true; }); await file(p, d); await dongY(p); A.deepEqual(await trongMay(p), truoc);
