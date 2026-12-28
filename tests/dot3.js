@@ -48,6 +48,15 @@ module.exports = {
     A.equal(r.d, '2027-02-20'); A.equal(r.fee, 0); const goc = tungNgay(100 * M, 12, 3 * M, 5, '2026-12-28', '', 0) - tungNgay(100 * M, 12, 3 * M, 5, '2026-12-28', '2027-02-20', 50 * M);
     gan(r.gain, goc, 60000); /* Dự báo coi tiền lãi những ngày lẻ là trả ngay lúc trả trước nên lệch chút */ A.ok(r.cash > 50 * M);
   },
+  'trả trước vay theo Dự báo: trả trước rồi mới tới ngày trả góp thì lãi bớt được trừ vào nợ, tiền mặt không tự tăng': async k => {
+    const p = await k.open(); await tien(p, 300);
+    for (const pd of [5, 15, 24]) {
+      await vay(p, 100, { rate: 12, monthly: 3 * M, payDay: pd });
+      const r = await p.run(() => { const F = forecast({ n: 4, pre: [{ k: 1, id: 'vay', amt: 50e6 }] }), G = forecast({ n: 4, pre: [] }), i = F.rows.findIndex(x => x.paid.length), q = F.rows[i].paid[0]; return { cash: G.rows[i].cash - F.rows[i].cash, no: [G.rows[i].lb.vay, F.rows[i].lb.vay], q, end: F.rows[i].end }; });
+      const n = new Date(r.end.slice(0, 7) + '-01T00:00:00Z'), l = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), pd), pv = Date.UTC(n.getUTCFullYear(), n.getUTCMonth() - 1, pd), bot = Math.round(50 * M * 0.01 * Math.min(1, (l - new Date(r.q.d + 'T00:00:00Z')) / (l - pv)));
+      A.equal(r.cash, 50 * M, 'ngày trả ' + pd + ' ' + JSON.stringify(r)); gan(r.no[0] - r.no[1], 50 * M + bot, 2, 'ngày trả ' + pd);
+    }
+  },
   'trả trước vay: khoản vay quá 50 năm thì nói rõ còn nợ, không báo rút ngắn 0 tháng': async k => {
     const p = await k.open(); await vay(p, 1000, { rate: 12, monthly: 10.01 * M });
     const t = await man(p, 'debtplan'); A.match(t, /trong 50 năm\. Không trả trước thì lúc đó vẫn còn nợ/); A.ok(!/sớm 0 tháng/.test(t));

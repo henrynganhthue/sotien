@@ -1,10 +1,10 @@
 diff --git a/index.html b/index.html
-index 6e422f0..597a8c5 100644
+index 6e422f0..3631c09 100644
 --- a/index.html
 +++ b/index.html
 @@ -4792 +4792 @@ function forecastIn(opt){
 -   x.bal-=am;free-=am+fee+pin;net-=fee+pin;paid.push({id:q.id,name:x.a.name,k:k,p:p,d:d,amt:am,fee:fee,int:pin,full:x.bal<=0});if(x.bal<=0){x.open=false;loanEnd.push({name:x.a.name,id:q.id,date:d,pay:x.pay});}});
-+   x.bal-=am;free-=am+fee+pin;net-=fee+pin;paid.push({id:q.id,name:x.a.name,k:k,p:p,d:d,amt:am,fee:fee,int:pin,full:x.bal<=0});if(x.bal<=0){x.open=false;loanEnd.push({name:x.a.name,id:q.id,date:d,pay:x.pay,full:1});}});
++   x.bal-=am;net-=fee+pin;if(pin<0&&x.bal>0){x.bal=Math.max(0,x.bal+pin);pin=0;} /* trả trước rồi mới tới ngày trả góp: số trả góp không đổi, phần lãi bớt được trừ vào nợ chứ không phải tiền mặt trả lại */free-=am+fee+pin;paid.push({id:q.id,name:x.a.name,k:k,p:p,d:d,amt:am,fee:fee,int:pin,full:x.bal<=0});if(x.bal<=0){x.open=false;loanEnd.push({name:x.a.name,id:q.id,date:d,pay:x.pay,full:1});}});
 @@ -5439 +5439 @@ function prepayCompare(a,amount){
 - if(!isFinite(base.interest)){var lo=0,mn=Math.ceil(bal/1e5);while(mn-lo>1){var q=(lo+mn)>>1;if(isFinite(loanSim(bal,r,L.monthly,start,todayStr(),Math.min(bal,q*1e5),pd).interest))mn=q;else lo=q;}mn=Math.min(bal,mn*1e5);
 + if(!isFinite(base.interest)){var lo=0,mn=Math.ceil(bal/1e5);while(!full&&mn-lo>1){var q=(lo+mn)>>1;if(isFinite(loanSim(bal,r,L.monthly,start,todayStr(),Math.min(bal,q*1e5),pd).interest))mn=q;else lo=q;}mn=Math.min(bal,mn*1e5);
