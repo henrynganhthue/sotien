@@ -5491,11 +5491,11 @@ function payByDate(due){var d=payByRaw(due);return d<todayStr()?todayStr():d;}
    5. phần chưa lên sao kê: không trả sớm, chỉ nhắc hạn. */
 var MIN_PCT=5;
 /* Khoản định kỳ chi từ quỹ, khoản chi lớn đã rõ ngày: phần quỹ không đủ phải lấy từ tiền ngoài quỹ. Trả về hàm (từ, tới), gọi lần lượt theo thời gian vì có nhớ quỹ còn bao nhiêu; từ '' là gồm cả kỳ quá hạn chưa ghi */
-function fundShortFn(){var td=todayStr();
- var lt=liveTx(),used=recUsed(),fb={},ft={};var rec=recList().filter(function(r){return !r.paused&&r.kind==='expense'&&r.amount>0&&recFund(r);});
+function fundShortFn(){var td=todayStr(),lim=planLim();
+ var lt=liveTx(),used=recUsed(),fb={};var rec=recList().filter(function(r){return !r.paused&&r.kind==='expense'&&r.amount>0&&recFund(r);});
  return function(from,to){var l=[],sh=0;if(!from){from=addDays(td,-35);if(S.settings.v2start&&S.settings.v2start>from)from=S.settings.v2start;}rec.forEach(function(r){recOccs(r,from,to).forEach(function(d){if(recOpen(r,d,lt,used))l.push({r:r,d:d});});});
   fcSettings().bigs.forEach(function(c){if(c.date&&!c.flex&&c.date>=td&&c.date>=from&&c.date<=to)l.push({r:{fundId:c.fundId,amount:c.amount},d:c.date});}); /* khoản chi lớn đã rõ ngày, không hoãn được */
-  l.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0;}).forEach(function(x){var f=recFund(x.r);if(!f){sh+=x.r.amount;return;}if(fb[f.id]==null)fb[f.id]=fundFree(f,to);else if(to>ft[f.id])fb[f.id]+=fundFree(f,to)-fundFree(f,ft[f.id]);if(!(ft[f.id]>=to))ft[f.id]=to; /* tính cả khoản nạp ghi trước tới ngày lương: tiền nạp đó đã trừ khỏi tiền ngoài quỹ rồi, coi quỹ thiếu nữa là trừ hai lần */var u=Math.max(0,x.r.amount-Math.max(0,fb[f.id]));fb[f.id]-=x.r.amount;if(u>0){sh+=u;fb[f.id]=Math.min(0,fb[f.id]+x.r.amount);}});return sh;};
+  l.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0;}).forEach(function(x){var f=recFund(x.r);if(!f){sh+=x.r.amount;return;}if(fb[f.id]==null)fb[f.id]=fundFree(f,to<lim?to:lim); /* tính cả khoản nạp ghi trước tới ngày lương: tiền nạp đó đã trừ khỏi tiền ngoài quỹ rồi, coi quỹ thiếu nữa là trừ hai lần. Khoản nạp ghi cho kỳ sau thì chưa trừ vào đâu cả, nên không tính, kẻo tưởng quỹ đủ */var u=Math.max(0,x.r.amount-Math.max(0,fb[f.id]));fb[f.id]-=x.r.amount;if(u>0){sh+=u;fb[f.id]=Math.min(0,fb[f.id]+x.r.amount);}});return sh;};
 }
 function cardPlan(){return withHz(planLim(),cardPlanIn);}
 function cardPlanIn(){

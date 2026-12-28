@@ -156,16 +156,26 @@ module.exports = {
     /* thẻ thứ hai chỉ trả đủ được khi thẻ thứ nhất nhường tiền rảnh: phải trả đủ cả hai */
     const s1 = b => [{ date: '2026-12-20', bal: b, due: '2027-01-15', min: 1 }]; await the(p, 'an', 3, { apr: 25, stmts: s1(3e6), dueDay: 15 }, { archived: true }); await the(p, 'b', 4, { apr: 35, limit: 1e7, stmts: s1(4e6), dueDay: 15 });
     await giu(5, 8); const q = await ke(p); A.deepEqual(q.tra, { an: 3, b: 4 }); A.equal(q.thieu, 0); A.ok(await p.run(() => cardPlan().list.filter(x => x.a.id === 'an' || x.a.id === 'b').every(x => x.full)));
+    /* tiền đã trả tối thiểu cho thẻ trả đủ cũng nhường được */
+    const s2 = (b, m) => [{ date: '2026-12-20', bal: b, due: '2027-01-15', min: m }]; await the(p, 'an', 3, { apr: 25, stmts: s2(3e6, 1), dueDay: 15 }, { archived: true }); await the(p, 'b', 10, { apr: 35, limit: 5e7, stmts: s2(10e6, 3e6), dueDay: 15 });
+    await giu(10, 13); const q2 = await ke(p); A.deepEqual(q2.tra, { an: 3, b: 10 }); A.equal(q2.thieu, 0);
     await the(p, 'an', 0); await the(p, 'b', 5, { limit: 1e7, stmts: sk(5, '2027-01-15', 0.5), dueDay: 15 }); await giu(5, 5.2);
     const w = await p.run(() => cardPlan().steps.map(x => x.kind + x.amount + x.why)); A.equal(w.length, 1); A.match(w[0], /^full5000000.*gồm 4\.800\.000 lấy từ tiền giữ cho chi tiêu/);
     await the(p, 'b', 0.4, { stmts: sk(0.4, '2027-01-15', 0.4), dueDay: 15 }); await giu(5, 7); const x = await p.run(() => { const P = cardPlan(); return [P.steps[0].kind, P.steps[0].why, P.list[0].full]; }); A.equal(x[0], 'full'); A.match(x[1], /^Trả đủ sao kê/); A.ok(x[2]);
   },
-  'quỹ thiếu qua nhiều kỳ: tính cả khoản nạp ghi trước ở kỳ sau': async k => {
+  'quỹ thiếu qua nhiều kỳ: khoản nạp ghi trước cho kỳ sau chưa trừ vào đâu nên không che số thiếu': async k => {
     const p = await k.open(); const r = await p.run(() => {
       S.fundMoves.push({ id: 'm1', fundId: 'q', date: '2026-12-01', amount: 1e6, source: 'salary', deletedAt: null }, { id: 'm2', fundId: 'q', date: '2027-01-30', amount: 4e6, source: 'salary', deletedAt: null });
       S.settings.recurring = [{ id: 'a', name: 'a', kind: 'expense', amount: 1e6, day: 3, every: 'month', start: '2027-01-01', fundId: 'q', accountId: 'nh' }, { id: 'b', name: 'b', kind: 'expense', amount: 4e6, day: 5, every: 'month', start: '2027-02-01', fundId: 'q', accountId: 'nh' }];
-      const base = fundBalance(S.funds ? S.funds.find(f => f.id === 'q') : fundById('q')), f = fundShortFn(); return [base, f('', '2027-01-24'), f('2027-01-25', '2027-02-24')]; });
-    A.equal(r[1], 0, JSON.stringify(r)); A.equal(r[2], 1e6, JSON.stringify(r)); /* tháng 2 cần 5 tr, quỹ được nạp 4 tr */
+      S.fundMoves[S.fundMoves.length - 1].date = '2027-02-10'; const base = fundBalance(S.funds ? S.funds.find(f => f.id === 'q') : fundById('q')), f = fundShortFn(); return [base, f('', '2027-01-24'), f('2027-01-25', '2027-02-24')]; });
+    A.equal(r[1], 0, JSON.stringify(r)); A.equal(r[2], 5e6, JSON.stringify(r)); /* tháng 2 cần 5 tr, khoản nạp 4 tr mãi ngày 10/02 và vẫn phải lấy từ lương */
+  },
+  'quỹ thiếu: khoản nạp ghi trước sau ngày chi trong cùng kỳ không bị trừ hai lần': async k => {
+    const p = await k.open(); await tien(p, 50); await nganSach(p, 0, 0); const r = await p.run(() => {
+      S.settings.recurring = [{ id: 'a', name: 'a', kind: 'expense', amount: 5e6, day: 5, every: 'month', start: '2027-01-01', fundId: 'q', accountId: 'nh' }];
+      const f = () => withHz(planLim(), () => { const s = fundShortFn()('', '2027-01-24'), m = metrics(); return [s, m.liquid - m.funds - s]; }); const a = f();
+      S.fundMoves.push({ id: 'm9', fundId: 'q', date: '2027-01-10', amount: 5e6, source: 'salary', deletedAt: null }); return [a, f(), fundBalance(fundById('q'))]; });
+    A.equal(r[0][1], r[1][1], JSON.stringify(r)); /* có ghi trước khoản nạp hay không thì tiền còn lại vẫn như nhau */
   },
   'thứ tự trả: thẻ đã quá hạn mà chưa nhập số tối thiểu cũng được chừa ước tính 5%': async k => {
     const p = await k.open(); await nganSach(p, 0, 0); await vay(p, 0); await tien(p, 1.5);
