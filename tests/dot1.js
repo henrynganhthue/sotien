@@ -61,6 +61,11 @@ module.exports = {
     await file(p, d); await p.evaluate(() => [...document.querySelectorAll('#layers .modal button')].pop().click()); await p.waitForTimeout(300);
     A.ok(await p.evaluate(() => !!document.elementFromPoint(195, 800).closest('#layers'))); await p.waitForTimeout(2000); A.equal(await p.evaluate(() => document.querySelectorAll('#layers .modal').length), 0);
   },
+  'khôi phục: tab khác ghi thêm giữa chừng thì dừng lại, khoản đó không mất': async k => {
+    const p = await k.open(), truoc = await trongMay(p), d = await banSao(p); d.transactions = d.transactions.slice(0, 1);
+    await p.run(() => { const g = BKDB.add; BKDB.add = v => g(v).then(k => DBX.put('transactions', { id: 'tabB', type: 'expense', amount: 5e6, date: '2026-12-28', accountId: 'nh' }).then(() => k)); });
+    await file(p, d); await dongY(p); const sau = await trongMay(p); A.ok(sau[1].split(',').includes('tabB')); A.equal(sau[1].split(',').length, truoc[1].split(',').length + 1); A.equal(await p.run(() => BKDB.all().then(l => l.length)), 0);
+  },
   'khôi phục: đang đồng bộ thì chưa cho khôi phục': async k => {
     const p = await k.open(), truoc = await trongMay(p), d = await banSao(p); d.transactions = d.transactions.slice(0, 2);
     await p.run(() => { syncing = true; }); await file(p, d); await dongY(p); A.deepEqual(await trongMay(p), truoc);
@@ -149,6 +154,8 @@ module.exports = {
     A.equal(await thu({ amount: 10e6, date: '2027-01-20' }), -8 * M); A.equal(await thu({ amount: 10e6, date: '2027-01-05' }), 0); A.equal(await thu({ amount: 5e6, date: '2026-12-20' }), -3 * M); A.equal(await thu(null), -8 * M);
     A.deepEqual(await p.run(() => [S.fundMoves.length, S.fundMoves[0].amount, S.fundMoves[0].date, S.fundMoves[0].deletedAt || '']), [2, 10 * M, '2026-12-20', '']);
     A.equal(await p.run(() => fundLow(fundById('q'), { amount: 0, date: '' }, { amount: -3e6, date: '2026-12-28' })), -1 * M);
+    /* quỹ đã âm sẵn ở ngày xa thì chỗ âm mới ở ngày gần vẫn phải bị chặn */
+    await p.run(() => S.fundMoves.push({ id: 'm3', fundId: 'q', amount: -22e6, date: '2027-05-01', createdAt: 'x' })); A.equal(await thu({ amount: 10e6, date: '2027-01-20' }), -8 * M);
   },
   'khoản ngày sau: nạp quỹ ghi trước thay cho mức nạp của kỳ đó, không nạp hai lần': async k => {
     const p = await k.open(), kq = () => p.run(() => forecast().pts.slice(0, 6).map(r => [r.cash, r.fb].map(Math.round))); await p.run(() => { S.funds[0].perCycle = 2e6; });
@@ -158,6 +165,11 @@ module.exports = {
   'khoản ngày sau: thưởng ghi trước nhiều hơn mức dự báo thì cộng phần hơn': async k => {
     const p = await k.open(); await p.run(() => { S.settings.forecast = { tet: 0, tetMonth: 1, oth: 20e6, othMonth: 8, cycles: 12, bigs: [] }; }); const kq = () => p.run(() => Math.round(forecast().pts[10].cash)), g = await kq();
     const c = await p.run(() => S.categories.find(c => c.role === 'bonus').id); await them(p, [gd('s1', 'income', 35, '2027-08-28', { categoryId: c })]); A.equal(await kq() - g, 15 * M);
+  },
+  'khoản ngày sau: đổi khoản chuyển sang tài khoản ngoài quỹ thì không bị chặn nhầm': async k => {
+    const p = await k.open(); await p.run(() => { S.fundMoves.push({ id: 'm1', fundId: 'q', amount: 10e6, date: '2027-01-20', xferId: 'x1', createdAt: 'x' }, { id: 'm2', fundId: 'q', amount: -12e6, date: '2027-01-25', createdAt: 'x' }); });
+    A.equal(await p.run(() => xferBlock('x1', 'nh', 'vay', { type: 'transfer', accountId: 'nh', toAccountId: 'the', amount: 10e6, date: '2027-01-30' })), '');
+    A.match(await p.run(() => xferBlock('x1', 'nh', 'vay', { type: 'transfer', accountId: 'nh', toAccountId: 'vay', amount: 10e6, date: '2027-01-30' })), /âm/);
   },
   'khoản ngày sau: lương chưa tới ngày thì chưa mở Chia lương': async k => {
     const p = await k.open(); await p.run(() => { const c = S.categories.find(c => c.role === 'salary').id; openSalarySplit({ id: 'z', type: 'income', amount: 45e6, date: '2027-02-25', accountId: 'nh', categoryId: c }); });

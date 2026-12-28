@@ -3569,7 +3569,7 @@ function carryChildren(t,oldAcc,oldDate,oldCat,now){var out=[];linkedOf(t.id).fo
 /* Khoản chuyển đi kèm khoản nạp/rút quỹ vừa được sửa: khoản nạp/rút theo số tiền, ngày, chiều (phía quỹ lấy theo khoản chuyển trước khi sửa); không còn chạm tài khoản phía quỹ thì bỏ liên kết */
 function syncXferMoves(t,oldAcc,oldTo,now){var out=[];S.fundMoves.forEach(function(m){if(m.deletedAt||m.xferId!==t.id)return;var fside=m.amount>0?oldTo:oldAcc;var sg=(t.type==='transfer'&&fside)?(t.toAccountId===fside?1:(t.accountId===fside?-1:0)):0;if(sg){m.amount=sg*t.amount;m.date=t.date;}else m.xferId=null;m.updatedAt=now;m.synced=0;out.push(m);});return out;}
 /* Sửa khoản chuyển đi kèm nạp/rút quỹ (nt: khoản chuyển sau khi sửa): quỹ không cho âm thì không được thành âm vì rút thêm. Trả về câu báo lỗi hoặc '' */
-function xferBlock(id,oldAcc,oldTo,nt){var msg='';S.fundMoves.forEach(function(m){if(msg||m.deletedAt||m.xferId!==id)return;var f=fundById(m.fundId);if(!f)return;var fs=m.amount>0?oldTo:oldAcc;var sg=(nt.type==='transfer'&&fs)?(nt.toAccountId===fs?1:nt.accountId===fs?-1:0):0;var nm=sg?sg*nt.amount:m.amount;if(m.pairId&&(!sg||nm!==m.amount||nt.date!==m.date)){msg='Đây là khoản chuyển giữa hai quỹ: xóa rồi chuyển lại ở màn Quỹ';return;}var lw=fundLow(f,m,{amount:nm,date:nt.date||m.date});if(lw)msg=nm<0?f.name+' không đủ tiền: khoản rút này tối đa '+grp(Math.max(0,-nm+lw)):'Sửa như vậy '+f.name+' sẽ âm '+grp(-lw)+' vì tiền đã được chi hoặc rút';});return msg;}
+function xferBlock(id,oldAcc,oldTo,nt){var msg='';S.fundMoves.forEach(function(m){if(msg||m.deletedAt||m.xferId!==id)return;var f=fundById(m.fundId);if(!f)return;var fs=m.amount>0?oldTo:oldAcc;var sg=(nt.type==='transfer'&&fs)?(nt.toAccountId===fs?1:nt.accountId===fs?-1:0):0;var nm=sg?sg*nt.amount:m.amount;if(m.pairId&&(!sg||nm!==m.amount||nt.date!==m.date)){msg='Đây là khoản chuyển giữa hai quỹ: xóa rồi chuyển lại ở màn Quỹ';return;}var lw=fundLow(f,m,{amount:nm,date:sg&&nt.date||m.date});if(lw)msg=nm<0?f.name+' không đủ tiền: khoản rút này tối đa '+grp(Math.max(0,-nm+lw)):'Sửa như vậy '+f.name+' sẽ âm '+grp(-lw)+' vì tiền đã được chi hoặc rút';});return msg;}
 function cascadeOf(t){var lk=kidsDeep(t.id);var ids={};[t].concat(lk).forEach(function(x){ids[x.id]=1;});
  var fm=S.fundMoves.filter(function(m){return !m.deletedAt&&((m.txId&&ids[m.txId])||(m.xferId&&ids[m.xferId]));});
  fm.forEach(function(m){if(m.xferId&&!ids[m.xferId]){var x=S.transactions.filter(function(y){return y.id===m.xferId&&!y.deletedAt;})[0];if(x){ids[x.id]=1;lk.push(x);}}});
@@ -3601,9 +3601,10 @@ function planLim(){var cy=cycleAt(),w=addDays(todayStr(),7);return cy.late&&w>cy
 function fundFree(f,d){if(!f)return 0;var td=todayStr(),day={};if(!(d>td))d=td;var b=withHz(d,function(){return fundBalance(f);}),lo=b;
  S.fundMoves.forEach(function(m){if(m.fundId===f.id&&!m.deletedAt&&m.date>d)day[m.date]=(day[m.date]||0)+m.amount;});liveTx().forEach(function(t){if(t.type==='expense'&&t.fundId===f.id&&t.date>d)day[t.date]=(day[t.date]||0)-t.amount;});
  Object.keys(day).sort().forEach(function(k){b+=day[k];if(b<lo)lo=b;});return lo;}
-/* Thử đổi một khoản nạp, rút (v: {amount,date}; bỏ trống là xóa) rồi xem quỹ có lúc nào âm hơn trước không. Trả về số âm đó, 0 là ổn */
-function fundLow(f,m,v){var i=S.fundMoves.indexOf(m),o={amount:m.amount,date:m.date,deletedAt:m.deletedAt},from=i<0?v.date:v&&v.date<m.date?v.date:m.date,a=fundFree(f,from),b;
- try{if(i<0)S.fundMoves.push(m);if(v){m.amount=v.amount;m.date=v.date;}else m.deletedAt='x';m.fundId=m.fundId||f.id;b=fundFree(f,from);}finally{if(i<0)S.fundMoves.pop();m.amount=o.amount;m.date=o.date;m.deletedAt=o.deletedAt;}return b<0&&b<a?b:0;}
+/* Thử đổi một khoản nạp, rút (v: {amount,date}; bỏ trống là xóa) rồi xem có ngày nào quỹ âm hơn trước không. Trả về số âm lớn nhất ở những ngày đó, 0 là ổn */
+function fundLow(f,m,v){var i=S.fundMoves.indexOf(m),dA=i<0?0:m.amount,dD=i<0?v.date:m.date,nA=v?v.amount:0,nD=v?v.date:dD,td=todayStr(),ds={},lo=0;
+ [dD,nD].concat(S.fundMoves.filter(function(x){return x.fundId===f.id&&!x.deletedAt;}).map(function(x){return x.date;}),liveTx().filter(function(t){return t.type==='expense'&&t.fundId===f.id;}).map(function(t){return t.date;})).forEach(function(d){ds[d>td?d:td]=1;});
+ Object.keys(ds).forEach(function(d){var a=withHz(d,function(){return fundBalance(f);}),b=a-(dD<=d?dA:0)+(nD<=d?nA:0);if(b<0&&b<a&&b<lo)lo=b;});return lo;}
 function balances(){var b={},hz=balDay();S.accounts.forEach(function(a){b[a.id]=a.openingBalance||0;});for(var i=0;i<S.transactions.length;i++){var t=S.transactions[i];if(t.deletedAt||t.date>hz)continue;if(t.type==='transfer'){b[t.accountId]=(b[t.accountId]||0)-t.amount;b[t.toAccountId]=(b[t.toAccountId]||0)+t.amount;}else{b[t.accountId]=(b[t.accountId]||0)+flowDir(t)*t.amount;}}return b;}
 function accFlow(t,id){
  if(t.deletedAt)return 0;
@@ -3734,10 +3735,13 @@ function backupCheck(d){
  if(err)return {err:err};if(!o.accounts.length&&o.transactions.length)return {err:'File có giao dịch nhưng không có tài khoản nào'};
  return {data:o,settings:st};
 }
-/* Thay toàn bộ dữ liệu trong một lần ghi: hỏng ở đâu thì bộ nhớ vẫn như cũ. set: cài đặt cần ghi, del: cài đặt cần xóa */
-DBX.replaceAll=function(data,set,del){var run=function(retry){return DBX.open().then(function(db){return new Promise(function(res,rej){var t;try{t=db.transaction(BK_STORES.concat(['settings']),'readwrite');}catch(e){DBX.db=null;if(retry)return run(false).then(res,rej);return rej(e);}
+/* Thay toàn bộ dữ liệu trong một lần ghi: hỏng ở đâu thì bộ nhớ vẫn như cũ. set: cài đặt cần ghi, del: cài đặt cần xóa.
+   cu: dữ liệu đã cất vào bản dự phòng. Đọc lại ngay trong lần ghi này, khác đi (một tab khác vừa ghi thêm) thì hủy để không mất khoản nào */
+DBX.replaceAll=function(data,set,del,cu){var run=function(retry){return DBX.open().then(function(db){return new Promise(function(res,rej){var t;try{t=db.transaction(BK_STORES.concat(['settings']),'readwrite');}catch(e){DBX.db=null;if(retry)return run(false).then(res,rej);return rej(e);}
  t.oncomplete=function(){res();};t.onerror=function(){rej(t.error||new Error('Lỗi ghi bộ nhớ'));};t.onabort=function(){rej(t.error||new Error('Thao tác bị hủy'));};
- try{BK_STORES.forEach(function(n){var s=t.objectStore(n);s.clear();data[n].forEach(function(o){s.put(o);});});var c=t.objectStore('settings');del.forEach(function(k){c.delete(k);});set.forEach(function(o){c.put(o);});}catch(e){try{t.abort();}catch(x){}rej(e);}});});};return run(true);};
+ var ghi=function(){try{BK_STORES.forEach(function(n){var s=t.objectStore(n);s.clear();data[n].forEach(function(o){s.put(o);});});var c=t.objectStore('settings');del.forEach(function(k){c.delete(k);});set.forEach(function(o){c.put(o);});}catch(e){huy(e);}};
+ var huy=function(e){rej(e);try{t.abort();}catch(x){}};
+ if(!cu)return ghi();var con=BK_STORES.length;BK_STORES.forEach(function(n){var q=t.objectStore(n).getAll();q.onsuccess=function(){if(con<0)return;if(JSON.stringify(q.result)!==JSON.stringify(cu[n])){con=-1;return huy(new Error('có tab Sổ Tiền khác vừa ghi thêm. Hãy đóng tab đó rồi làm lại'));}if(!--con)ghi();};});});});};return run(true);};
 /* Bản dự phòng ngay trước lần khôi phục gần nhất, để ở bộ nhớ riêng nên không phải nâng cấp bộ nhớ chính */
 var BKDB={tx:function(mode,fn){return new Promise(function(res,rej){setTimeout(function(){rej(new Error('Bộ nhớ dự phòng không trả lời, hãy tắt app rồi thử lại'));},15000); /* Safari có lúc mở bộ nhớ mà không trả lời gì */var r=indexedDB.open('sotien-duphong',1);r.onblocked=function(){rej(new Error('Hãy đóng các tab Sổ Tiền khác'));};r.onupgradeneeded=function(){r.result.createObjectStore('ban');};r.onerror=function(){rej(r.error||new Error('Không mở được bộ nhớ dự phòng'));};
   r.onsuccess=function(){var db=r.result,q,t;try{t=db.transaction('ban',mode);q=fn(t.objectStore('ban'));}catch(e){db.close();return rej(e);}t.oncomplete=function(){db.close();res(q&&q.result);};t.onerror=t.onabort=function(){db.close();rej(t.error||new Error('Lỗi ghi bộ nhớ dự phòng'));};};});},
@@ -3754,13 +3758,13 @@ function restoreRun(ck,msg){
  if(restoreBlocked())return Promise.resolve(false);restoring=true;clearTimeout(autoT);
  var man=document.createElement('div');man.className='modal';man.innerHTML='<div class="modal-box"><h3>Đang khôi phục…</h3><p>Chờ một chút, đừng tắt app.</p></div>';$('#layers').appendChild(man); /* che màn hình để không ghi thêm khoản nào lúc đang thay dữ liệu */
  var lau=setTimeout(function(){var q=man.querySelector('p');if(q)q.textContent='Lâu hơn bình thường. Nếu vẫn đứng yên thì tắt app rồi mở lại, dữ liệu cũ hoặc mới đều còn đủ.';},20000);
- var bk=null,xong=function(){restoring=false;clearTimeout(lau);man.remove();};
+ var bk=null,cu=null,xong=function(){restoring=false;clearTimeout(lau);man.remove();};
  var st=ck.settings,set=[],del=[],val=function(k){return st[k]!=null&&st[k]!==''&&st[k]!==false;};
  BK_SET.forEach(function(k){if(val(k))set.push({key:k,value:st[k]});else del.push(k);});if(val('lastAccount'))set.push({key:'lastAccount',value:st.lastAccount});
  var laUrl=val('scriptUrl')&&!S.settings.scriptUrl;if(laUrl){set.push({key:'scriptUrl',value:st.scriptUrl});if(st.autoSync)set.push({key:'autoSync',value:true});}
  if(ck.boUrl&&S.settings.scriptUrl===ck.boUrl)del.push('scriptUrl','autoSync'); /* URL do file mang vào thì hoàn tác cũng bỏ ra; URL anh tự nhập sau đó thì giữ */
  if(ck.at&&!(S.settings.lastBackup>=ck.at))set.push({key:'lastBackup',value:ck.at}); /* vừa khôi phục từ file thì coi như file đó là lần sao lưu gần nhất */
- var done=false;return DBX.readAll().then(function(r){var b=backupData();b.accounts=r.accounts;b.categories=r.categories;b.transactions=r.transactions;b.funds=r.funds;b.fundMoves=r.fundmoves;if(laUrl)b.urlTuFile=st.scriptUrl;return BKDB.add(b);}).then(function(k){bk=k;return DBX.replaceAll(ck.data,set,del);}).then(function(){done=true;BKDB.trim().catch(function(){});return load();}).then(function(){xong();CLOTS=null;toast(msg);render();return true;})
+ var done=false;return DBX.readAll().then(function(r){cu=r;var b=backupData();b.accounts=r.accounts;b.categories=r.categories;b.transactions=r.transactions;b.funds=r.funds;b.fundMoves=r.fundmoves;if(laUrl)b.urlTuFile=st.scriptUrl;return BKDB.add(b);}).then(function(k){bk=k;return DBX.replaceAll(ck.data,set,del,cu);}).then(function(){done=true;BKDB.trim().catch(function(){});return load();}).then(function(){xong();CLOTS=null;toast(msg);render();return true;})
   .catch(function(e){xong();if(!done&&bk)BKDB.del(bk).catch(function(){});toast(done?'Đã khôi phục nhưng chưa mở lại được dữ liệu, hãy tắt app rồi mở lại: '+(e&&e.message||e):'Chưa khôi phục được, dữ liệu cũ vẫn còn nguyên: '+(e&&e.message||e),true);return false;});
 }
 function importJSON(file){
