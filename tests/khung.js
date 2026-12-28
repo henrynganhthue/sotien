@@ -9,7 +9,7 @@ async function start() {
   const st = { mode: 'ok', body: null, gs: null, chan: null };
   const srv = http.createServer((q, r) => {
     const u = q.url.split('?')[0], f = u === '/' ? 'index.html' : u.slice(1), app = f === 'index.html';
-    if (u === '/exec') { let b = ''; q.setEncoding('utf8'); q.on('data', x => b += x).on('end', async () => { const o = JSON.parse(b); if (st.chan) await st.chan(o); const t = st.gs.post(o); if (st.mat && st.mat(o)) return r.destroy(); r.writeHead(200, { 'content-type': 'application/json' }); r.end(t); }); return; }
+    if (u === '/exec') { let b = ''; q.setEncoding('utf8'); q.on('data', x => b += x).on('end', async () => { const o = JSON.parse(b); if (st.chan) await st.chan(o); const t = st.gs.post(o); if (st.mat && await st.mat(o)) return r.destroy(); r.writeHead(200, { 'content-type': 'application/json' }); r.end(t); }); return; }
     if (st.mode === 'treo' && app) return; /* không bao giờ trả lời */
     if (st.mode === 'nghen' && app) { r.writeHead(200, { 'content-type': TYPES['.html'] }); r.write('<!DOCTYPE html>'); return; } /* gửi dở rồi đứng */
     if (st.mode === 'loi500' && app) { r.writeHead(500, { 'content-type': TYPES['.html'] }); return r.end('<h1>Loi may chu</h1>'); }

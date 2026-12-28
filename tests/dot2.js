@@ -146,6 +146,12 @@ module.exports = {
   'máy chính khôi phục mà Sheet đổi ngay lúc đó thì dừng, đồng bộ vẫn chạy bình thường': async k => {
     const g = k.sheet(), p = await k.open(); await noi(p, k); await gui(p); let lan = 1; k.st.chan = async o => { if (o.action === 'claim' && lan-- > 0) g.props.SOTIEN_VER = String(Number(g.props.SOTIEN_VER) + 1); }; const m = await ma(p); await layLai(p); A.match(await chu(p), /vừa có thêm/); A.equal(await ma(p), m); await them(p, [{ id: 'sau' }]); await gui(p); A.ok(g.tab('GiaoDich').some(r => r[0] === 'sau')); await layLai(p); A.equal(await p.run(() => S.settings.syncBlocked || ''), '');
   },
+  'máy chính khôi phục mà cửa sổ khác của app vừa ghi và gửi thêm khoản mới thì dừng, khoản đó còn nguyên': async k => {
+    const g = k.sheet(), p = await k.open(); await noi(p, k); await gui(p); let lan = 1; const Y = { id: 'Y', type: 'expense', amount: 7e4, date: '2026-12-28', accountId: 'nh', createdAt: '2026-12-28T05:00:00.000Z', updatedAt: '2026-12-28T05:00:00.000Z', deletedAt: null, synced: 1 };
+    k.st.mat = o => { if (o.action === 'claim' && lan-- > 0) { const r = JSON.parse(g.post({ action: 'push', token: o.token, dev: o.dev, known: true, transactions: [{ id: 'Y', date: '2026-12-28', typeLabel: 'Chi', amount: 7e4, raw: JSON.stringify(Y) }] })); A.ok(r.ok); return p.run(y => DBX.put('transactions', y), Y).then(() => false); } return false; };
+    for (const dung of [true, false]) { lan = 1; await layLai(p, dung); A.match(await chu(p), /cửa sổ khác/); const y = g.tab('GiaoDich').find(r => r[0] === 'Y'); A.equal(y[13], false); A.ok((await p.run(() => DBX.readAll().then(r => r.transactions.map(t => t.id)))).includes('Y')); if (dung) await p.run(() => DBX.readAll().then(r => DBX.bulkPut('transactions', r.transactions.filter(t => t.id === 'Y').map(t => Object.assign(t, { note: 'cũ' }))))); }
+    lan = 0; await layLai(p); A.ok(await p.run(() => liveTx().some(t => t.id === 'Y')));
+  },
   'nhận làm máy chính mà mất trả lời thì gửi lại vẫn được': async k => {
     const { g, b } = await doiMay(k); let mat = 1; k.st.mat = o => o.action === 'claim' && mat-- > 0; await b.run(() => { const s = window.setTimeout; window.setTimeout = (f, t) => s(f, t > 1000 ? 10 : t); }); await layLai(b); if (await b.run(() => !!S.settings.claimNext)) await gui(b); A.equal(await b.run(() => S.settings.syncBlocked || ''), ''); A.equal(g.props.SOTIEN_DEV, await b.run(() => S.settings.syncDev)); A.ok(g.log.filter(x => x === 'claim').length > 1);
   },

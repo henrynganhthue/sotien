@@ -2273,8 +2273,10 @@ function cloudMerge(d,newer){
   t.synced=1;if(t.id in vt)d.transactions[vt[t.id]]=t;else{vt[t.id]=d.transactions.length;d.transactions.push(t);}r.ok++;if(!t.deletedAt&&((t.categoryId&&!hm[t.categoryId])||(t.fundId&&!q[t.fundId])))r.thieu++;});
  return r;
 }
-function cloudLoad(b,gop){
- return busy('Đang tải bản sao lưu…',api({action:'bkGet',id:b.id}).then(function(j){return sha(j.data).then(function(h){if(h!==j.sum)throw new Error('Bản này đã bị sửa hoặc hỏng, hãy chọn bản khác');return j;});})).then(function(j){
+/* Dấu của dữ liệu trong máy, để biết từ lúc xem trước tới lúc thay có cửa sổ khác của app ghi thêm gì không */
+function dataKey(r){return JSON.stringify([r.accounts,r.categories,r.transactions,r.funds,r.fundmoves]);}
+function cloudLoad(b,gop){var xem='';
+ return busy('Đang tải bản sao lưu…',DBX.readAll().then(function(r){xem=dataKey(r);return api({action:'bkGet',id:b.id});}).then(function(j){return sha(j.data).then(function(h){if(h!==j.sum)throw new Error('Bản này đã bị sửa hoặc hỏng, hãy chọn bản khác');return j;});})).then(function(j){
   var ck=backupCheck(JSON.parse(j.data));if(ck.err)return toast(ck.err,true);
   var g=gop?cloudMerge(ck.data,j.newer):null,n=j.newer.length;
   var live=ck.data.transactions.filter(function(t){return !t.deletedAt;}),last=live.reduce(function(m,t){return t.date>m?t.date:m;},'');
@@ -2284,7 +2286,7 @@ function cloudLoad(b,gop){
    /* Nhận làm máy chính trước, Sheet từ chối nếu vừa có gì mới, lúc đó dữ liệu trong máy chưa bị đụng tới. Sau đó mới thay dữ liệu.
       Máy chưa phải máy chính thì ghi trước dấu chặn: lỡ tắt app giữa chừng cũng không gửi dữ liệu cũ của máy này lên. Khôi phục xong dấu này mới được bỏ */
    return busy('Đang kiểm tra Sheet…',(j.mine?Promise.resolve():setSetting('claimNext',Object.assign({lech:'Lần khôi phục trước chưa xong. Hãy khôi phục lại từ Google Sheets'},c))).then(function(){return api({action:'claim',id:c.id,ver:c.ver,moc:''});}).catch(function(e){if(e.code==='doi'&&!j.mine)return setSetting('claimNext','').then(function(){throw e;});throw e;})).then(function(){
-    ck.claim=c;return restoreRun(ck,'Đã khôi phục '+grp(live.length)+' giao dịch');}).then(function(r){if(r)return syncNow(false);});});
+    ck.claim=c;ck.xem=xem;return restoreRun(ck,'Đã khôi phục '+grp(live.length)+' giao dịch');}).then(function(r){if(r)return syncNow(false);});});
  }).catch(cloudErr);}
 /* Máy này đã có dữ liệu (ví dụ vừa khôi phục từ file): cho làm máy chính mà không lấy bản trên Sheet */
 function cloudTake(){if(!cloudReady())return;var n=liveTx().length;
@@ -4050,7 +4052,7 @@ function restoreRun(ck,msg){
  var laUrl=false,noi=function(cd){laUrl=val('scriptUrl')&&!cd.scriptUrl;if(laUrl){set.push({key:'scriptUrl',value:st.scriptUrl});if(st.autoSync)set.push({key:'autoSync',value:true});}
   if(ck.boUrl&&cd.scriptUrl===ck.boUrl)del.push('scriptUrl','autoSync'); /* URL do file mang vào thì hoàn tác cũng bỏ ra; URL anh tự nhập sau đó thì giữ */
   if(ck.at&&!(cd.lastBackup>=ck.at))set.push({key:'lastBackup',value:ck.at});}; /* vừa khôi phục từ file thì coi như file đó là lần sao lưu gần nhất */
- var done=false;return DBX.readAll().then(function(r){cu=r;var cd={};r.settings.forEach(function(x){cd[x.key]=x.value;});noi(cd);var b=backupData(cd); /* lấy cài đặt từ bộ nhớ máy, vì tab khác có thể vừa đổi */b.accounts=r.accounts;b.categories=r.categories;b.transactions=r.transactions;b.funds=r.funds;b.fundMoves=r.fundmoves;if(laUrl)b.urlTuFile=st.scriptUrl;return BKDB.add(b);}).then(function(k){bk=k;return DBX.replaceAll(ck.data,set,del,cu);}).then(function(){done=true;BKDB.trim().catch(function(){});return load();}).then(function(){xong();CLOTS=null;toast(msg);render();return true;})
+ var done=false;return DBX.readAll().then(function(r){if(ck.xem&&ck.xem!==dataKey(r))throw new Error('Vừa có thay đổi ở cửa sổ khác của app. Hãy xem lại bản sao lưu rồi làm lại');cu=r;var cd={};r.settings.forEach(function(x){cd[x.key]=x.value;});noi(cd);var b=backupData(cd); /* lấy cài đặt từ bộ nhớ máy, vì tab khác có thể vừa đổi */b.accounts=r.accounts;b.categories=r.categories;b.transactions=r.transactions;b.funds=r.funds;b.fundMoves=r.fundmoves;if(laUrl)b.urlTuFile=st.scriptUrl;return BKDB.add(b);}).then(function(k){bk=k;return DBX.replaceAll(ck.data,set,del,cu);}).then(function(){done=true;BKDB.trim().catch(function(){});return load();}).then(function(){xong();CLOTS=null;toast(msg);render();return true;})
   .catch(function(e){xong();if(!done&&bk)BKDB.del(bk).catch(function(){});toast(done?'Đã khôi phục nhưng chưa mở lại được dữ liệu, hãy tắt app rồi mở lại: '+(e&&e.message||e):'Chưa khôi phục được, dữ liệu cũ vẫn còn nguyên: '+(e&&e.message||e),true);return false;});
 }
 function importJSON(file){
