@@ -3761,10 +3761,10 @@ function restoreRun(ck,msg){
  var bk=null,cu=null,xong=function(){restoring=false;clearTimeout(lau);man.remove();};
  var st=ck.settings,set=[],del=[],val=function(k){return st[k]!=null&&st[k]!==''&&st[k]!==false;};
  BK_SET.forEach(function(k){if(val(k))set.push({key:k,value:st[k]});else del.push(k);});if(val('lastAccount'))set.push({key:'lastAccount',value:st.lastAccount});
- var laUrl=val('scriptUrl')&&!S.settings.scriptUrl;if(laUrl){set.push({key:'scriptUrl',value:st.scriptUrl});if(st.autoSync)set.push({key:'autoSync',value:true});}
- if(ck.boUrl&&S.settings.scriptUrl===ck.boUrl)del.push('scriptUrl','autoSync'); /* URL do file mang vào thì hoàn tác cũng bỏ ra; URL anh tự nhập sau đó thì giữ */
- if(ck.at&&!(S.settings.lastBackup>=ck.at))set.push({key:'lastBackup',value:ck.at}); /* vừa khôi phục từ file thì coi như file đó là lần sao lưu gần nhất */
- var done=false;return DBX.readAll().then(function(r){cu=r;var cd={};r.settings.forEach(function(x){cd[x.key]=x.value;});var b=backupData(cd); /* lấy từ bộ nhớ máy, không lấy bản đang mở trên màn hình */b.accounts=r.accounts;b.categories=r.categories;b.transactions=r.transactions;b.funds=r.funds;b.fundMoves=r.fundmoves;if(laUrl)b.urlTuFile=st.scriptUrl;return BKDB.add(b);}).then(function(k){bk=k;return DBX.replaceAll(ck.data,set,del,cu);}).then(function(){done=true;BKDB.trim().catch(function(){});return load();}).then(function(){xong();CLOTS=null;toast(msg);render();return true;})
+ var laUrl=false,noi=function(cd){laUrl=val('scriptUrl')&&!cd.scriptUrl;if(laUrl){set.push({key:'scriptUrl',value:st.scriptUrl});if(st.autoSync)set.push({key:'autoSync',value:true});}
+  if(ck.boUrl&&cd.scriptUrl===ck.boUrl)del.push('scriptUrl','autoSync'); /* URL do file mang vào thì hoàn tác cũng bỏ ra; URL anh tự nhập sau đó thì giữ */
+  if(ck.at&&!(cd.lastBackup>=ck.at))set.push({key:'lastBackup',value:ck.at});}; /* vừa khôi phục từ file thì coi như file đó là lần sao lưu gần nhất */
+ var done=false;return DBX.readAll().then(function(r){cu=r;var cd={};r.settings.forEach(function(x){cd[x.key]=x.value;});noi(cd);var b=backupData(cd); /* lấy cài đặt từ bộ nhớ máy, vì tab khác có thể vừa đổi */b.accounts=r.accounts;b.categories=r.categories;b.transactions=r.transactions;b.funds=r.funds;b.fundMoves=r.fundmoves;if(laUrl)b.urlTuFile=st.scriptUrl;return BKDB.add(b);}).then(function(k){bk=k;return DBX.replaceAll(ck.data,set,del,cu);}).then(function(){done=true;BKDB.trim().catch(function(){});return load();}).then(function(){xong();CLOTS=null;toast(msg);render();return true;})
   .catch(function(e){xong();if(!done&&bk)BKDB.del(bk).catch(function(){});toast(done?'Đã khôi phục nhưng chưa mở lại được dữ liệu, hãy tắt app rồi mở lại: '+(e&&e.message||e):'Chưa khôi phục được, dữ liệu cũ vẫn còn nguyên: '+(e&&e.message||e),true);return false;});
 }
 function importJSON(file){

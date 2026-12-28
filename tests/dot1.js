@@ -71,6 +71,11 @@ module.exports = {
     await p.run(() => { const g = BKDB.add; BKDB.add = v => g(v).then(k => DBX.put('settings', { key: 'budget', value: { salary: 1 } }).then(() => k)); });
     await file(p, d); await dongY(p); A.deepEqual(await trongMay(p), truoc); A.equal(await p.run(() => DBX.getAll('settings').then(l => l.find(x => x.key === 'budget').value.salary)), 1);
   },
+  'khôi phục: tab khác vừa nhập URL đồng bộ thì giữ URL đó': async k => {
+    const p = await k.open(), d = await banSao(p); d.settings.scriptUrl = 'https://vi.du/file';
+    await p.run(() => { S.settings.scriptUrl = ''; return DBX.put('settings', { key: 'scriptUrl', value: 'https://vi.du/tabB' }); });
+    await file(p, d); await dongY(p); A.equal(await p.run(() => S.settings.scriptUrl), 'https://vi.du/tabB');
+  },
   'khôi phục: đang đồng bộ thì chưa cho khôi phục': async k => {
     const p = await k.open(), truoc = await trongMay(p), d = await banSao(p); d.transactions = d.transactions.slice(0, 2);
     await p.run(() => { syncing = true; }); await file(p, d); await dongY(p); A.deepEqual(await trongMay(p), truoc);
