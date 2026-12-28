@@ -1,13 +1,15 @@
 /* Khung chạy thử app trong trình duyệt. Chỉ dùng số giả. APP=thư mục khác để thử bản cũ. */
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = process.env.APP || path.join(__dirname, '..');
+const { sheet } = require('./sheet-gia');
 const TYPES = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
 /* Mở lối gọi hàm bên trong app cho bài thử (chỉ có trong bản do máy chủ thử phát ra) */
 const page = () => fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace('function metrics(){', 'window.__e=function(s){return eval(s)};function metrics(){');
 async function start() {
-  const st = { mode: 'ok', body: null };
+  const st = { mode: 'ok', body: null, gs: null, chan: null };
   const srv = http.createServer((q, r) => {
     const u = q.url.split('?')[0], f = u === '/' ? 'index.html' : u.slice(1), app = f === 'index.html';
+    if (u === '/exec') { let b = ''; q.on('data', x => b += x).on('end', async () => { const o = JSON.parse(b); if (st.chan) await st.chan(o); const t = st.gs.post(o); if (st.mat && st.mat(o)) return r.destroy(); r.writeHead(200, { 'content-type': 'application/json' }); r.end(t); }); return; }
     if (st.mode === 'treo' && app) return; /* không bao giờ trả lời */
     if (st.mode === 'nghen' && app) { r.writeHead(200, { 'content-type': TYPES['.html'] }); r.write('<!DOCTYPE html>'); return; } /* gửi dở rồi đứng */
     if (st.mode === 'loi500' && app) { r.writeHead(500, { 'content-type': TYPES['.html'] }); return r.end('<h1>Loi may chu</h1>'); }
@@ -21,7 +23,7 @@ async function start() {
   await new Promise(k => srv.listen(0, k));
   const browser = await chromium.launch(), url = 'http://localhost:' + srv.address().port + '/';
   return {
-    st, url, browser,
+    st, url, browser, sheet: src => (st.chan = st.mat = null, st.gs = sheet(src || fs.readFileSync(path.join(ROOT, 'Code.gs'), 'utf8'))),
     async open(o = {}) {
       const c = await browser.newContext({ serviceWorkers: o.sw ? 'allow' : 'block', viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Ho_Chi_Minh' });
       const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
