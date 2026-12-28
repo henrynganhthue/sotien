@@ -1,0 +1,80 @@
+--- a/index.html
++++ b/index.html
+@@ -3572 +3572 @@ function syncXferMoves(t,oldAcc,oldTo,now){var out=[];S.fundMoves.forEach(functi
+-function xferBlock(id,oldAcc,oldTo,nt){var msg='';S.fundMoves.forEach(function(m){if(msg||m.deletedAt||m.xferId!==id)return;var f=fundById(m.fundId);if(!f)return;var fs=m.amount>0?oldTo:oldAcc;var sg=(nt.type==='transfer'&&fs)?(nt.toAccountId===fs?1:nt.accountId===fs?-1:0):0;var nm=sg?sg*nt.amount:m.amount;if(m.pairId&&(!sg||nm!==m.amount||nt.date!==m.date)){msg='Đây là khoản chuyển giữa hai quỹ: xóa rồi chuyển lại ở màn Quỹ';return;}var lw=fundLow(f,m,{amount:nm,date:nt.date||m.date});if(lw)msg=nm<0?f.name+' không đủ tiền: khoản rút này tối đa '+grp(Math.max(0,-nm+lw)):'Sửa như vậy '+f.name+' sẽ âm '+grp(-lw)+' vì tiền đã được chi hoặc rút';});return msg;}
++function xferBlock(id,oldAcc,oldTo,nt){var msg='';S.fundMoves.forEach(function(m){if(msg||m.deletedAt||m.xferId!==id)return;var f=fundById(m.fundId);if(!f)return;var fs=m.amount>0?oldTo:oldAcc;var sg=(nt.type==='transfer'&&fs)?(nt.toAccountId===fs?1:nt.accountId===fs?-1:0):0;var nm=sg?sg*nt.amount:m.amount;if(m.pairId&&(!sg||nm!==m.amount||nt.date!==m.date)){msg='Đây là khoản chuyển giữa hai quỹ: xóa rồi chuyển lại ở màn Quỹ';return;}var lw=fundLow(f,m,{amount:nm,date:sg&&nt.date||m.date});if(lw)msg=nm<0?f.name+' không đủ tiền: khoản rút này tối đa '+grp(Math.max(0,-nm+lw)):'Sửa như vậy '+f.name+' sẽ âm '+grp(-lw)+' vì tiền đã được chi hoặc rút';});return msg;}
+@@ -3604,3 +3604,4 @@ function fundFree(f,d){if(!f)return 0;var td=todayStr(),day={};if(!(d>td))d=td;v
+-/* Thử đổi một khoản nạp, rút (v: {amount,date}; bỏ trống là xóa) rồi xem quỹ có lúc nào âm hơn trước không. Trả về số âm đó, 0 là ổn */
+-function fundLow(f,m,v){var i=S.fundMoves.indexOf(m),o={amount:m.amount,date:m.date,deletedAt:m.deletedAt},from=i<0?v.date:v&&v.date<m.date?v.date:m.date,a=fundFree(f,from),b;
+- try{if(i<0)S.fundMoves.push(m);if(v){m.amount=v.amount;m.date=v.date;}else m.deletedAt='x';m.fundId=m.fundId||f.id;b=fundFree(f,from);}finally{if(i<0)S.fundMoves.pop();m.amount=o.amount;m.date=o.date;m.deletedAt=o.deletedAt;}return b<0&&b<a?b:0;}
++/* Thử đổi một khoản nạp, rút (v: {amount,date}; bỏ trống là xóa) rồi xem có ngày nào quỹ âm hơn trước không. Trả về số âm lớn nhất ở những ngày đó, 0 là ổn */
++function fundLow(f,m,v){var i=S.fundMoves.indexOf(m),dA=i<0?0:m.amount,dD=i<0?v.date:m.date,nA=v?v.amount:0,nD=v?v.date:dD,td=todayStr(),ds={},lo=0;
++ [dD,nD].concat(S.fundMoves.filter(function(x){return x.fundId===f.id&&!x.deletedAt;}).map(function(x){return x.date;}),liveTx().filter(function(t){return t.type==='expense'&&t.fundId===f.id;}).map(function(t){return t.date;})).forEach(function(d){ds[d>td?d:td]=1;});
++ Object.keys(ds).forEach(function(d){var a=withHz(d,function(){return fundBalance(f);}),b=a-(dD<=d?dA:0)+(nD<=d?nA:0);if(b<0&&b<a&&b<lo)lo=b;});return lo;}
+@@ -3737,2 +3738,3 @@ function backupCheck(d){
+-/* Thay toàn bộ dữ liệu trong một lần ghi: hỏng ở đâu thì bộ nhớ vẫn như cũ. set: cài đặt cần ghi, del: cài đặt cần xóa */
+-DBX.replaceAll=function(data,set,del){var run=function(retry){return DBX.open().then(function(db){return new Promise(function(res,rej){var t;try{t=db.transaction(BK_STORES.concat(['settings']),'readwrite');}catch(e){DBX.db=null;if(retry)return run(false).then(res,rej);return rej(e);}
++/* Thay toàn bộ dữ liệu trong một lần ghi: hỏng ở đâu thì bộ nhớ vẫn như cũ. set: cài đặt cần ghi, del: cài đặt cần xóa.
++   cu: dữ liệu đã cất vào bản dự phòng. Đọc lại ngay trong lần ghi này, khác đi (một tab khác vừa ghi thêm) thì hủy để không mất khoản nào */
++DBX.replaceAll=function(data,set,del,cu){var run=function(retry){return DBX.open().then(function(db){return new Promise(function(res,rej){var t;try{t=db.transaction(BK_STORES.concat(['settings']),'readwrite');}catch(e){DBX.db=null;if(retry)return run(false).then(res,rej);return rej(e);}
+@@ -3740 +3742,3 @@ DBX.replaceAll=function(data,set,del){var run=function(retry){return DBX.open().
+- try{BK_STORES.forEach(function(n){var s=t.objectStore(n);s.clear();data[n].forEach(function(o){s.put(o);});});var c=t.objectStore('settings');del.forEach(function(k){c.delete(k);});set.forEach(function(o){c.put(o);});}catch(e){try{t.abort();}catch(x){}rej(e);}});});};return run(true);};
++ var ghi=function(){try{BK_STORES.forEach(function(n){var s=t.objectStore(n);s.clear();data[n].forEach(function(o){s.put(o);});});var c=t.objectStore('settings');del.forEach(function(k){c.delete(k);});set.forEach(function(o){c.put(o);});}catch(e){huy(e);}};
++ var huy=function(e){rej(e);try{t.abort();}catch(x){}};
++ if(!cu)return ghi();var con=BK_STORES.length;BK_STORES.forEach(function(n){var q=t.objectStore(n).getAll();q.onsuccess=function(){if(con<0)return;if(JSON.stringify(q.result)!==JSON.stringify(cu[n])){con=-1;return huy(new Error('có tab Sổ Tiền khác vừa ghi thêm. Hãy đóng tab đó rồi làm lại'));}if(!--con)ghi();};});});});};return run(true);};
+@@ -3757 +3761 @@ function restoreRun(ck,msg){
+- var bk=null,xong=function(){restoring=false;clearTimeout(lau);man.remove();};
++ var bk=null,cu=null,xong=function(){restoring=false;clearTimeout(lau);man.remove();};
+@@ -3763 +3767 @@ function restoreRun(ck,msg){
+- var done=false;return DBX.readAll().then(function(r){var b=backupData();b.accounts=r.accounts;b.categories=r.categories;b.transactions=r.transactions;b.funds=r.funds;b.fundMoves=r.fundmoves;if(laUrl)b.urlTuFile=st.scriptUrl;return BKDB.add(b);}).then(function(k){bk=k;return DBX.replaceAll(ck.data,set,del);}).then(function(){done=true;BKDB.trim().catch(function(){});return load();}).then(function(){xong();CLOTS=null;toast(msg);render();return true;})
++ var done=false;return DBX.readAll().then(function(r){cu=r;var b=backupData();b.accounts=r.accounts;b.categories=r.categories;b.transactions=r.transactions;b.funds=r.funds;b.fundMoves=r.fundmoves;if(laUrl)b.urlTuFile=st.scriptUrl;return BKDB.add(b);}).then(function(k){bk=k;return DBX.replaceAll(ck.data,set,del,cu);}).then(function(){done=true;BKDB.trim().catch(function(){});return load();}).then(function(){xong();CLOTS=null;toast(msg);render();return true;})
+@@ -4444 +4448 @@ function forecastIn(opt){
+- /* 2.41: khoản đã ghi với ngày sau kỳ này: vào đúng kỳ của nó. Khoản chi thường nằm trong ngân sách của kỳ đó, chỉ trừ thêm phần vượt; lương và thưởng dự báo đã tính sẵn */
++ /* 2.41: khoản đã ghi với ngày sau kỳ này: vào đúng kỳ của nó. Khoản chi thường nằm trong ngân sách của kỳ đó, chỉ trừ thêm phần vượt; lương dự báo đã tính sẵn, thưởng thì chỉ cộng phần hơn mức dự báo */
+@@ -4446,2 +4450,3 @@ function forecastIn(opt){
+- var futIn=function(end,needK,flexK,off,bonusHere){var f0=free,ty=0,lh=0,fund=function(id,x){var s=sinkOf(id),b0;if(s){b0=Math.max(0,s.bal);s.bal+=x;free-=Math.max(0,s.bal)-b0;}else if(em&&em.id===id){b0=Math.max(0,E);E+=x;free-=Math.max(0,E)-b0;}};
+-  while(FT.length&&FT[0].date<=end){var t=FT.shift(),c,own;if(!t.type){fund(t.fundId,t.amount);continue;}
++ var FG={}; /* tiền nạp quỹ đã ghi trước trong kỳ: kỳ đó chỉ nạp thêm phần còn lại của mức đặt */
++ var futIn=function(end,needK,flexK,off,bonusHere){FG={};var f0=free,ty=0,lh=0,bon=0,fund=function(id,x){var s=sinkOf(id),b0;if(s){b0=Math.max(0,s.bal);s.bal+=x;free-=Math.max(0,s.bal)-b0;}else if(em&&em.id===id){b0=Math.max(0,E);E+=x;free-=Math.max(0,E)-b0;}};
++  while(FT.length&&FT[0].date<=end){var t=FT.shift(),c,own;if(!t.type){fund(t.fundId,t.amount);if(t.amount>0&&!t.pairId&&t.source!=='bonus')FG[t.fundId]=(FG[t.fundId]||0)+t.amount;continue;}
+@@ -4449 +4454 @@ function forecastIn(opt){
+-   if(t.type==='income'){c=catById(t.categoryId);if(c&&((c.role==='salary'&&b.salary>0&&!off)||(c.role==='bonus'&&bonusHere>0)))continue;}
++   if(t.type==='income'){c=catById(t.categoryId);if(c&&c.role==='salary'&&b.salary>0&&!off)continue;if(c&&c.role==='bonus'&&bonusHere>0){bon+=t.amount;continue;}}
+@@ -4453 +4458 @@ function forecastIn(opt){
+-  var ov=Math.max(0,ty-needK)+Math.max(0,lh-flexK);free-=ov;net-=ov;return f0-free;};
++  var ov=Math.max(0,ty-needK)+Math.max(0,lh-flexK)-Math.max(0,bon-bonusHere);free-=ov;net-=ov;return f0-free;};
+@@ -4468 +4473 @@ function forecastIn(opt){
+-  var want=0,gave=0,dep=function(s,w){var x=Math.min(w,Math.max(0,free)+Math.max(0,-s.bal)),u0=outF;want+=w;s.want=w;if(x>0){sinkAdd(s,x);s.dep=outF-u0;s.gave=x;gave+=x;}};sinks.forEach(function(s){s.dep=s.of=s.got=s.want=s.gave=0;});sinks.forEach(function(s){if(s.md==='date'&&s.per>0)dep(s,s.per);});
++  var want=0,gave=0,dep=function(s,w){var x=Math.min(w,Math.max(0,free)+Math.max(0,-s.bal)),u0=outF;want+=w;s.want=w;if(x>0){sinkAdd(s,x);s.dep=outF-u0;s.gave=x;gave+=x;}};sinks.forEach(function(s){s.dep=s.of=s.got=s.want=s.gave=0;});var perK=function(s){return Math.max(0,s.per-(FG[s.f.id]||0));},emK=Math.max(0,b.emergency-(em&&FG[em.id]||0));sinks.forEach(function(s){if(s.md==='date'&&s.per>0)dep(s,perK(s));});
+@@ -4485,3 +4490,3 @@ function forecastIn(opt){
+-  eB=outE;if(eW)eW=Et?Math.max(0,Math.min(b.emergency,Et-E)):b.emergency;
+-  if(free>0&&b.emergency>0&&(!Et||E<Et)){var xm=Math.min(b.emergency,free,Et?Et-E:Infinity);emAdd(xm);eG=xm;}
+-  sinks.forEach(function(s){if(s.md==='slow'&&s.per>0)dep(s,s.target?Math.max(0,Math.min(s.per,Math.round(s.target*gr)-s.bal)):s.per);});
++  eB=outE;if(eW)eW=Et?Math.max(0,Math.min(emK,Et-E)):emK;
++  if(free>0&&emK>0&&(!Et||E<Et)){var xm=Math.min(emK,free,Et?Et-E:Infinity);emAdd(xm);eG=xm;}
++  sinks.forEach(function(s){if(s.md==='slow'&&s.per>0)dep(s,s.target?Math.max(0,Math.min(perK(s),Math.round(s.target*gr)-s.bal)):perK(s));});
+--- a/tests/dot1.js
++++ b/tests/dot1.js
+@@ -63,0 +64,5 @@ module.exports = {
++  'khôi phục: tab khác ghi thêm giữa chừng thì dừng lại, khoản đó không mất': async k => {
++    const p = await k.open(), truoc = await trongMay(p), d = await banSao(p); d.transactions = d.transactions.slice(0, 1);
++    await p.run(() => { const g = BKDB.add; BKDB.add = v => g(v).then(k => DBX.put('transactions', { id: 'tabB', type: 'expense', amount: 5e6, date: '2026-12-28', accountId: 'nh' }).then(() => k)); });
++    await file(p, d); await dongY(p); const sau = await trongMay(p); A.ok(sau[1].split(',').includes('tabB')); A.equal(sau[1].split(',').length, truoc[1].split(',').length + 1); A.equal(await p.run(() => BKDB.all().then(l => l.length)), 0);
++  },
+@@ -151,0 +157,16 @@ module.exports = {
++    /* quỹ đã âm sẵn ở ngày xa thì chỗ âm mới ở ngày gần vẫn phải bị chặn */
++    await p.run(() => S.fundMoves.push({ id: 'm3', fundId: 'q', amount: -22e6, date: '2027-05-01', createdAt: 'x' })); A.equal(await thu({ amount: 10e6, date: '2027-01-20' }), -8 * M);
++  },
++  'khoản ngày sau: nạp quỹ ghi trước thay cho mức nạp của kỳ đó, không nạp hai lần': async k => {
++    const p = await k.open(), kq = () => p.run(() => forecast().pts.slice(0, 6).map(r => [r.cash, r.fb].map(Math.round))); await p.run(() => { S.funds[0].perCycle = 2e6; });
++    const g = await kq(); A.ok(g[5][1] > 0, 'quỹ có nạp: ' + g); await p.run(() => S.fundMoves.push({ id: 'm1', fundId: 'q', amount: 2e6, date: '2027-03-01', createdAt: '2026-12-01T00:00:00.000Z' }));
++    A.deepEqual((await kq())[5], g[5]);
++  },
++  'khoản ngày sau: thưởng ghi trước nhiều hơn mức dự báo thì cộng phần hơn': async k => {
++    const p = await k.open(); await p.run(() => { S.settings.forecast = { tet: 0, tetMonth: 1, oth: 20e6, othMonth: 8, cycles: 12, bigs: [] }; }); const kq = () => p.run(() => Math.round(forecast().pts[10].cash)), g = await kq();
++    const c = await p.run(() => S.categories.find(c => c.role === 'bonus').id); await them(p, [gd('s1', 'income', 35, '2027-08-28', { categoryId: c })]); A.equal(await kq() - g, 15 * M);
++  },
++  'khoản ngày sau: đổi khoản chuyển sang tài khoản ngoài quỹ thì không bị chặn nhầm': async k => {
++    const p = await k.open(); await p.run(() => { S.fundMoves.push({ id: 'm1', fundId: 'q', amount: 10e6, date: '2027-01-20', xferId: 'x1', createdAt: 'x' }, { id: 'm2', fundId: 'q', amount: -12e6, date: '2027-01-25', createdAt: 'x' }); });
++    A.equal(await p.run(() => xferBlock('x1', 'nh', 'vay', { type: 'transfer', accountId: 'nh', toAccountId: 'the', amount: 10e6, date: '2027-01-30' })), '');
++    A.match(await p.run(() => xferBlock('x1', 'nh', 'vay', { type: 'transfer', accountId: 'nh', toAccountId: 'vay', amount: 10e6, date: '2027-01-30' })), /âm/);
