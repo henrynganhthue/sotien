@@ -1323,7 +1323,7 @@ function subGuide(){
   '<h3>5zo. Bản 2.35</h3><p><b>So với kế hoạch</b> tính theo tổng tiền còn lại, gồm cả tiền trong các quỹ. Trước đây chỉ tính phần ngoài quỹ, nên chi thêm một khoản mà app bù bằng cách nạp quỹ ít đi thì vẫn báo sát kế hoạch. Dưới số tổng có ghi tiền đang nằm ngoài quỹ, trong quỹ khẩn cấp hay các quỹ khác.</p>'+
   '<h3>5zp. Bản 2.36</h3><p><b>Chia lương, Chia thưởng</b> điền sẵn theo cách tính của Dự báo, dùng số tiền thật đang có. Khoản tới hạn trong kỳ mà quỹ chưa đủ thì điền cả phần Dự báo định lấy thẳng từ lương. Phần thưởng chưa nhận thì chưa tính, chờ tới khi ghi thưởng. Quỹ nào đã nạp trong kỳ thì chỉ điền phần còn thiếu.</p>'+
   '<h3>5zq. Bản 2.37</h3><p><b>Ghi giao dịch</b>: có thêm một hàng 3 hạng mục hay dùng nhất trong 3 tháng gần đây, ngoài các nút đã ghim. Bàn phím số thấp hơn, phím 0 ở góc trái, 000 ở giữa. <b>Vợ</b> gộp chung vào Còn lại, cả mức ngân sách lẫn số đã chi; chạm Còn lại ở Trang chủ rồi chạm Vợ để xem riêng. Tài khoản vàng có hình thỏi vàng.</p>'+
-  '<h3>5zr. Bản 2.38</h3><p><b>Dự báo dòng tiền</b>: khung từ nay tới ngày lương có thêm chỗ bấm Xem cách tính dưới dòng Tiền các tài khoản, ngoài quỹ, ghi số dư từng tài khoản và tiền trong từng quỹ. Cách tính ước tính quẹt thẻ ghi rõ đang tính trên bao nhiêu tiền còn phải chi.</p>'+
+  '<h3>5zr. Bản 2.38</h3><p><b>Dự báo dòng tiền</b>: khung từ nay tới ngày lương có thêm chỗ bấm Xem cách tính dưới dòng Tiền các tài khoản, ngoài quỹ, ghi số dư từng tài khoản và tiền trong từng quỹ. Cách tính ước tính quẹt thẻ ghi rõ đang tính trên bao nhiêu tiền dự tính còn chi.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -4986,7 +4986,7 @@ function estHtml(F,i,k){
  L.forEach(function(x){if(!by[x.k]){by[x.k]=[];ks.push(x.k);}by[x.k].push(x);});ks.sort(function(a,b){return a-b;});
  var ky=i?'kỳ lương '+fmtD(r.date):'đoạn từ nay tới ngày lương',pay=function(x){return 'Quẹt '+(x.lo===x.hi?'ngày '+fmtDM(x.lo):fmtDM(x.lo)+' tới '+fmtDM(x.hi))+', trả trước '+fmtDM(x.by);};
  var part=function(q){var l=by[q].slice().sort(function(x,y){return x.by<y.by?-1:x.by>y.by?1:y.amt-x.amt;}),t=sum(l),h,x0=l[0];
-  if(q<0){var all=sum(flo.fl),oth=all*flo.rs-t;h='<h2>Quẹt từ nay tới ngày lương</h2><div class="card"><div class="kv"><span>Còn phải chi tới ngày lương<small>Thiết yếu '+mil(F.raw[0].need)+' + Linh hoạt '+mil(F.raw[0].flex)+'. Mỗi lần ghi chi tiêu, app tính lại số này và phần sẽ quẹt thẻ.</small></span><b>'+G(F.raw[0].need+F.raw[0].flex)+'</b></div>'+l.map(function(x){return flSub(esc(x.a.name),G(x.amt),pay(x));}).join('')+
+  if(q<0){var all=sum(flo.fl),oth=all*flo.rs-t;h='<h2>Quẹt từ nay tới ngày lương</h2><div class="card"><div class="kv"><span>Dự tính còn chi tới ngày lương<small>Thiết yếu '+mil(F.raw[0].need)+' + Linh hoạt '+mil(F.raw[0].flex)+'. Mỗi lần ghi chi tiêu, app tính lại số này và phần sẽ quẹt thẻ.'+(cycleReserveParts().floor>0?' Thiết yếu đã chi gần hết ngân sách nên app giữ mức tối thiểu theo các kỳ trước.':'')+'</small></span><b>'+G(F.raw[0].need+F.raw[0].flex)+'</b></div>'+l.map(function(x){return flSub(esc(x.a.name),G(x.amt),pay(x));}).join('')+
     (Math.abs(oth)>=1e3?flSub('Phần trả ở kỳ khác',G(oth),'Quẹt sau ngày chốt sao kê hoặc tới hạn vào kỳ khác'):'')+(flo.rs<0.999?flSub('Phần bớt vì mức chi đã đổi',G(all*(1-flo.rs)),'Mức chi mới khai ở Dự báo thấp hơn ngân sách đang đặt'):'')+
     '<div class="kv fsum"><span>= Sẽ quẹt từ nay tới ngày lương<small>Cùng số với dòng Dời sang kỳ sau nhờ quẹt thẻ ở màn Trả nợ</small></span><b>'+grp(all)+'</b></div>'+
     '<details class="kvd" open><summary class="kv"><span><span class="ar"></span>Tính theo từng hạng mục</span></summary>'+floatCats(flo.fl.info)+floatRate(flo.fl.info)+'</details></div>';return h;}
@@ -5001,13 +5001,13 @@ function estHtml(F,i,k){
 /* 2.38: cách tính Tiền các tài khoản, ngoài quỹ: cùng cách cộng với metrics() (liquid − funds), nên tổng luôn bằng số ở khung kỳ lương */
 function cashHtml(){
  var m=metrics(),bal=balances(),sg=function(v){return (v<0?'−':'')+grp(Math.abs(v));},ac=S.accounts.filter(function(a){return LIQUID[a.type]&&bal[a.id];}).sort(function(x,y){return bal[y.id]-bal[x.id];}),fu=S.funds.map(function(f){return {f:f,v:fundBalance(f)};}),pos=fu.filter(function(x){return x.v>0;}),neg=fu.filter(function(x){return x.v<0;});
- var row=function(l,v,sm){return flSub(l,sg(v),sm);},sum=function(l,v,sm){return '<div class="kv fsum"><span>'+l+(sm?'<small>'+sm+'</small>':'')+'</span><b'+(v<0?' class="exp"':'')+'>'+sg(v)+'</b></div>';};
+ var row=function(l,v,sm){return flSub(l,sg(v),sm);},sum=function(l,v,sm){return '<div class="kv fsum"><span>'+l+(sm?'<small>'+sm+'</small>':'')+'</span><b>'+sg(v)+'</b></div>';};
  return '<h3>Tiền các tài khoản, ngoài quỹ</h3><p>Số dư hôm nay của các tài khoản, trừ phần đã để riêng trong các quỹ.</p>'+
   '<h2>Số dư tài khoản</h2><div class="card">'+ac.map(function(a){return row(accIco(a)+' '+esc(a.name)+(a.archived?' (đã ẩn)':''),bal[a.id]);}).join('')+sum('Cộng các tài khoản',m.liquid)+'</div>'+
-  '<h2>Đã để riêng trong quỹ</h2><div class="card">'+pos.map(function(x){return row(esc(x.f.name)+(x.f.archived?' (đã ẩn)':''),-x.v);}).join('')+sum('Cộng các quỹ',-m.funds)+'</div>'+
+  '<h2>Đã để riêng trong quỹ</h2><div class="card">'+pos.map(function(x){return row(esc(x.f.name)+(x.f.archived?' (đã ẩn)':''),-x.v);}).join('')+sum('Trừ tổng các quỹ',-m.funds)+'</div>'+
   '<div class="card">'+sum('= Tiền ngoài quỹ',m.liquid-m.funds,'Cùng số với dòng Tiền các tài khoản, ngoài quỹ ở Dự báo')+'</div>'+
-  (neg.length?flHint('Quỹ đang âm không cộng, không trừ ở đây: '+neg.map(function(x){return esc(x.f.name)+' '+sg(x.v);}).join(', ')+'. Phần âm đã chi từ tài khoản nên số dư đã giảm rồi.'):'')+
-  flHint('Gồm tiền mặt, tài khoản ngân hàng, ví điện tử, tiết kiệm. Chưa trừ nợ thẻ và khoản vay; không gồm vàng và tiền người khác nợ mình. Số nào lệch với thực tế thì chỉnh ở Đối chiếu số dư.')+
+  (neg.length?flHint('Quỹ đang âm thì không còn tiền để riêng nên không trừ ở đây: '+neg.map(function(x){return esc(x.f.name)+' '+sg(x.v);}).join(', ')+'.'):'')+
+  flHint('Gồm tiền mặt, tài khoản ngân hàng, ví điện tử, tiết kiệm; chỉ ghi tài khoản đang có số dư. Chưa trừ nợ thẻ và khoản vay; không gồm vàng và tiền người khác nợ mình. Số nào lệch với thực tế thì chỉnh ở Đối chiếu số dư.')+
   '<div class="modal-actions pin-act"><span class="sp"></span><button class="btn primary" data-m="cancel">Đóng</button></div>';
 }
 function estOpen(k){
