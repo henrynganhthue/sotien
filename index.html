@@ -4350,7 +4350,7 @@ function forecast(opt){
   var loanSum=L.reduce(function(s,x){return s+x.bal;},0);
   var row={gr:gr,salary:inK,wage:wg,pen:pn,lump:lump,ret:ret,need:needK,flex:flexK,loanPay:loanPay,outF:outF,outE:outE,eB:eB,eW:eW,eG:eG,int:ci,fromE:dr,fromS:frS,fromL:frL,skip:skp,sk2:sk2,gap:gap,nd:Math.max(0,Math.max(0,-free-U)-sh0),end:end,cardL:cardL,cardPay:cardPay,nL:newL,uL:lots.filter(function(x){return !x.ex;}),newU:newU,U:U,Ue:lots.reduce(function(s,x){return s+(x.ex?x.amt:0);},0),cash:free+U,sh:Math.max(0,-free-U),prev:cash0,date:p,card:Math.max(0,-free),free:Math.max(0,free),E:E,loans:loanSum,net:net,bonus:bonusHere,tet:tetAmt,oth:othAmt,bonusName:tetAmt&&!othAmt?'thưởng Tết':'thưởng',dues:dk,short:pdk.sh,bigs:bg.list,bigFree:bg.free,wait:bg.wait,sinks:sinks.filter(function(s){return s.per>0||s.bal!==0||recF.some(function(r){return r.fundId===s.f.id;})||bigs.some(function(x){return x.s===s;});}).map(function(s){return {id:s.f.id,name:s.f.name,bal:s.bal,dep:s.dep,of:s.of,got:s.got,want:s.want,gave:s.gave};})};{row.lp=lpay;row.paid=paid;row.lb={};L.forEach(function(x){row.lb[x.a.id]=x.bal;});row.fb=sinks.reduce(function(t,x){return t+x.bal;},0);}rows.push(row);
   if(!ms.card&&m.card>0&&!row.Ue&&!row.sh)ms.card=exL.reduce(function(d,x){return x.by>d&&x.by>=p?x.by:d;},p);
-  if(!ms.lean&&row.card>=1e5&&!row.sh)ms.lean={date:p,amt:row.card,U:row.U};
+  if(!ms.lean&&!ret&&row.card>=1e5&&!row.sh)ms.lean={date:p,amt:row.card,U:row.U};
   if(ms.draw&&ms.draw.full&&!ms.re&&E>=Et)ms.re=p;
   if(!ms.em&&Et>0&&E>=Et)ms.em=p;
   if(!ms.neg&&row.sh>=1e5)ms.neg={date:p,amt:row.sh,ret:ret};
@@ -4400,7 +4400,7 @@ function fcShort(R,i){
 /* Câu tóm tắt dưới biểu đồ: kỳ nào có quỹ không đủ tiền */
 function fcGapSay(F){
  var l=[];F.gp.forEach(function(g,i){if(g.length)l.push(i);});
- if(!l.length)return F.raw.some(function(q){return (q.dues||[]).length||(q.bigs||[]).some(function(x){return x.fn;});})?'<div class="fcsay"><p>Các quỹ và tiền dư đủ cho mọi khoản đã khai trong thời gian đang xem.</p></div>':'';
+ if(!l.length)return !F.raw.some(function(q){return q.ret&&q.sh>=1e5;})&&F.raw.some(function(q){return (q.dues||[]).length||(q.bigs||[]).some(function(x){return x.fn;});})?'<div class="fcsay"><p>Các quỹ và tiền dư đủ cho mọi khoản đã khai trong thời gian đang xem.</p></div>':'';
  return '<div class="fcsay fcgs"><p><i>!</i><b class="exp">Có '+l.length+' kỳ quỹ không đủ tiền</b>, chạm để xem:</p><div>'+l.slice(0,6).map(function(i){return '<button data-act="fc-gapgo" data-v="'+i+'">'+(i?fmtMY(F.pts[i].date):'Kỳ này')+'</button>';}).join('')+(l.length>6?'<span>và '+(l.length-6)+' kỳ sau đó</span>':'')+'</div><p class="muted">Đường quỹ trên biểu đồ là các quỹ cộng lại, nên vẫn có thể trên 0 dù một quỹ bị thiếu.</p></div>';
 }
 /* Khung đỏ trong kỳ đang xem */
@@ -4453,7 +4453,7 @@ function fcHasU(F){return F.pts.some(function(r){return r.U>=1e5;});}
 function fcHut(F0,real,F){return fcHut0(F0,real,F)+penFcSay(F0);}
 /* 2.39: xem quá tháng nghỉ làm: tiền đang có và các quỹ đủ tới khi nào */
 function penFcSay(F0){
- var N=F0.PN,n=F0.ms.neg;if(!N||F0.end.slice(0,7)<=N.first||(n&&!n.ret))return '';var go=UI.fcPen?'':' <button class="btn sm" data-act="fc-retire">Xem cần để dành bao nhiêu</button>';
+ var N=F0.PN,n=F0.ms.neg;if(!N||F0.end.slice(0,7)<=N.first||(n&&!n.ret))return '';var go=UI.fcPen?'':'<br><button class="btn sm" data-act="fc-retire" style="margin-top:6px">Xem cần để dành bao nhiêu</button>';
  return '<p>'+(n?'<b class="exp">Sau khi nghỉ làm, tiền và các quỹ dùng được tới '+fmtMY(n.date)+'</b>, lúc anh '+Math.floor(ymDiff(N.A.birth,n.date.slice(0,7))/12)+' tuổi. Từ đó tiền vào không đủ chi.'+go:'Sau khi nghỉ làm, tiền và các quỹ vẫn đủ chi trong thời gian đang xem.')+'</p>';
 }
 function fcHut0(F0,real,F){if(F0.hut){var h=F0.hut;return '<p>'+('<b class="exp">Từ kỳ lương '+fmtMY(h.date)+', '+(h.i+h.n>=F0.n?'kỳ nào cũng':h.n+' kỳ liền')+' hụt khoảng '+milT(h.amt)+'</b>'+(real?' (giá hôm nay)':'')+': lương không đủ ngân sách và trả nợ vay. '+(h.outD?(h.out>0?'Tiền dư và quỹ bù được '+h.out+' kỳ, tới '+fmtMY(h.outD)+' thì phần thiếu thành nợ thẻ.':'Không còn tiền dư hay quỹ để bù, phần thiếu thành nợ thẻ ngay.'):'Tiền dư và quỹ đủ bù trong thời gian đang xem.')+' Cần giảm chi hoặc tăng thu, quỹ không bù mãi được.')+'</p>';}
@@ -4562,7 +4562,7 @@ function fcChart(F,ev){
  var ext=function(v,f){return v.indexOf(f.apply(null,v));};var A=g.A,B=g.B,hasB=B.some(function(x){return x>0;});
  /* dấu đỏ nằm trên đường quỹ, giữ chỗ trước để số không đè lên */
  var gm='',gv=g.O||B;(F.gp||[]).forEach(function(l,i){if(!l.length)return;var x=Math.max(8,Math.min(W-8,X(i))),y=Y(gv[i]);boxes.push({x0:x-7,x1:x+7,y0:y-7,y1:y+7});gm+='<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="6.5" fill="var(--exp)" stroke="var(--surface)" stroke-width="1.5"/><text x="'+x.toFixed(1)+'" y="'+(y+3.6).toFixed(1)+'" font-size="10" font-weight="700" text-anchor="middle" fill="#fff">!</text>';});
- put(A,n-1,'var(--inc)',1);if(n>1)put(A,0,'var(--inc)',1);if(hasB&&B[n-1]!==A[n-1])put(B,n-1,'var(--c2)',1);if(g.O)put(g.O,n-1,'var(--c5)',1);put(A,ext(A,Math.min),'var(--inc)',1);put(A,ext(A,Math.max),'var(--inc)',1);if(F.alt&&Math.abs(F.alt[n-1]-A[n-1])>=1e5)put(F.alt,n-1,'var(--ink3)',1);
+ put(A,n-1,'var(--inc)',1);if(n>1)put(A,0,'var(--inc)',1);if(hasB&&B[n-1]!==A[n-1])put(B,n-1,'var(--c2)',1);if(g.O)put(g.O,n-1,'var(--c5)',1);if(!(F.PN&&n-1-ext(A,Math.min)<12&&milT(A[ext(A,Math.min)])===milT(A[n-1])))put(A,ext(A,Math.min),'var(--inc)',1);put(A,ext(A,Math.max),'var(--inc)',1);if(F.alt&&Math.abs(F.alt[n-1]-A[n-1])>=1e5)put(F.alt,n-1,'var(--ink3)',1);
  [1/2,1/4,3/4,1/8,3/8,5/8,7/8].forEach(function(q){var i=Math.round((n-1)*q);put(A,i,'var(--inc)');});if(hasB)[1/2,1/4,3/4].forEach(function(q){put(B,Math.round((n-1)*q),'var(--c2)');});
  var mk='',used=[];ev.forEach(function(e){if(!e.d||e.end||e.i>=n)return;var x=X(e.i),cx=Math.max(8,Math.min(W-8,x));if(used.some(function(u){return Math.abs(u-cx)<17;}))return;used.push(cx);
   mk+='<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="19" y2="'+(H-g.pb)+'" stroke="var(--line)" stroke-width="1"/><text x="'+cx.toFixed(1)+'" y="14" font-size="12" text-anchor="middle">'+e.ic+'</text>';});
