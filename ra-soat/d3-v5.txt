@@ -1,0 +1,46 @@
+diff --git a/index.html b/index.html
+index 6e422f0..597a8c5 100644
+--- a/index.html
++++ b/index.html
+@@ -4792 +4792 @@ function forecastIn(opt){
+-   x.bal-=am;free-=am+fee+pin;net-=fee+pin;paid.push({id:q.id,name:x.a.name,k:k,p:p,d:d,amt:am,fee:fee,int:pin,full:x.bal<=0});if(x.bal<=0){x.open=false;loanEnd.push({name:x.a.name,id:q.id,date:d,pay:x.pay});}});
++   x.bal-=am;free-=am+fee+pin;net-=fee+pin;paid.push({id:q.id,name:x.a.name,k:k,p:p,d:d,amt:am,fee:fee,int:pin,full:x.bal<=0});if(x.bal<=0){x.open=false;loanEnd.push({name:x.a.name,id:q.id,date:d,pay:x.pay,full:1});}});
+@@ -5439 +5439 @@ function prepayCompare(a,amount){
+- if(!isFinite(base.interest)){var lo=0,mn=Math.ceil(bal/1e5);while(mn-lo>1){var q=(lo+mn)>>1;if(isFinite(loanSim(bal,r,L.monthly,start,todayStr(),Math.min(bal,q*1e5),pd).interest))mn=q;else lo=q;}mn=Math.min(bal,mn*1e5);
++ if(!isFinite(base.interest)){var lo=0,mn=Math.ceil(bal/1e5);while(!full&&mn-lo>1){var q=(lo+mn)>>1;if(isFinite(loanSim(bal,r,L.monthly,start,todayStr(),Math.min(bal,q*1e5),pd).interest))mn=q;else lo=q;}mn=Math.min(bal,mn*1e5);
+@@ -5495 +5495 @@ function fundShortFn(){var td=todayStr();
+- var lt=liveTx(),used=recUsed(),fb={};var rec=recList().filter(function(r){return !r.paused&&r.kind==='expense'&&r.amount>0&&recFund(r);});
++ var lt=liveTx(),used=recUsed(),fb={},ft={};var rec=recList().filter(function(r){return !r.paused&&r.kind==='expense'&&r.amount>0&&recFund(r);});
+@@ -5498 +5498 @@ function fundShortFn(){var td=todayStr();
+-  l.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0;}).forEach(function(x){var f=recFund(x.r);if(!f){sh+=x.r.amount;return;}if(fb[f.id]==null)fb[f.id]=fundFree(f,to); /* tính cả khoản nạp ghi trước tới ngày lương: tiền nạp đó đã trừ khỏi tiền ngoài quỹ rồi, coi quỹ thiếu nữa là trừ hai lần */var u=Math.max(0,x.r.amount-Math.max(0,fb[f.id]));fb[f.id]-=x.r.amount;if(u>0){sh+=u;fb[f.id]=Math.min(0,fb[f.id]+x.r.amount);}});return sh;};
++  l.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0;}).forEach(function(x){var f=recFund(x.r);if(!f){sh+=x.r.amount;return;}if(fb[f.id]==null)fb[f.id]=fundFree(f,to);else if(to>ft[f.id])fb[f.id]+=fundFree(f,to)-fundFree(f,ft[f.id]);if(!(ft[f.id]>=to))ft[f.id]=to; /* tính cả khoản nạp ghi trước tới ngày lương: tiền nạp đó đã trừ khỏi tiền ngoài quỹ rồi, coi quỹ thiếu nữa là trừ hai lần */var u=Math.max(0,x.r.amount-Math.max(0,fb[f.id]));fb[f.id]-=x.r.amount;if(u>0){sh+=u;fb[f.id]=Math.min(0,fb[f.id]+x.r.amount);}});return sh;};
+@@ -5515,0 +5516,2 @@ function cardPlanIn(){
++ var fullWhy=function(x,q){var keep=Math.round(x.st.owed*x.apr/100*Math.max(30,dayDiff(addDays(x.st.stmt,-15),payday))/365); /* lãi tránh được nếu trả đủ: tính từ giữa kỳ sao kê tới ngày lương */
++  return 'Trả đủ sao kê '+fmtDM(x.st.stmt)+' trước '+fmtDM(payByDate(x.st.due))+' để giữ miễn lãi'+(q>0?' (đỡ khoảng '+grp(keep)+' tiền lãi) · gồm '+grp(q)+' lấy từ tiền giữ cho chi tiêu':'');};
+@@ -5519 +5521 @@ function cardPlanIn(){
+-  if(x.overLeft)x.overLeft-=p;else x.dueLeft-=p;
++  x.minShift=q;if(x.overLeft)x.overLeft-=p;else{x.dueLeft-=p;if(p>0&&!x.dueLeft){x.full=true;give(x,p,'full',fullWhy(x,q));return;}} /* mức tối thiểu bằng cả sao kê: trả vậy là đủ */
+@@ -5529 +5531 @@ function cardPlanIn(){
+-  var need=x.dueLeft;var by=payByDate(x.st.due);
++  var need=x.dueLeft;
+@@ -5531,6 +5533,2 @@ function cardPlanIn(){
+-  if(cash>=need){cash-=need;x.full=true;give(x,need+merge(x),'full','Trả đủ sao kê '+fmtDM(x.st.stmt)+' trước '+fmtDM(by)+' để giữ miễn lãi');x.dueLeft=0;return;}
+-  var lim=x.a.archived?0:x.a.card&&x.a.card.limit>0?Math.max(0,x.a.card.limit-(x.debt-(x.minPaid||0)-need)):shiftLeft; /* hạn mức còn lại của thẻ sau khi trả đủ: đủ để quẹt phần chi tiêu chuyển sang. Thẻ đã ẩn thì không quẹt nữa */
+-  var shift=Math.min(shiftLeft,lim,need-cash);
+-  var keep=Math.round(x.st.owed*x.apr/100*Math.max(30,dayDiff(addDays(x.st.stmt,-15),payday))/365); /* lãi tránh được nếu trả đủ: tính từ giữa kỳ sao kê tới ngày lương */
+-  if(cash+shift>=need){x.shift=need-cash;shiftLeft-=x.shift;spendFull+=x.shift;x.full=true;
+-   give(x,need+merge(x),'full','Trả đủ sao kê '+fmtDM(x.st.stmt)+' trước '+fmtDM(by)+' để giữ miễn lãi (đỡ khoảng '+grp(keep)+' tiền lãi) · gồm '+grp(x.shift)+' lấy từ tiền giữ cho chi tiêu');cash=0;x.dueLeft=0;return;}
++  x.lim=x.a.archived?0:x.a.card&&x.a.card.limit>0?Math.max(0,x.a.card.limit-(x.debt-(x.minPaid||0)-need)):Infinity; /* hạn mức còn lại của thẻ sau khi trả đủ: đủ để quẹt phần chi tiêu chuyển sang. Thẻ đã ẩn thì không quẹt nữa */
++  var c=Math.min(cash,need);if(need-c<=Math.min(shiftLeft,x.lim)){x.shift=need-c;x.cashFull=c;cash-=c;shiftLeft-=x.shift;spendFull+=x.shift;x.full=true;x.dueLeft=0;give(x,need+merge(x),'full','');x.fullStep=steps[steps.length-1];return;}
+@@ -5537,0 +5536,3 @@ function cardPlanIn(){
++ /* còn thẻ không trả đủ được (đã ẩn, hết hạn mức): thẻ đã trả đủ mà còn hạn mức thì dùng tiền giữ cho chi tiêu, nhường tiền rảnh cho thẻ kia */
++ var gap=list.reduce(function(s,x){return s+(x.cantFull?x.dueLeft:0);},0)-cash;
++ list.forEach(function(x){if(!x.fullStep)return;var v=Math.max(0,Math.min(gap,shiftLeft,x.cashFull,x.lim-x.shift));if(v>0){gap-=v;x.shift+=v;shiftLeft-=v;spendFull+=v;cash+=v;}x.fullStep.why=fullWhy(x,x.shift+(x.minShift||0));});
+@@ -5743 +5744 @@ function preDate(L,p,end){var w=feeDrop(L);var t=todayStr();return w&&w>p&&w<=en
+-function preLag(L,end,d){var l=payDayIn(end,L.payDay);if(l>end)l=prevMonthDay(end,L.payDay);return d>=l?dayDiff(l,d)/dayDiff(l,nextMonthDay(l,L.payDay)):-Math.min(1,dayDiff(d,l)/dayDiff(prevMonthDay(l,L.payDay),l));}
++function preLag(L,end,d){if(!(L.payDay>0))return 0;var l=payDayIn(end,L.payDay);if(l>end)l=prevMonthDay(end,L.payDay);return d>=l?dayDiff(l,d)/dayDiff(l,nextMonthDay(l,L.payDay)):-Math.min(1,dayDiff(d,l)/dayDiff(prevMonthDay(l,L.payDay),l));}
+@@ -5784,2 +5785,2 @@ function prepayPlan(){
+- else st.some(function(x){var q=x.pays[0],a=by(q.id);for(var k=q.k;k<PRE_ACT;k++){var t=preTry(runR,X0,[],a,k,q.amt),v=t&&preTry(run,R0,[],a,k,t.pay.amt);if(v&&v.pay.amt<t.pay.amt){var y=preTry(runR,X0,[],a,k,v.pay.amt);if(!y||y.pay.amt<v.pay.amt)v=null;} /* số nhỏ hơn cũng phải đủ khi chi như các kỳ gần đây */if(v){u=v;set(x);o.real=t.pay.amt;return true;}}return false;});
+- if(u){var end=function(Z){var e=Z.loanEnd.filter(function(e){return e.id===o.a.id;})[0];if(e)return e;var z=Z.rows[Z.rows.length-1],s=loanSim(z.lb[o.a.id],o.a.loan.rate/1200,o.a.loan.monthly,nextMonthDay(z.end,o.a.loan.payDay),'',0,o.a.loan.payDay);return s.left>0||!isFinite(s.months)?null:{date:addMonths(z.end,s.months),far:1};} /* chưa hết nợ trong khoảng đã chạy: tính tiếp theo lịch trả đều */,e0=end(R0),e1=end(u.F);o.pay=u.pay;o.far=!e0||!!e0.far;o.gain=u.gain;o.plan=u.pay.k===o.first.k&&u.pay.amt===o.first.amt?o.best:preRun(run,R0,ls,H,o.best.c,u);o.less=e0&&e1?Math.max(0,Math.round(dayDiff(e1.date,e0.date)/30.4)):0;}
++ else st.some(function(x){var q=x.pays[0],a=by(q.id);if(q.k>=PRE_ACT){set(x);return true;} /* chờ lâu hơn mà lợi hơn thì không ép trả sớm theo cách kém lợi */for(var k=q.k;k<PRE_ACT;k++){var t=preTry(runR,X0,[],a,k,q.amt),v=t&&preTry(run,R0,[],a,k,t.pay.amt);if(v&&v.pay.amt<t.pay.amt){var y=preTry(runR,X0,[],a,k,v.pay.amt);if(!y||y.pay.amt<v.pay.amt)v=null;} /* số nhỏ hơn cũng phải đủ khi chi như các kỳ gần đây */if(v){u=v;set(x);o.real=t.pay.amt;return true;}}return false;});
++ if(u){var end=function(Z){var e=Z.loanEnd.filter(function(e){return e.id===o.a.id;})[0];var pd=o.a.loan.payDay;if(e){if(e.full)return e;var t=payDayIn(e.date,pd);return {date:t<e.date?nextMonthDay(e.date,pd):t};} /* loanEnd ghi ngày đầu kỳ lương: đổi ra đúng ngày trả góp */var z=Z.rows[Z.rows.length-1],nx=payDayIn(z.end,pd);if(nx<=z.end)nx=nextMonthDay(z.end,pd);var s=loanSim(z.lb[o.a.id],o.a.loan.rate/1200,o.a.loan.monthly,nx,'',0,pd);if(s.left>0||!isFinite(s.months))return null;for(var i=1;i<s.months;i++)nx=nextMonthDay(nx,pd);return {date:nx,far:1};} /* chưa hết nợ trong khoảng đã chạy: tính tiếp theo lịch trả đều */,e0=end(R0),e1=end(u.F);o.pay=u.pay;o.far=!e0||!!e0.far;o.gain=u.gain;o.plan=u.pay.k===o.first.k&&u.pay.amt===o.first.amt?o.best:preRun(run,R0,ls,H,o.best.c,u);o.less=e0&&e1?Math.max(0,Math.round(dayDiff(e1.date,e0.date)/30.44)):0;}
