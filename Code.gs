@@ -48,8 +48,8 @@ var SHEET_SUM = 'TongHop';
 var SHEET_CARD = 'TheTinDung';
 var SHEET_RULE = 'UuDai';
 
-// GiaoDich: A Mã, B Ngày, C Loại, D Số tiền, E Tài khoản, F Đến tài khoản, G Đối tượng, H Hạng mục cha, I Hạng mục con, J Ghi chú, K Nguồn, L Tạo lúc, M Cập nhật lúc, N Đã xóa, O Cho ai, P Sự kiện, Q Nhóm, R Thời điểm, S Quỹ
-var TX_HEADER = ['Mã', 'Ngày', 'Loại', 'Số tiền', 'Tài khoản', 'Đến tài khoản', 'Đối tượng', 'Hạng mục cha', 'Hạng mục con', 'Ghi chú', 'Nguồn', 'Tạo lúc', 'Cập nhật lúc', 'Đã xóa', 'Cho ai', 'Sự kiện', 'Nhóm', 'Thời điểm', 'Quỹ'];
+// GiaoDich: A Mã, B Ngày, C Loại, D Số tiền, E Tài khoản, F Đến tài khoản, G Đối tượng, H Hạng mục cha, I Hạng mục con, J Ghi chú, K Nguồn, L Tạo lúc, M Cập nhật lúc, N Đã xóa, O Cho ai, P Sự kiện, Q Nhóm, R Thời điểm, S Quỹ, T Dữ liệu gốc (để app lấy lại khi khôi phục, đừng sửa)
+var TX_HEADER = ['Mã', 'Ngày', 'Loại', 'Số tiền', 'Tài khoản', 'Đến tài khoản', 'Đối tượng', 'Hạng mục cha', 'Hạng mục con', 'Ghi chú', 'Nguồn', 'Tạo lúc', 'Cập nhật lúc', 'Đã xóa', 'Cho ai', 'Sự kiện', 'Nhóm', 'Thời điểm', 'Quỹ', 'Dữ liệu gốc'];
 var SHEET_FUND = 'Quy';
 var SHEET_FMOVE = 'QuyGiaoDich';
 var SHEET_LOAN = 'NoVay';
@@ -209,6 +209,10 @@ function rowsOf(ss, name) { var sh = ss.getSheetByName(name); return sh ? Math.m
 function hasData(ss) { return rowsOf(ss, SHEET_TX) + rowsOf(ss, SHEET_ACC) + rowsOf(ss, SHEET_BK) > 0; }
 function notMain(ss, body) {
   var dev = prop('SOTIEN_DEV');
+  if (!dev) { // mới dán mã, hoặc Sheet là bản chép từ Sheet khác: máy chính là máy đã lưu bản sao gần nhất
+    var full = bkAll(ss).list.filter(function (b) { return b.full && b.dev; });
+    if (full.length) { dev = full[full.length - 1].dev; prop('SOTIEN_DEV', dev); }
+  }
   if (dev && body.dev === dev) return null;
   if (!body.dev) return dev ? { ok: false, code: 'app-cu', error: 'App trên máy này là bản cũ. Hãy tắt hẳn rồi mở lại để cập nhật.' } : null;
   if (!dev && (body.known || !hasData(ss))) { prop('SOTIEN_DEV', body.dev); return null; } // máy đang dùng từ trước, hoặc Sheet còn trống
@@ -228,11 +232,11 @@ function newerThan(ss, at) {
   var n = rowsOf(ss, SHEET_TX);
   var res = [];
   if (!at || !n) return res;
-  var v = ss.getSheetByName(SHEET_TX).getRange(2, 1, n, 14).getValues();
+  var v = ss.getSheetByName(SHEET_TX).getRange(2, 1, n, TX_HEADER.length).getValues();
   for (var i = 0; i < v.length; i++) {
     var u = v[i][12] || v[i][11];
     u = u instanceof Date ? u.toISOString() : String(u);
-    if (v[i][0] !== '' && u > at) res.push({ id: String(v[i][0]), deleted: v[i][13] === true });
+    if (v[i][0] !== '' && u > at) res.push({ id: String(v[i][0]), deleted: v[i][13] === true, raw: String(v[i][19] || '').slice(1) });
   }
   return res;
 }
@@ -278,6 +282,8 @@ function bkPut(ss, body) {
   if (!id || !data) return { ok: false, error: 'Bản sao lưu trống' };
   var a = bkAll(ss);
   if (a.list.some(function (b) { return b.id === id && b.full; })) return { ok: true, saved: true }; // app gửi lại vì không nhận được trả lời
+  // Lệnh cũ tới trễ thì không được thay bản mới hơn
+  if (a.list.some(function (b) { return b.full && b.dev === body.dev && b.at > String(body.at); })) return { ok: false, error: 'Trên Sheet đã có bản sao mới hơn. Nếu vừa chỉnh giờ điện thoại, hãy kiểm tra lại ngày giờ.' };
   bkDrop(ss, function (b) { return !b.full; }); // phần dở dang của lần ghi hỏng
   var parts = [];
   for (var i = 0; i < data.length;) {
@@ -323,7 +329,13 @@ function bkGet(ss, body) {
 
 /* ---------- App gửi dữ liệu lên (push) ---------- */
 function push(ss, body) {
+  var old = ss.getSheetByName(SHEET_TX);
+  var hide = !old || old.getLastColumn() < TX_HEADER.length;
   var sh = getOrCreate(ss, SHEET_TX, TX_HEADER);
+  if (hide) {
+    if (sh.getMaxColumns() < TX_HEADER.length) sh.insertColumnsAfter(sh.getMaxColumns(), TX_HEADER.length - sh.getMaxColumns());
+    sh.hideColumns(TX_HEADER.length);
+  }
   var last = sh.getLastRow();
   var index = {};
   if (last > 1) {
@@ -337,7 +349,7 @@ function push(ss, body) {
     var t = list[k];
     var row = [String(t.id), toDate(t.date), t.typeLabel || '', Number(t.amount) || 0, t.account || '', t.toAccount || '', t.person || '',
       t.catParent || '', t.catChild || '', t.note || '', t.source || '', t.createdAt || '', t.updatedAt || '', !!t.deleted,
-      t.forWho || '', t.event || '', t.needLabel || '', t.freqLabel || '', t.fund || ''];
+      t.forWho || '', t.event || '', t.needLabel || '', t.freqLabel || '', t.fund || '', t.raw ? '|' + t.raw : ''];
     if (index[String(t.id)]) {
       updates.push({ at: index[String(t.id)], row: safeRow(row) });
     } else if (!t.deleted) {

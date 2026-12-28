@@ -19,7 +19,7 @@ class Tab {
   deleteRows(r, k) { if (r + k - 1 > this.max || this.max - k < 2) throw new Error('Không xóa được hết dòng'); this.d.splice(r - 1, k); this.max -= k; const t = new Set(); this.text.forEach(x => { if (x < r) t.add(x); else if (x >= r + k) t.add(x - k); }); this.text = t; }
   getLastRow() { for (let i = this.d.length; i; i--) if ((this.d[i - 1] || []).some(x => x !== '' && x != null)) return i; return 0; }
   getLastColumn() { return Math.max(0, ...this.d.map(r => (r || []).length)); }
-  setFrozenRows() {} setColumnWidth() {}
+  setFrozenRows() {} setColumnWidth() {} hideColumns(c) { this.an = c; } getMaxColumns() { return 26; }
   getRange(r, c, nr = 1, nc = 1) {
     const me = this; if (typeof r === 'string') { const x = { }; ['setNumberFormat', 'setDataValidation', 'setNote', 'setFormula', 'setValue', 'setValues', 'setFontWeight', 'getValue'].forEach(k => x[k] = () => x); return x; }
     if (r + nr - 1 > me.max || nr < 1) throw new Error('Tọa độ ngoài phạm vi trang tính');
