@@ -5,10 +5,11 @@
  *  1. Tạo một Google Sheet mới (ví dụ tên "So Tien").
  *  2. Menu Tiện ích mở rộng → Apps Script. Xóa nội dung có sẵn, dán toàn bộ mã này vào, bấm Lưu.
  *  3. Mã bí mật (TOKEN): không cần sửa. Lần kết nối đầu, app tự tạo một mã ngẫu nhiên và Sheet ghi nhớ mã đó;
- *     từ đó chỉ app có mã này mới đọc, ghi được. Đổi điện thoại hoặc cài lại app: chạy hàm resetToken một lần rồi kết nối lại.
+ *     từ đó chỉ app có mã này mới đọc, ghi được. Đổi điện thoại hoặc cài lại app: chạy hàm resetToken một lần, kết nối lại,
+ *     rồi trong app bấm Khôi phục từ Google Sheets.
  *  4. Trên thanh công cụ chọn hàm "setup" → Chạy → Cấp quyền truy cập (chọn tài khoản Google của anh,
  *     nếu hiện "Google chưa xác minh ứng dụng này" thì bấm Nâng cao → Đi tới … (không an toàn)).
- *     Hàm setup tạo các tab: GiaoDich, TaiKhoan, HangMuc, ChoNhap, TongHop, TheTinDung, UuDai, Quy, QuyGiaoDich, NoVay, CaiDat.
+ *     Hàm setup tạo các tab: GiaoDich, TaiKhoan, HangMuc, ChoNhap, TongHop, TheTinDung, UuDai, Quy, QuyGiaoDich, NoVay, CaiDat, SaoLuu.
  *     (Nâng cấp từ bản cũ: chạy lại setup một lần để có các tab và định dạng mới.)
  *  5. Triển khai → Tùy chọn triển khai mới → biểu tượng bánh răng → Ứng dụng web:
  *       - Thực thi dưới dạng: Tôi
@@ -36,6 +37,9 @@ function resetToken() {
   PropertiesService.getScriptProperties().deleteProperty('SOTIEN_TOKEN');
 }
 
+// Phiên bản của mã này, để app biết Sheet đã có phần sao lưu chưa
+var GS_VER = 2;
+
 var SHEET_TX = 'GiaoDich';
 var SHEET_ACC = 'TaiKhoan';
 var SHEET_CAT = 'HangMuc';
@@ -44,12 +48,17 @@ var SHEET_SUM = 'TongHop';
 var SHEET_CARD = 'TheTinDung';
 var SHEET_RULE = 'UuDai';
 
-// GiaoDich: A Mã, B Ngày, C Loại, D Số tiền, E Tài khoản, F Đến tài khoản, G Đối tượng, H Hạng mục cha, I Hạng mục con, J Ghi chú, K Nguồn, L Tạo lúc, M Cập nhật lúc, N Đã xóa, O Cho ai, P Sự kiện, Q Nhóm, R Thời điểm, S Quỹ
-var TX_HEADER = ['Mã', 'Ngày', 'Loại', 'Số tiền', 'Tài khoản', 'Đến tài khoản', 'Đối tượng', 'Hạng mục cha', 'Hạng mục con', 'Ghi chú', 'Nguồn', 'Tạo lúc', 'Cập nhật lúc', 'Đã xóa', 'Cho ai', 'Sự kiện', 'Nhóm', 'Thời điểm', 'Quỹ'];
+// GiaoDich: A Mã, B Ngày, C Loại, D Số tiền, E Tài khoản, F Đến tài khoản, G Đối tượng, H Hạng mục cha, I Hạng mục con, J Ghi chú, K Nguồn, L Tạo lúc, M Cập nhật lúc, N Đã xóa, O Cho ai, P Sự kiện, Q Nhóm, R Thời điểm, S Quỹ, T Dữ liệu gốc (để app lấy lại khi khôi phục, đừng sửa)
+var TX_HEADER = ['Mã', 'Ngày', 'Loại', 'Số tiền', 'Tài khoản', 'Đến tài khoản', 'Đối tượng', 'Hạng mục cha', 'Hạng mục con', 'Ghi chú', 'Nguồn', 'Tạo lúc', 'Cập nhật lúc', 'Đã xóa', 'Cho ai', 'Sự kiện', 'Nhóm', 'Thời điểm', 'Quỹ', 'Dữ liệu gốc', 'Lần ghi'];
 var SHEET_FUND = 'Quy';
 var SHEET_FMOVE = 'QuyGiaoDich';
 var SHEET_LOAN = 'NoVay';
 var SHEET_SET = 'CaiDat';
+// Bản sao đầy đủ của app, cắt thành nhiều phần vì một ô chỉ chứa được 50.000 ký tự. Đừng sửa tay tab này.
+var SHEET_BK = 'SaoLuu';
+var BK_HEADER = ['Mã', 'Tạo lúc', 'Ngày', 'Máy', 'Số giao dịch', 'Phần', 'Tổng phần', 'Trạng thái', 'Dấu kiểm', 'Nội dung', 'Lần ghi'];
+var BK_KEEP = 5;
+var BK_PART = 40000;
 var SET_HEADER = ['Mục', 'Giá trị'];
 var FUND_HEADER = ['Mã', 'Quỹ', 'Loại', 'Mục tiêu', 'Số dư', 'Đã ẩn'];
 var FMOVE_HEADER = ['Mã', 'Ngày', 'Quỹ', 'Số tiền', 'Nguồn', 'Ghi chú', 'Đã xóa'];
@@ -86,6 +95,7 @@ function setup() {
   ln.getRange('I2:J').setNumberFormat('#,##0');
   ln.getRange('G2:G').setNumberFormat('dd/mm/yyyy');
   getOrCreate(ss, SHEET_SET, SET_HEADER);
+  getOrCreate(ss, SHEET_BK, BK_HEADER);
 
   var inbox = getOrCreate(ss, SHEET_INBOX, INBOX_HEADER);
   inbox.getRange('B2:B').setNumberFormat('dd/mm/yyyy');
@@ -159,10 +169,19 @@ function doPost(e) {
     if (body.token !== cur) return out({ ok: false, error: 'Sai mã bí mật: Sheet đang nối với một máy khác. Nếu anh vừa đổi máy, mở Apps Script, chạy hàm resetToken rồi kết nối lại.' });
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     switch (body.action) {
-      case 'ping': return out({ ok: true, sheet: ss.getName() });
+      case 'ping': return out({ ok: true, sheet: ss.getName(), gs: GS_VER });
+      case 'bkList': return out(bkList(ss, body));
+      case 'bkGet': return out(bkGet(ss, body));
+      case 'claim': return out(claim(ss, body));
+    }
+    // Từ đây trở xuống có ghi vào Sheet: chỉ máy chính được làm
+    var no = notMain(ss, body);
+    if (no) return out(no);
+    switch (body.action) {
       case 'push': return out(push(ss, body));
       case 'pull': return out(pull(ss));
       case 'ack': return out(ack(ss, body.items || []));
+      case 'bkPut': return out(bkPut(ss, body));
       default: return out({ ok: false, error: 'Hành động không hợp lệ: ' + body.action });
     }
   } catch (err) {
@@ -176,31 +195,191 @@ function out(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
+/* ---------- Máy chính ----------
+   Sheet chỉ nhận dữ liệu từ một máy. Máy mới phải khôi phục (hoặc chủ động chọn dùng dữ liệu của máy đó) rồi mới thành máy chính,
+   để app trống không ghi đè lên dữ liệu cũ. SOTIEN_VER tăng mỗi lần có ghi, để biết máy cũ có gửi thêm gì sau lúc máy mới xem hay không. */
+function prop(k, v) {
+  var p = PropertiesService.getScriptProperties();
+  if (v === undefined) return p.getProperty(k) || '';
+  p.setProperty(k, String(v));
+}
+function ver() {
+  var v = prop('SOTIEN_VER');
+  if (v) return Number(v) || 0;
+  // Mã mới dán, hoặc Sheet chép từ Sheet khác: đếm tiếp từ số lớn nhất đang có trên Sheet
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var m = 0;
+  [[SHEET_TX, TX_HEADER], [SHEET_BK, BK_HEADER]].forEach(function (x) {
+    var n = rowsOf(ss, x[0]);
+    var sh = ss.getSheetByName(x[0]);
+    var c = x[1].indexOf('Lần ghi') + 1;
+    if (n && sh.getLastColumn() >= c) sh.getRange(2, c, n, 1).getValues().forEach(function (r) { m = Math.max(m, Number(r[0]) || 0); });
+  });
+  prop('SOTIEN_VER', m);
+  return m;
+}
+function bump() { prop('SOTIEN_VER', ver() + 1); }
+function rowsOf(ss, name) { var sh = ss.getSheetByName(name); return sh ? Math.max(0, sh.getLastRow() - 1) : 0; }
+function hasData(ss) { return [SHEET_TX, SHEET_ACC, SHEET_CAT, SHEET_CARD, SHEET_RULE, SHEET_FUND, SHEET_FMOVE, SHEET_LOAN, SHEET_SET, SHEET_BK].some(function (n) { return rowsOf(ss, n) > 0; }); }
+function notMain(ss, body) {
+  var dev = prop('SOTIEN_DEV');
+  if (!dev) { // mới dán mã, hoặc Sheet là bản chép từ Sheet khác: máy chính là máy đã lưu bản sao gần nhất
+    var full = bkAll(ss).list.filter(function (b) { return b.full && b.dev; });
+    if (full.length) { dev = full[full.length - 1].dev; prop('SOTIEN_DEV', dev); }
+  }
+  if (dev && body.dev === dev) return null;
+  if (!body.dev) return dev ? { ok: false, code: 'app-cu', error: 'App trên máy này là bản cũ. Hãy tắt hẳn rồi mở lại để cập nhật.' } : null;
+  if (!dev && (body.known || !hasData(ss))) { prop('SOTIEN_DEV', body.dev); return null; } // máy đang dùng từ trước, hoặc Sheet còn trống
+  return { ok: false, code: 'may-khac', error: 'Sheet này đang giữ dữ liệu của máy khác, máy này chưa được ghi vào.' };
+}
+function claim(ss, body) {
+  if (!body.dev) return { ok: false, error: 'Thiếu mã máy' };
+  if (!body.id || prop('SOTIEN_CLAIM') !== body.id) { // trùng mã là app gửi lại vì không nhận được trả lời
+    if (Number(body.ver) !== ver()) return { ok: false, code: 'doi', error: 'Sheet vừa có thêm dữ liệu mới. Hãy xem lại bản sao lưu rồi làm lại.' };
+    prop('SOTIEN_DEV', body.dev);
+    prop('SOTIEN_CLAIM', body.id || '');
+    bump();
+  }
+  return { ok: true, newer: newerThan(ss, body.moc) };
+}
+// Giao dịch trong tab GiaoDich được ghi hoặc sửa sau lúc at
+function newerThan(ss, moc) {
+  var n = rowsOf(ss, SHEET_TX);
+  var res = [];
+  var sh = ss.getSheetByName(SHEET_TX);
+  if (moc === undefined || moc === null || moc === '' || !n || sh.getLastColumn() < TX_HEADER.length) return res;
+  var v = sh.getRange(2, 1, n, TX_HEADER.length).getValues();
+  for (var i = 0; i < v.length; i++) {
+    if (v[i][0] !== '' && Number(v[i][20]) > Number(moc)) res.push({ id: String(v[i][0]), deleted: v[i][13] === true, raw: String(v[i][19] || '').slice(1) });
+  }
+  return res;
+}
+
+/* ---------- Bản sao đầy đủ (tab SaoLuu) ---------- */
+// Các bản trong tab, cũ trước mới sau. full: đủ phần và đã đọc lại thấy khớp
+function bkAll(ss) {
+  var sh = getOrCreate(ss, SHEET_BK, BK_HEADER);
+  var last = sh.getLastRow();
+  var list = [];
+  var map = {};
+  if (last < 2) return { sh: sh, list: list };
+  var v = sh.getRange(2, 1, last - 1, 9).getValues(); // không đọc cột Nội dung cho nhẹ
+  var lan = sh.getRange(2, 11, last - 1, 1).getValues();
+  for (var i = 0; i < v.length; i++) {
+    var id = String(v[i][0]);
+    if (!id) continue;
+    var b = map[id];
+    if (!b) { b = map[id] = { id: id, at: String(v[i][1]), day: String(v[i][2]), dev: String(v[i][3]), n: Number(v[i][4]) || 0, total: Number(v[i][6]) || 0, sum: String(v[i][8]), moc: Number(lan[i][0]) || 0, rows: [], done: 0 }; list.push(b); }
+    if (Number(v[i][5]) === b.rows.length + 1) { b.rows.push(i + 2); if (v[i][7] === 'đủ') b.done++; }
+  }
+  list.forEach(function (b) { b.full = b.total > 0 && b.rows.length === b.total && b.done === b.total; });
+  return { sh: sh, list: list };
+}
+function bkText(sh, b) {
+  return b.rows.map(function (r) { return String(sh.getRange(r, 10).getValue()).slice(1); }).join('');
+}
+function bkDrop(ss, test) {
+  var a = bkAll(ss);
+  var rows = [];
+  a.list.forEach(function (b) { if (test(b)) rows = rows.concat(b.rows); });
+  rows.sort(function (x, y) { return y - x; });
+  for (var i = 0; i < rows.length;) {
+    var k = 1;
+    while (i + k < rows.length && rows[i + k] === rows[i] - k) k++;
+    needRows(a.sh, a.sh.getMaxRows() + 1); // Sheets không cho xóa hết các dòng dưới tiêu đề
+    a.sh.deleteRows(rows[i] - k + 1, k);
+    i += k;
+  }
+}
+function bkPut(ss, body) {
+  var data = String(body.data || '');
+  var id = String(body.id || '');
+  if (!id || !data) return { ok: false, error: 'Bản sao lưu trống' };
+  var a = bkAll(ss);
+  if (a.list.some(function (b) { return b.id === id && b.full; })) return { ok: true, saved: true }; // app gửi lại vì không nhận được trả lời
+  // App gửi kèm số lần ghi lúc soạn bản này. Lệnh cũ tới trễ, hoặc Sheet vừa có thay đổi khác, thì số đã lệch
+  if (Number(body.ver) !== ver()) return { ok: false, error: 'Sheet vừa có thay đổi khác. Hãy đồng bộ lại.' };
+  bkDrop(ss, function (b) { return !b.full; }); // phần dở dang của lần ghi hỏng
+  var moc = ver(); // giao dịch gửi lên sau bản này có số lần ghi lớn hơn. Không dựa vào giờ điện thoại
+  var parts = [];
+  for (var i = 0; i < data.length;) {
+    var e = Math.min(data.length, i + BK_PART);
+    var c = data.charCodeAt(e - 1);
+    if (e < data.length && c >= 0xD800 && c <= 0xDBFF) e--; // không cắt đôi một biểu tượng
+    parts.push('|' + data.slice(i, e)); // dấu | để Sheets không hiểu thành số, ngày hay công thức
+    i = e;
+  }
+  var sh = a.sh;
+  var from = sh.getLastRow() + 1;
+  needRows(sh, from + parts.length);
+  sh.getRange(from, 1, parts.length, BK_HEADER.length).setNumberFormat('@').setValues(parts.map(function (t, k) {
+    return [id, String(body.at || ''), String(body.day || ''), String(body.dev || ''), String(Number(body.n) || 0), String(k + 1), String(parts.length), 'đang ghi', String(body.sum || ''), t, String(moc)];
+  }));
+  SpreadsheetApp.flush();
+  var me = bkAll(ss).list.filter(function (b) { return b.id === id; })[0];
+  if (!me || me.rows.length !== parts.length || bkText(sh, me) !== data) {
+    bkDrop(ss, function (b) { return b.id === id; });
+    return { ok: false, error: 'Ghi xong đọc lại không khớp, đã bỏ bản này. Các bản cũ vẫn còn.' };
+  }
+  sh.getRange(from, 8, parts.length, 1).setValues(parts.map(function () { return ['đủ']; }));
+  SpreadsheetApp.flush();
+  bump();
+  // Mỗi ngày giữ bản mới nhất của máy này, trừ khi bản mới ít giao dịch hơn hẳn. Tất cả giữ BK_KEEP bản
+  var n = Number(body.n) || 0;
+  bkDrop(ss, function (b) { return b.full && b.id !== id && b.day === String(body.day) && b.dev === body.dev && n >= b.n * 0.9; });
+  var full = bkAll(ss).list.filter(function (b) { return b.full; });
+  var old = full.slice(0, Math.max(0, full.length - BK_KEEP)).map(function (b) { return b.id; });
+  if (old.length) bkDrop(ss, function (b) { return old.indexOf(b.id) >= 0; });
+  return { ok: true, saved: true };
+}
+function bkList(ss, body) {
+  var l = bkAll(ss).list.filter(function (b) { return b.full; }).reverse();
+  return { ok: true, gs: GS_VER, ver: ver(), mine: prop('SOTIEN_DEV') === body.dev, rows: rowsOf(ss, SHEET_TX), list: l.map(function (b) { return { id: b.id, at: b.at, n: b.n, mine: b.dev === body.dev }; }) };
+}
+function bkGet(ss, body) {
+  var a = bkAll(ss);
+  var b = a.list.filter(function (x) { return x.full && x.id === body.id; })[0];
+  if (!b) return { ok: false, error: 'Bản sao lưu này không còn trên Sheet' };
+  return { ok: true, ver: ver(), mine: prop('SOTIEN_DEV') === body.dev, at: b.at, moc: b.moc, sum: b.sum, data: bkText(a.sh, b), newer: newerThan(ss, b.moc) };
+}
+
 /* ---------- App gửi dữ liệu lên (push) ---------- */
 function push(ss, body) {
+  var old = ss.getSheetByName(SHEET_TX);
+  var hide = !old || old.getLastColumn() < TX_HEADER.length;
   var sh = getOrCreate(ss, SHEET_TX, TX_HEADER);
+  if (hide) sh.hideColumns(TX_HEADER.length - 1, 2);
   var last = sh.getLastRow();
   var index = {};
   if (last > 1) {
     var ids = sh.getRange(2, 1, last - 1, 1).getValues();
     for (var i = 0; i < ids.length; i++) if (ids[i][0] !== '') index[String(ids[i][0])] = i + 2;
   }
+  var lan = ver() + 1; // lần ghi này
   var appendRows = [];
-  var updated = 0;
+  var updates = [];
   var list = body.transactions || [];
   for (var k = 0; k < list.length; k++) {
     var t = list[k];
     var row = [String(t.id), toDate(t.date), t.typeLabel || '', Number(t.amount) || 0, t.account || '', t.toAccount || '', t.person || '',
       t.catParent || '', t.catChild || '', t.note || '', t.source || '', t.createdAt || '', t.updatedAt || '', !!t.deleted,
-      t.forWho || '', t.event || '', t.needLabel || '', t.freqLabel || '', t.fund || ''];
+      t.forWho || '', t.event || '', t.needLabel || '', t.freqLabel || '', t.fund || '', t.raw ? '|' + t.raw : '', lan];
     if (index[String(t.id)]) {
-      sh.getRange(index[String(t.id)], 1, 1, row.length).setValues([row]);
-      updated++;
+      updates.push({ at: index[String(t.id)], row: safeRow(row) });
     } else if (!t.deleted) {
-      appendRows.push(row); // giao dịch xóa trước khi kịp đồng bộ thì không thêm dòng
+      appendRows.push(safeRow(row)); // giao dịch xóa trước khi kịp đồng bộ thì không thêm dòng
     }
   }
+  // Các dòng liền nhau ghi một lần cho nhanh. Trùng mã trong cùng lượt gửi thì lấy bản sau
+  updates.sort(function (a, b) { return a.at - b.at; });
+  for (var u = 0; u < updates.length;) {
+    var block = [updates[u].row];
+    var top = updates[u].at;
+    for (u++; u < updates.length && updates[u].at <= top + block.length; u++) block[updates[u].at - top] = updates[u].row;
+    sh.getRange(top, 1, block.length, TX_HEADER.length).setValues(block);
+  }
   if (appendRows.length) {
+    needRows(sh, sh.getLastRow() + appendRows.length);
     sh.getRange(sh.getLastRow() + 1, 1, appendRows.length, TX_HEADER.length).setValues(appendRows);
   }
   if (body.accounts) {
@@ -220,17 +399,28 @@ function push(ss, body) {
   if (body.v2) {
     writeSnapshot(ss, SHEET_FUND, FUND_HEADER, (body.v2.funds || []).map(function (f) { return [String(f.id), f.name || '', f.kindLabel || '', Number(f.target) || 0, Number(f.balance) || 0, !!f.archived]; }));
     writeSnapshot(ss, SHEET_FMOVE, FMOVE_HEADER, (body.v2.fundMoves || []).map(function (m) { return [String(m.id), toDate(m.date), m.fund || '', Number(m.amount) || 0, m.source || '', m.note || '', !!m.deleted]; }));
-    if (body.v2.settings) writeSnapshot(ss, SHEET_SET, SET_HEADER, body.v2.settings.map(function (r) { var v = r[1] == null ? '' : r[1]; if (typeof v === 'string' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}/.test(v)) v = "'" + v; return [String(r[0]), v]; })); // ngày giữ dạng chữ YYYY-MM-DD
+    if (body.v2.settings) writeSnapshot(ss, SHEET_SET, SET_HEADER, body.v2.settings.map(function (r) { return [String(r[0]), r[1] == null ? '' : r[1]]; }));
     writeSnapshot(ss, SHEET_LOAN, LOAN_HEADER, (body.v2.loans || []).map(function (l) { return [String(l.id), l.name || '', l.lender || '', Number(l.principal) || 0, Number(l.rate) || 0, Number(l.termMonths) || 0, l.startDate ? toDate(l.startDate) : '', Number(l.payDay) || '', Number(l.monthly) || 0, Number(l.balance) || 0, l.prepay || '']; }));
   }
-  return { ok: true, added: appendRows.length, updated: updated };
+  bump();
+  return { ok: true, added: appendRows.length, updated: updates.length };
+}
+
+// Chữ bắt đầu bằng = + - @ dễ bị Sheets hiểu là công thức, chữ dạng 2026-12-28 dễ bị đổi thành ngày: thêm dấu ' phía trước để giữ nguyên là chữ
+function safeRow(row) {
+  return row.map(function (v) { return typeof v === 'string' && /^([=+@'-]|[0-9]{4}-[0-9]{2}-[0-9]{2})/.test(v) ? "'" + v : v; });
+}
+function needRows(sh, n) {
+  var max = sh.getMaxRows();
+  if (max < n) sh.insertRowsAfter(max, n - max);
 }
 
 function writeSnapshot(ss, name, header, rows) {
   var sh = getOrCreate(ss, name, header);
   var last = sh.getLastRow();
   if (last > 1) sh.getRange(2, 1, last - 1, header.length).clearContent();
-  if (rows.length) sh.getRange(2, 1, rows.length, header.length).setValues(rows);
+  needRows(sh, rows.length + 1);
+  if (rows.length) sh.getRange(2, 1, rows.length, header.length).setValues(rows.map(safeRow));
 }
 
 /* ---------- App lấy các dòng chờ nhập (pull) ---------- */
@@ -238,7 +428,7 @@ function pull(ss) {
   var sh = getOrCreate(ss, SHEET_INBOX, INBOX_HEADER);
   var last = sh.getLastRow();
   var items = [];
-  if (last < 2) return { ok: true, items: items };
+  if (last < 2) return { ok: true, gs: GS_VER, items: items };
   var vals = sh.getRange(2, 1, last - 1, INBOX_HEADER.length).getValues();
   for (var i = 0; i < vals.length; i++) {
     var r = vals[i];
@@ -261,7 +451,7 @@ function pull(ss) {
       targetId: String(r[10]).trim()
     });
   }
-  return { ok: true, items: items };
+  return { ok: true, gs: GS_VER, items: items };
 }
 
 /* ---------- App báo đã xử lý xong từng dòng (ack) ---------- */
@@ -290,6 +480,7 @@ function getOrCreate(ss, name, header) {
   if (!sh) {
     sh = ss.insertSheet(name);
   }
+  if (sh.getMaxColumns() < header.length) sh.insertColumnsAfter(sh.getMaxColumns(), header.length - sh.getMaxColumns());
   if (sh.getLastRow() === 0) {
     sh.getRange(1, 1, 1, header.length).setValues([header]).setFontWeight('bold');
     sh.setFrozenRows(1);

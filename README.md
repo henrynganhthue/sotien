@@ -6,4 +6,4 @@ Kho này chỉ chứa mã app. Dữ liệu chỉ lưu trên điện thoại và 
 
 ## Bài thử
 
-`node tests/chay.js` chạy app trong Chromium (Playwright) với số giả. Thêm chữ để lọc, ví dụ `node tests/chay.js "khôi phục"`. Ra bản mới thì đổi `APP_VERSION` trong `index.html` và `CACHE` trong `sw.js` cùng số.
+`node tests/chay.js` chạy app trong Chromium (Playwright) với số giả. Thêm chữ để lọc, ví dụ `node tests/chay.js "khôi phục"`. `tests/sheet-gia.js` giả lập Google Sheets để chạy `Code.gs`; mã trong `Code.gs` phải giống hệt `GS_CODE` trong `index.html`. Ra bản mới thì đổi `APP_VERSION` trong `index.html` và `CACHE` trong `sw.js` cùng số.
