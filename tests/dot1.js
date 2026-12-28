@@ -150,6 +150,15 @@ module.exports = {
     A.deepEqual(await p.run(() => [S.fundMoves.length, S.fundMoves[0].amount, S.fundMoves[0].date, S.fundMoves[0].deletedAt || '']), [2, 10 * M, '2026-12-20', '']);
     A.equal(await p.run(() => fundLow(fundById('q'), { amount: 0, date: '' }, { amount: -3e6, date: '2026-12-28' })), -1 * M);
   },
+  'khoản ngày sau: nạp quỹ ghi trước thay cho mức nạp của kỳ đó, không nạp hai lần': async k => {
+    const p = await k.open(), kq = () => p.run(() => forecast().pts.slice(0, 6).map(r => [r.cash, r.fb].map(Math.round))); await p.run(() => { S.funds[0].perCycle = 2e6; });
+    const g = await kq(); A.ok(g[5][1] > 0, 'quỹ có nạp: ' + g); await p.run(() => S.fundMoves.push({ id: 'm1', fundId: 'q', amount: 2e6, date: '2027-03-01', createdAt: '2026-12-01T00:00:00.000Z' }));
+    A.deepEqual((await kq())[5], g[5]);
+  },
+  'khoản ngày sau: thưởng ghi trước nhiều hơn mức dự báo thì cộng phần hơn': async k => {
+    const p = await k.open(); await p.run(() => { S.settings.forecast = { tet: 0, tetMonth: 1, oth: 20e6, othMonth: 8, cycles: 12, bigs: [] }; }); const kq = () => p.run(() => Math.round(forecast().pts[10].cash)), g = await kq();
+    const c = await p.run(() => S.categories.find(c => c.role === 'bonus').id); await them(p, [gd('s1', 'income', 35, '2027-08-28', { categoryId: c })]); A.equal(await kq() - g, 15 * M);
+  },
   'khoản ngày sau: lương chưa tới ngày thì chưa mở Chia lương': async k => {
     const p = await k.open(); await p.run(() => { const c = S.categories.find(c => c.role === 'salary').id; openSalarySplit({ id: 'z', type: 'income', amount: 45e6, date: '2027-02-25', accountId: 'nh', categoryId: c }); });
     A.equal(await p.evaluate(() => document.querySelectorAll('#layers .modal').length), 0);
