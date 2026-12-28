@@ -4184,9 +4184,9 @@ function penSegForm(i){
 }
 /* 2.39.2: dán một lần nhiều giai đoạn, ví dụ "01/2015 - 06/2016: 8.000.000". Cuối là "nay", tiền là "tối đa" cũng được */
 function penParse(txt){
- var re=/(\d{1,2})\/(\d{4})\s*(?:-|–|—|đến|tới)\s*(?:tháng\s*)?(?:(\d{1,2})\/(\d{4})|nay)\s*[:=]?\s*(\d[\d.,]*|mức tối đa|tối đa|trần)/gi,l=[],now=ymNow(),bad='',m,t=String(txt||'').normalize('NFC'),w,f,e;
- while((m=re.exec(t))){f=m[2]+'-'+pad(Number(m[1]));e=m[3]?m[4]+'-'+pad(Number(m[3])):'';w=/^\d/.test(m[5])?digits(m[5]):PEN_CAP;
-  if(!ymOk(f)||(e&&!ymOk(e))||f>now||e>now||(e&&e<f)||f<'1960-01')bad=bad||'Tháng chưa đúng ở "'+m[0].trim()+'"';else if(w<1e5)bad=bad||'Số tiền quá nhỏ ở "'+m[0].trim()+'", cần nhập đủ số không';else if(!/^\d/.test(m[5])&&f<'2007-01')bad=bad||'Trước 01/2007 chưa có mức tối đa, cần nhập số tiền';l.push({f:f,t:e,w:w});}
+ var re=/(?:từ\s*)?(?:tháng\s*)?(\d{1,2})\/(\d{4})\s*(?:-|–|—|đến|tới)\s*(?:tháng\s*)?(?:(\d{1,2})\/(\d{4})|nay)\s*[:=]?\s*(\d[\d.,]*|mức tối đa|tối đa|trần)/gi,l=[],now=ymNow(),bad='',m,t=String(txt||'').normalize('NFC').replace(/[\u200B-\u200D\u2060\uFEFF]/g,''),w,f,e,n;
+ while((m=re.exec(t))){f=m[2]+'-'+pad(Number(m[1]));e=m[3]?m[4]+'-'+pad(Number(m[3])):'';n=m[5].replace(/[.,]+$/,'');w=/^\d/.test(n)?digits(n):PEN_CAP;
+  if(!ymOk(f)||(e&&!ymOk(e))||f>now||e>now||(e&&e<f)||f<'1960-01')bad=bad||'Tháng chưa đúng ở "'+m[0].trim()+'"';else if(/^\d/.test(n)&&!/^(\d+|\d{1,3}([.,]\d{3})+)$/.test(n))bad=bad||'Số tiền chưa rõ ở "'+m[0].trim()+'", ghi kiểu 8.000.000';else if(w<1e5)bad=bad||'Số tiền quá nhỏ ở "'+m[0].trim()+'", cần nhập đủ số không';else if(!/^\d/.test(m[5])&&f<'2007-01')bad=bad||'Trước 01/2007 chưa có mức tối đa, cần nhập số tiền';l.push({f:f,t:e,w:w});}
  var left=t.replace(re,'').replace(/(^|\n)\s*[-•*]\s*(?=\n|$)/g,'').replace(/đồng|vnd|vnđ|[đ;,.\s]/gi,'');if(!bad&&left)bad='Không đọc được đoạn "'+left.slice(0,30)+'"';if(!bad&&!l.length)bad='Chưa có giai đoạn nào';
  l.sort(function(a,b){return a.f<b.f?-1:a.f>b.f?1:0;});return {l:l,bad:bad};
 }
