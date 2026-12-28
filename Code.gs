@@ -56,7 +56,7 @@ var SHEET_LOAN = 'NoVay';
 var SHEET_SET = 'CaiDat';
 // Bản sao đầy đủ của app, cắt thành nhiều phần vì một ô chỉ chứa được 50.000 ký tự. Đừng sửa tay tab này.
 var SHEET_BK = 'SaoLuu';
-var BK_HEADER = ['Mã', 'Tạo lúc', 'Ngày', 'Máy', 'Số giao dịch', 'Phần', 'Tổng phần', 'Trạng thái', 'Dấu kiểm', 'Lần ghi', 'Nội dung'];
+var BK_HEADER = ['Mã', 'Tạo lúc', 'Ngày', 'Máy', 'Số giao dịch', 'Phần', 'Tổng phần', 'Trạng thái', 'Dấu kiểm', 'Nội dung', 'Lần ghi'];
 var BK_KEEP = 5;
 var BK_PART = 40000;
 var SET_HEADER = ['Mục', 'Giá trị'];
@@ -234,9 +234,10 @@ function notMain(ss, body) {
 }
 function claim(ss, body) {
   if (!body.dev) return { ok: false, error: 'Thiếu mã máy' };
-  if (prop('SOTIEN_DEV') !== body.dev) {
-    if (Number(body.ver) !== ver()) return { ok: false, code: 'doi', error: 'Máy cũ vừa gửi thêm dữ liệu lên Sheet. Hãy xem lại bản sao lưu rồi làm lại.' };
+  if (!body.id || prop('SOTIEN_CLAIM') !== body.id) { // trùng mã là app gửi lại vì không nhận được trả lời
+    if (Number(body.ver) !== ver()) return { ok: false, code: 'doi', error: 'Sheet vừa có thêm dữ liệu mới. Hãy xem lại bản sao lưu rồi làm lại.' };
     prop('SOTIEN_DEV', body.dev);
+    prop('SOTIEN_CLAIM', body.id || '');
     bump();
   }
   return { ok: true, newer: newerThan(ss, body.moc) };
@@ -262,19 +263,20 @@ function bkAll(ss) {
   var list = [];
   var map = {};
   if (last < 2) return { sh: sh, list: list };
-  var v = sh.getRange(2, 1, last - 1, BK_HEADER.length - 1).getValues();
+  var v = sh.getRange(2, 1, last - 1, 9).getValues(); // không đọc cột Nội dung cho nhẹ
+  var lan = sh.getRange(2, 11, last - 1, 1).getValues();
   for (var i = 0; i < v.length; i++) {
     var id = String(v[i][0]);
     if (!id) continue;
     var b = map[id];
-    if (!b) { b = map[id] = { id: id, at: String(v[i][1]), day: String(v[i][2]), dev: String(v[i][3]), n: Number(v[i][4]) || 0, total: Number(v[i][6]) || 0, sum: String(v[i][8]), moc: Number(v[i][9]) || 0, rows: [], done: 0 }; list.push(b); }
+    if (!b) { b = map[id] = { id: id, at: String(v[i][1]), day: String(v[i][2]), dev: String(v[i][3]), n: Number(v[i][4]) || 0, total: Number(v[i][6]) || 0, sum: String(v[i][8]), moc: Number(lan[i][0]) || 0, rows: [], done: 0 }; list.push(b); }
     if (Number(v[i][5]) === b.rows.length + 1) { b.rows.push(i + 2); if (v[i][7] === 'đủ') b.done++; }
   }
   list.forEach(function (b) { b.full = b.total > 0 && b.rows.length === b.total && b.done === b.total; });
   return { sh: sh, list: list };
 }
 function bkText(sh, b) {
-  return b.rows.map(function (r) { return String(sh.getRange(r, BK_HEADER.length).getValue()).slice(1); }).join('');
+  return b.rows.map(function (r) { return String(sh.getRange(r, 10).getValue()).slice(1); }).join('');
 }
 function bkDrop(ss, test) {
   var a = bkAll(ss);
@@ -295,8 +297,8 @@ function bkPut(ss, body) {
   if (!id || !data) return { ok: false, error: 'Bản sao lưu trống' };
   var a = bkAll(ss);
   if (a.list.some(function (b) { return b.id === id && b.full; })) return { ok: true, saved: true }; // app gửi lại vì không nhận được trả lời
-  // Lệnh cũ tới trễ thì không được thay bản mới hơn
-  if (a.list.some(function (b) { return b.full && b.dev === body.dev && b.at > String(body.at); })) return { ok: false, error: 'Trên Sheet đã có bản sao mới hơn. Nếu vừa chỉnh giờ điện thoại, hãy kiểm tra lại ngày giờ.' };
+  // App gửi kèm số lần ghi lúc soạn bản này. Lệnh cũ tới trễ, hoặc Sheet vừa có thay đổi khác, thì số đã lệch
+  if (Number(body.ver) !== ver()) return { ok: false, error: 'Sheet vừa có thay đổi khác. Hãy đồng bộ lại.' };
   bkDrop(ss, function (b) { return !b.full; }); // phần dở dang của lần ghi hỏng
   var moc = ver(); // giao dịch gửi lên sau bản này có số lần ghi lớn hơn. Không dựa vào giờ điện thoại
   var parts = [];
@@ -311,7 +313,7 @@ function bkPut(ss, body) {
   var from = sh.getLastRow() + 1;
   needRows(sh, from + parts.length);
   sh.getRange(from, 1, parts.length, BK_HEADER.length).setNumberFormat('@').setValues(parts.map(function (t, k) {
-    return [id, String(body.at || ''), String(body.day || ''), String(body.dev || ''), String(Number(body.n) || 0), String(k + 1), String(parts.length), 'đang ghi', String(body.sum || ''), String(moc), t];
+    return [id, String(body.at || ''), String(body.day || ''), String(body.dev || ''), String(Number(body.n) || 0), String(k + 1), String(parts.length), 'đang ghi', String(body.sum || ''), t, String(moc)];
   }));
   SpreadsheetApp.flush();
   var me = bkAll(ss).list.filter(function (b) { return b.id === id; })[0];

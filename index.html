@@ -455,7 +455,7 @@ var SHEET_LOAN = 'NoVay';
 var SHEET_SET = 'CaiDat';
 // Bản sao đầy đủ của app, cắt thành nhiều phần vì một ô chỉ chứa được 50.000 ký tự. Đừng sửa tay tab này.
 var SHEET_BK = 'SaoLuu';
-var BK_HEADER = ['Mã', 'Tạo lúc', 'Ngày', 'Máy', 'Số giao dịch', 'Phần', 'Tổng phần', 'Trạng thái', 'Dấu kiểm', 'Lần ghi', 'Nội dung'];
+var BK_HEADER = ['Mã', 'Tạo lúc', 'Ngày', 'Máy', 'Số giao dịch', 'Phần', 'Tổng phần', 'Trạng thái', 'Dấu kiểm', 'Nội dung', 'Lần ghi'];
 var BK_KEEP = 5;
 var BK_PART = 40000;
 var SET_HEADER = ['Mục', 'Giá trị'];
@@ -633,9 +633,10 @@ function notMain(ss, body) {
 }
 function claim(ss, body) {
   if (!body.dev) return { ok: false, error: 'Thiếu mã máy' };
-  if (prop('SOTIEN_DEV') !== body.dev) {
-    if (Number(body.ver) !== ver()) return { ok: false, code: 'doi', error: 'Máy cũ vừa gửi thêm dữ liệu lên Sheet. Hãy xem lại bản sao lưu rồi làm lại.' };
+  if (!body.id || prop('SOTIEN_CLAIM') !== body.id) { // trùng mã là app gửi lại vì không nhận được trả lời
+    if (Number(body.ver) !== ver()) return { ok: false, code: 'doi', error: 'Sheet vừa có thêm dữ liệu mới. Hãy xem lại bản sao lưu rồi làm lại.' };
     prop('SOTIEN_DEV', body.dev);
+    prop('SOTIEN_CLAIM', body.id || '');
     bump();
   }
   return { ok: true, newer: newerThan(ss, body.moc) };
@@ -661,19 +662,20 @@ function bkAll(ss) {
   var list = [];
   var map = {};
   if (last < 2) return { sh: sh, list: list };
-  var v = sh.getRange(2, 1, last - 1, BK_HEADER.length - 1).getValues();
+  var v = sh.getRange(2, 1, last - 1, 9).getValues(); // không đọc cột Nội dung cho nhẹ
+  var lan = sh.getRange(2, 11, last - 1, 1).getValues();
   for (var i = 0; i < v.length; i++) {
     var id = String(v[i][0]);
     if (!id) continue;
     var b = map[id];
-    if (!b) { b = map[id] = { id: id, at: String(v[i][1]), day: String(v[i][2]), dev: String(v[i][3]), n: Number(v[i][4]) || 0, total: Number(v[i][6]) || 0, sum: String(v[i][8]), moc: Number(v[i][9]) || 0, rows: [], done: 0 }; list.push(b); }
+    if (!b) { b = map[id] = { id: id, at: String(v[i][1]), day: String(v[i][2]), dev: String(v[i][3]), n: Number(v[i][4]) || 0, total: Number(v[i][6]) || 0, sum: String(v[i][8]), moc: Number(lan[i][0]) || 0, rows: [], done: 0 }; list.push(b); }
     if (Number(v[i][5]) === b.rows.length + 1) { b.rows.push(i + 2); if (v[i][7] === 'đủ') b.done++; }
   }
   list.forEach(function (b) { b.full = b.total > 0 && b.rows.length === b.total && b.done === b.total; });
   return { sh: sh, list: list };
 }
 function bkText(sh, b) {
-  return b.rows.map(function (r) { return String(sh.getRange(r, BK_HEADER.length).getValue()).slice(1); }).join('');
+  return b.rows.map(function (r) { return String(sh.getRange(r, 10).getValue()).slice(1); }).join('');
 }
 function bkDrop(ss, test) {
   var a = bkAll(ss);
@@ -694,8 +696,8 @@ function bkPut(ss, body) {
   if (!id || !data) return { ok: false, error: 'Bản sao lưu trống' };
   var a = bkAll(ss);
   if (a.list.some(function (b) { return b.id === id && b.full; })) return { ok: true, saved: true }; // app gửi lại vì không nhận được trả lời
-  // Lệnh cũ tới trễ thì không được thay bản mới hơn
-  if (a.list.some(function (b) { return b.full && b.dev === body.dev && b.at > String(body.at); })) return { ok: false, error: 'Trên Sheet đã có bản sao mới hơn. Nếu vừa chỉnh giờ điện thoại, hãy kiểm tra lại ngày giờ.' };
+  // App gửi kèm số lần ghi lúc soạn bản này. Lệnh cũ tới trễ, hoặc Sheet vừa có thay đổi khác, thì số đã lệch
+  if (Number(body.ver) !== ver()) return { ok: false, error: 'Sheet vừa có thay đổi khác. Hãy đồng bộ lại.' };
   bkDrop(ss, function (b) { return !b.full; }); // phần dở dang của lần ghi hỏng
   var moc = ver(); // giao dịch gửi lên sau bản này có số lần ghi lớn hơn. Không dựa vào giờ điện thoại
   var parts = [];
@@ -710,7 +712,7 @@ function bkPut(ss, body) {
   var from = sh.getLastRow() + 1;
   needRows(sh, from + parts.length);
   sh.getRange(from, 1, parts.length, BK_HEADER.length).setNumberFormat('@').setValues(parts.map(function (t, k) {
-    return [id, String(body.at || ''), String(body.day || ''), String(body.dev || ''), String(Number(body.n) || 0), String(k + 1), String(parts.length), 'đang ghi', String(body.sum || ''), String(moc), t];
+    return [id, String(body.at || ''), String(body.day || ''), String(body.dev || ''), String(Number(body.n) || 0), String(k + 1), String(parts.length), 'đang ghi', String(body.sum || ''), t, String(moc)];
   }));
   SpreadsheetApp.flush();
   var me = bkAll(ss).list.filter(function (b) { return b.id === id; })[0];
@@ -2225,7 +2227,7 @@ function syncReady(){
 function syncReady2(c){
  var p=S.settings.lastSync&&!sheetMoved()&&!c?Promise.resolve():api({action:'ping'}).then(function(j){if(!j.gs)throw new Error('Sheet đang dùng mã Apps Script cũ. Hãy dán mã mới rồi triển khai lại (xem phần Mã Apps Script)');});
  if(!c)return p;
- return p.then(function(){return api({action:'claim',ver:c.ver,moc:c.moc==null?'':c.moc});}).then(function(j){
+ return p.then(function(){return api({action:'claim',id:c.id,ver:c.ver,moc:c.moc==null?'':c.moc});}).then(function(j){
   var h={},co={};(j.newer||[]).forEach(function(x){h[x.id]=1;});S.transactions.forEach(function(t){co[t.id]=1;});
   var l=S.transactions.filter(function(t){return t.synced&&(c.all||h[t.id]);});l.forEach(function(t){t.synced=0;}); /* chọn quay về đúng bản cũ: gửi lại các dòng mới hơn trên Sheet cho khớp với app */
   (j.newer||[]).forEach(function(x){if(x.deleted||co[x.id])return;var t=cloudTx(x,S.accounts);if(!t)return;t.deletedAt=t.updatedAt=nowIso();t.synced=0;S.transactions.push(t);l.push(t);}); /* khoản ghi sau bản đó: đánh dấu đã xóa để Sheet cũng bỏ ra */
@@ -2238,12 +2240,15 @@ var CLOUD_GAP=36e5;
 function cfgKey(){var s=cfgSig(),h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return s.length+'.'+h;}
 function cloudDue(){var l=S.settings.lastCloud||'';return !l||S.settings.cloudCfg!==cfgKey()||Date.now()-new Date(l).getTime()>=CLOUD_GAP||localDay(l)!==todayStr();}
 function cloudPut(force){
- var d=backupData(),at=d.exportedAt;d.settings.scriptUrl='';d.settings.autoSync=false;d.exportedAt='';
+ var ver=0;
+ /* hỏi số lần ghi trước, rồi mới đọc dữ liệu từ bộ nhớ máy (cửa sổ khác của app có thể vừa ghi thêm) */
+ return api({action:'bkList'}).then(function(j){ver=j.ver;return DBX.readAll();}).then(function(r){
+ var cd={};r.settings.forEach(function(x){cd[x.key]=x.value;});var d=backupData(cd);d.accounts=r.accounts;d.categories=r.categories;d.transactions=r.transactions;d.funds=r.funds;d.fundMoves=r.fundmoves;var at=d.exportedAt;d.settings.scriptUrl='';d.settings.autoSync=false;d.exportedAt='';
  return sha(JSON.stringify(d)).then(function(sig){
   if(!force&&sig===S.settings.cloudSig)return setSetting('cloudCfg',cfgKey()).then(function(){return false;}); /* không có gì mới */
   d.exportedAt=at;var data=JSON.stringify(d),cfg=cfgKey();
-  return sha(data).then(function(sum){return api({action:'bkPut',id:uid(),at:at,day:localDay(at),n:d.transactions.filter(function(t){return !t.deletedAt;}).length,sum:sum,data:data});}).then(function(){return Promise.all([setSetting('lastCloud',at),setSetting('cloudSig',sig),setSetting('cloudCfg',cfg)]);}).then(function(){return true;});
- });
+  return sha(data).then(function(sum){return api({action:'bkPut',id:uid(),ver:ver,at:at,day:localDay(at),n:d.transactions.filter(function(t){return !t.deletedAt;}).length,sum:sum,data:data});}).then(function(){return Promise.all([setSetting('lastCloud',at),setSetting('cloudSig',sig),setSetting('cloudCfg',cfg)]);}).then(function(){return true;});
+ });});
 }
 function cloudWhen(at){return new Date(at).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});}
 /* Che màn hình trong lúc chờ mạng, để không ghi thêm khoản nào giữa lúc xem và lúc khôi phục */
@@ -2274,13 +2279,13 @@ function cloudLoad(b,gop){
   var live=ck.data.transactions.filter(function(t){return !t.deletedAt;}),last=live.reduce(function(m,t){return t.date>m?t.date:m;},'');
   var them=!n?'':g?(g.ok?'Đã gồm '+g.ok+' giao dịch ghi, sửa hoặc xóa sau bản này. ':'')+(g.bad?'<b>Có '+g.bad+' giao dịch sau bản này không lấy được</b>, hãy xem tab GiaoDich và ghi lại. ':'')+(g.thieu?'<b>Có '+g.thieu+' giao dịch thuộc hạng mục hoặc quỹ tạo sau bản này</b>, khôi phục xong hãy chọn lại hạng mục, quỹ cho các khoản đó. ':''):'<b>Có '+n+' giao dịch ghi, sửa hoặc xóa sau bản này sẽ không được lấy</b>, app quay về đúng lúc lưu bản. ';
   return confirmBox('Khôi phục '+grp(live.length)+' giao dịch?','Bản lưu lúc '+cloudWhen(j.at)+'. Có '+ck.data.accounts.length+' tài khoản, '+ck.data.funds.length+' quỹ'+(last?', giao dịch mới nhất ngày '+fmtD(last):'')+'. '+them+'Trong máy đang có '+grp(liveTx().length)+' giao dịch, tất cả sẽ được thay. App giữ lại một bản dự phòng để hoàn tác. Mã khóa và kết nối Sheet của máy này giữ nguyên.','Khôi phục').then(function(ok){
-   if(!ok)return;return restoreRun(ck,'Đã khôi phục '+grp(live.length)+' giao dịch').then(function(r){if(r)return setSetting('claimNext',{ver:j.ver,moc:g?'':j.moc}).then(function(){return syncNow(false);});});});
+   if(!ok)return;return busy('Đang kiểm tra Sheet…',api({action:'bkList'})).then(function(m){if(m.ver!==j.ver)throw new Error('Sheet vừa có thêm dữ liệu mới. Hãy chọn và xem lại bản sao lưu');return restoreRun(ck,'Đã khôi phục '+grp(live.length)+' giao dịch').then(function(r){if(r)return setSetting('claimNext',{id:uid(),ver:j.ver,moc:g?'':j.moc}).then(function(){return syncNow(false);});});});});
  }).catch(cloudErr);}
 /* Máy này đã có dữ liệu (ví dụ vừa khôi phục từ file): cho làm máy chính mà không lấy bản trên Sheet */
 function cloudTake(){if(!cloudReady())return;var n=liveTx().length;
  if(!n)return toast('Máy này chưa có giao dịch nào. Hãy khôi phục trước',true);
  return busy('Đang xem Sheet…',api({action:'bkList'})).then(function(j){
-  return confirmBox('Dùng dữ liệu của máy này?','Máy này có '+grp(n)+' giao dịch, tab GiaoDich trên Sheet đang có '+grp(j.rows)+' dòng. Từ nay Sheet chỉ nhận dữ liệu từ máy này, các tab tài khoản, hạng mục, quỹ sẽ theo máy này. Máy cũ không gửi lên được nữa. Các bản sao đầy đủ đã lưu vẫn còn.','Dùng máy này').then(function(ok){if(ok)return setSetting('claimNext',{ver:j.ver,moc:'',all:1}).then(function(){return syncNow(false);});});
+  return confirmBox('Dùng dữ liệu của máy này?','Máy này có '+grp(n)+' giao dịch, tab GiaoDich trên Sheet đang có '+grp(j.rows)+' dòng. Từ nay Sheet chỉ nhận dữ liệu từ máy này, các tab tài khoản, hạng mục, quỹ sẽ theo máy này. Máy cũ không gửi lên được nữa. Các bản sao đầy đủ đã lưu vẫn còn.','Dùng máy này').then(function(ok){if(ok)return setSetting('claimNext',{id:uid(),ver:j.ver,moc:'',all:1}).then(function(){return syncNow(false);});});
  }).catch(cloudErr);}
 function syncNow(silent){
  if(syncing||restoring||inArt())return Promise.resolve();
