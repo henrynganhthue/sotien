@@ -1,0 +1,72 @@
+4967:   if(b){var id=b.getAttribute('data-pick'),seq=u.auto[id]==='d'?['d','k','r','x']:['k','r','x'];kind[id]=seq[(seq.indexOf(of(id))+1)%seq.length];var y=$('.modal-box',el).scrollTop;$('#fcr-list',el).innerHTML=body();$('#fcr-head',el).innerHTML=head();$('.modal-box',el).scrollTop=y;return;}
+4968:   if(e.target.closest('[data-m="rare"]')){on=!on;$('#fcr-head',el).innerHTML=head();return;}
+4969:   if(e.target.closest('[data-m="cancel"]')||e.target===el)return el.remove();
+4970:   if(e.target.closest('[data-m="ok"]'))fcSave(pack()).then(function(){el.remove();toast('Đã lưu');},function(){toast('Không lưu được',true);});});
+4971: }
+4972: function fcRaiseForm(){var fs=fcSettings();var ym=fs.raiseYm||fcNextYm();
+4973:  openForm({title:'Tăng lương định kỳ',text:'Tính trên lương '+mil(budget().salary)+' đang đặt ở Ngân sách. Để 0 nếu không tính.',focus:false,fields:[{key:'pct',label:'Mỗi lần tăng (%)',type:'decimal',value:fs.raisePct||''},{key:'every',label:'Bao lâu tăng một 
+      lần',type:'select',value:String(fs.raiseEvery),options:[['1','Mỗi năm'],['2','2 năm'],['3','3 năm'],['5','5 năm']]},{key:'m',label:'Lần tăng tới',type:'select',value:String(Number(ym.slice(5,7))),options:fcMonths(FCM)}
+      ,{key:'y',label:'Năm',type:'select',value:ym.slice(0,4),options:fcYears(ym.slice(0,4))}],
+4974:   onSave:function(v){if(!(v.pct>=0&&v.pct<=50))return toast('Mức tăng từ 0 đến 50%',true),false;var q=v.y+'-'+pad(Number(v.m));if(v.pct>0&&q<fcNextYm()&&q!==fs.raiseYm)return toast('Chọn từ kỳ lương '+ymText(fcNextYm())+' trở đi',true),false;return 
+      fcSave({raisePct:v.pct,raiseEvery:Number(v.every)||1,raiseYm:q});}});}
+4975: function fcInflForm(){openForm({title:'Giá cả tăng mỗi năm',text:'Thiết yếu, linh hoạt và khoản chi lớn sẽ tăng dần theo mức này. Tham khảo: giá tiêu dùng cả nước tăng 3,63% năm 2024 và 3,31% năm 2025. Để 0 nếu không tính.',focus:false,fields:[{key:'pct',label:'Mỗi năm tăng 
+      (%)',type:'decimal',value:fcSettings().inflPct||''}],
+4976:  onSave:function(v){if(!(v.pct>=0&&v.pct<=30))return toast('Mức tăng từ 0 đến 30%',true),false;return fcSave({inflPct:v.pct});}});}
+4977: function fcRetireForm(go){var fs=fcSettings();
+4978:  openForm({title:'Nghỉ hưu',text:'Dùng để tính dự báo tới hết năm nghỉ hưu.',focus:false,fields:[{key:'by',label:'Năm sinh',type:'number',value:fs.birthY||''},{key:'age',label:'Tuổi dự định nghỉ hưu',type:'number',value:fs.retireAge||''}],
+4979:   onSave:function(v){var y=parseYMD(todayStr()).getFullYear(),e=v.by+v.age;if(!(v.by>=1930&&v.by<=y-15&&v.by%1===0))return toast('Nhập năm sinh đủ 4 số',true),false;if(!(v.age>=30&&v.age<=80&&v.age%1===0))return toast('Nhập tuổi nghỉ hưu từ 30 đến 80',true),false;if(e<=y||e>y+50)return 
+      toast('Năm nghỉ hưu là '+e+', cần sau năm nay và trong 50 năm tới',true),false;
+4980:    var p={birthY:v.by,retireAge:v.age};if(go)p.span='retire';return fcSave(p);}});}
+4981: function fcChgForm(id){
+4982:  var fs=fcSettings(),c=fs.changes.filter(function(x){return x.id===id;})[0]||null,b=budget();var ym=c?c.ym:fcNextYm();
+4983:  var its=c?[]:Object.keys(b.items).map(function(k){return [k,catPath(k)+' ('+mil(b.items[k])+')'];});var fl=[];
+4984:  if(its.length)fl.push({key:'cat',label:'Lấy từ hạng mục trong ngân sách',type:'select',value:'',options:[['','Tự nhập']].concat(its)});
+4985:  fl.push({key:'name',label:'Tên khoản chi',value:c?c.name:'',placeholder:'Ví dụ: Học phí'},{key:'before',label:'Mỗi kỳ đang chi',type:'money',value:c?c.before:0},{key:'after',label:'Sau đó mỗi kỳ còn',type:'money',value:c?c.after:0},{key:'m',label:'Bắt đầu 
+      từ',type:'select',value:String(Number(ym.slice(5,7))),options:fcMonths(FCM)},{key:'y',label:'Năm',type:'select',value:ym.slice(0,4),options:fcYears(ym.slice(0,4))});
+4986:  openForm({title:c?'Sửa khoản thay đổi':'Khoản chi sẽ thay đổi',text:'Chỉ nhập khoản đang nằm trong Thiết yếu hoặc Linh hoạt. Để 0 ở ô "còn" nếu sẽ hết hẳn.',focus:false,fields:fl,
+4987:   onSave:function(v){if(!v.name)return toast('Nhập tên khoản chi',true),false;if(v.before===v.after)return toast('Hai mức đang bằng nhau',true),false;if(v.before>b.need+b.flex)return toast('Mức đang chi lớn hơn cả ngân sách',true),false;
+4988:    var q=v.y+'-'+pad(Number(v.m));if(q<fcNextYm()&&!(c&&q===c.ym))return toast('Chọn từ kỳ lương '+ymText(fcNextYm())+' trở đi',true),false;
+4989:    var o={id:c?c.id:uid(),name:v.name,before:v.before,after:v.after,ym:q,cat:c?c.cat:v.cat||''};var l=fcSettings().changes.filter(function(x){return x.id!==o.id;}).concat([o]);return fcSave({changes:l});},
+4990:   onDelete:c?function(){return fcSave({changes:fcSettings().changes.filter(function(x){return x.id!==c.id;})});}:null});
+4991:  var el=$('#layers').lastElementChild,se=el&&el.querySelector('[name="cat"]');if(se)se.addEventListener('change',function(){var k=se.value;if(!k)return;el.querySelector('[name="name"]').value=(catById(k)||{}).name||'';el.querySelector('[name="before"]').value=grp(b.items[k]);});
+4992: }
+4993: /* Thêm khoản chi lớn: chọn mẫu trước, mẫu chỉ điền tên và bao lâu một lần */
+4994: var FCB=[['✈️','Du lịch',1],['📱','Đổi điện thoại',3],['🏠','Sửa nhà',5],['🛍️','Khoản khác',1]];
+4995: function fcBigNew(){
+4996:  var el=document.createElement('div');el.className='modal pull';
+4997:  el.innerHTML='<div class="modal-box"><h3>Thêm khoản chi lớn</h3><p>Khoản không chi hằng tháng nhưng tốn nhiều tiền.</p>'+FCB.map(function(q,i){return '<button class="btn fcwide" data-m="'+i+'">'+q[0]+' '+q[1]+'</button>';}).join('')+'<div class="modal-actions"><span class="sp"></span><button 
+      class="btn ghost" data-m="cancel">Hủy</button></div></div>';
+4998:  $('#layers').appendChild(el);
+4999:  el.addEventListener('click',function(e){var bt=e.target.closest('[data-m]');if(!bt){if(e.target===el)el.remove();return;}el.remove();var q=FCB[bt.getAttribute('data-m')];if(q)fcBigForm('',q===FCB[3]?{name:'',every:1}:{name:q[1],every:q[2]});});
+5000: }
+5001: function fcBigForm(id,pre){
+5002:  var fs=fcSettings(),c=fs.bigs.filter(function(x){return x.id===id;})[0]||null,td=todayStr();
+5003:  var dt=c?c.date||clampDay(Number(c.ym.slice(0,4)),Number(c.ym.slice(5,7)),budget().payDay):'',fu=liveFunds().filter(function(f){return f.kind==='sinking';}),df=c?c.fundId:pre&&pre.fundId!=null?pre.fundId:(fu.filter(function(f){return stripVN(f.name)==='du lich va mua sam lon';})[0]||{}
+      ).id||'';if(!fu.some(function(f){return f.id===df;}))df='';
+5004:  var ev=[1,2,3,4,5,7,10],e0=c?c.every:pre?pre.every:1;if(e0&&ev.indexOf(e0)<0)ev.push(e0);
+5005:  var rl=recList().filter(function(r){return !r.paused&&r.kind==='expense'&&recMonths(r)>=6;}).map(function(r){return esc(r.name);});
+5006:  openForm({title:c?'Sửa khoản chi lớn':'Khoản chi lớn',text:'Chỉ nhập khoản chưa nằm trong Thiết yếu, Linh hoạt và chưa khai ở Khoản định kỳ, để khỏi trừ hai lần.'+(rl.length?' Đã có ở Khoản định kỳ: '+rl.join(', ')+'.':''),focus:false,fields:[
+5007:   {key:'name',label:'Tên khoản chi',value:c?c.name:pre?pre.name:'',placeholder:'Ví dụ: Du lịch hè'},{key:'amount',label:'Số tiền mỗi lần, theo giá hôm nay',type:'money',value:c?c.amount:0},
+5008:   {key:'every',label:'Bao lâu một lần',type:'select',value:String(e0),options:ev.map(function(n){return [String(n),fcBigEvery(n)];}).concat([['0','Chỉ một lần']])},
+5009:   {key:'date',label:'Ngày cần tiền (chưa rõ thì chọn ngày sớm nhất có thể)',type:'date',value:dt},{key:'flex',label:'Nếu tới ngày mà thiếu tiền',type:'select',value:c&&c.flex?'1':'',options:[['','Vẫn phải chi'],['1','Hoãn được']]},
+5010:   {key:'fundId',label:'Lấy tiền từ (quỹ thiếu thì phần còn lại lấy tiền dư)',type:'select',value:df,options:[['','Tiền dư']].concat(fu.map(function(f){return [f.id,f.name];}))}],
+5011:   onSave:function(v){if(!v.name)return toast('Nhập tên khoản chi',true),false;if(!(v.amount>0))return toast('Nhập số tiền',true),false;
+5012:    if(!validYMD(v.date))return toast('Chọn ngày cần tiền',true),false;if(v.date<td&&!(c&&v.date===dt))return toast('Chọn từ hôm nay trở đi',true),false;
+5013:    var o={id:c?c.id:uid(),name:v.name,amount:v.amount,every:Number(v.every)||0,ym:bigYm(v.date),date:v.date,flex:v.flex==='1',fundId:v.fundId||''},l=fcSettings().bigs;l=c?l.map(function(x){return x.id===o.id?o:x;}):l.concat([o]);return fcSave({bigs:l});},
+5014:   onDelete:c?function(){return fcSave({bigs:fcSettings().bigs.filter(function(x){return x.id!==c.id;})});}:null});
+5015: }
+5016: /* Chạm, kéo trên biểu đồ để chọn kỳ */
+5017: (function(){var on=false,x0=0;var go=function(e,snap){var s=e.target.closest&&e.target.closest('.fcsvg');if(!s||!FCV)return false;var r=s.getBoundingClientRect(),g=fcGeo(FCV.F),x=(e.clientX-r.left)/r.width*g.W;var i=g.n<2?0:Math.round((x-g.X(0))/(g.X(g.n-1)-g.X(0))*(g.n-1));if(snap){var bd=10;
+      (FCV.F.gp||[]).forEach(function(l,k){var d=Math.abs(g.X(k)-x);if(l.length&&d<bd){bd=d;i=k;}});}fcPick(i);return true;};
+5018:  document.addEventListener('pointerdown',function(e){x0=e.clientX;on=go(e,1);});document.addEventListener('pointermove',function(e){if(on&&(x0==null||Math.abs(e.clientX-x0)>4)){x0=null;go(e);}});['pointerup','pointercancel'].forEach(function(k){document.addEventListener(k,function(){on=false;}
+      );});})();
+5019: 
+5020: /* ---------- Kế hoạch trả nợ: thẻ và trả trước khoản vay ---------- */
+5021: function loanSim(bal,r,pay,from,prepayAt,prepayAmt,pd){ /* trả đều đến hết; trả trước một lần tại ngày prepayAt */
+5022:  var interest=0,months=0,b=bal,d=from,pre=false;
+5023:  if(!(pay>0))return {interest:Infinity,months:0};
+5024:  for(var i=0;i<600&&b>0;i++){if(!pre&&prepayAt&&d>=prepayAt){b=Math.max(0,b-prepayAmt);pre=true;if(b<=0)break;}var it=Math.round(b*r);if(pay<=it)return {interest:Infinity,months:Infinity};interest+=it;b=Math.max(0,b+it-pay);months++;d=pd?nextMonthDay(d,pd):addMonths(d,1);}
+5025:  return {interest:interest,months:months};
+5026: }
+5027: function feeAt(L,date){var after=validYMD(L.feeUntil||'')&&date>L.feeUntil;return Math.max(0,Number(after?L.feeAfter:L.feePct)||0);} /* feeUntil: ngày cuối còn tính phí cũ */
+
