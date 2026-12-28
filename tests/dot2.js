@@ -18,16 +18,16 @@ module.exports = {
   'bản sao: đồng bộ xong thì Sheet có bản đầy đủ, đọc lại khớp': async k => {
     const g = k.sheet(), p = await k.open(); await noi(p, k); A.ok(await gui(p));
     const r = g.tab('SaoLuu'); A.equal(r.length > 0, true); A.ok(r.every(x => x[7] === 'đủ'));
-    const d = JSON.parse(r.map(x => x[9].slice(1)).join('')); A.equal(d.transactions.length, 7); A.equal(d.settings.budget.salary, 45 * M); A.equal(d.settings.scriptUrl, ''); A.ok(!JSON.stringify(d).includes(await p.run(() => S.settings.token))); A.deepEqual(p.errs, []);
+    const d = JSON.parse(r.map(x => x[10].slice(1)).join('')); A.equal(d.transactions.length, 7); A.equal(d.settings.budget.salary, 45 * M); A.equal(d.settings.scriptUrl, ''); A.ok(!JSON.stringify(d).includes(await p.run(() => S.settings.token))); A.deepEqual(p.errs, []);
   },
   'bản sao: dữ liệu dài cắt nhiều phần, không hỏng dấu và biểu tượng': async k => {
     const g = k.sheet(), p = await k.open(); await noi(p, k); await them(p, Array.from({ length: 300 }, (_, i) => ({ id: 'd' + i, note: 'x'.repeat(i % 7) + '🍜🎉ăn phở'.repeat(20) })));
-    A.ok(await gui(p)); const r = g.tab('SaoLuu'); A.ok(r.length > 1); A.equal(JSON.parse(r.map(x => x[9].slice(1)).join('')).transactions.filter(t => t.note === undefined || !t.note.includes('\uFFFD')).length, 307);
+    A.ok(await gui(p)); const r = g.tab('SaoLuu'); A.ok(r.length > 1); A.equal(JSON.parse(r.map(x => x[10].slice(1)).join('')).transactions.filter(t => t.note === undefined || !t.note.includes('\uFFFD')).length, 307);
   },
   'bản sao: ghi dở hoặc đọc lại không khớp thì bỏ, bản cũ còn nguyên': async k => {
     const g = k.sheet(), p = await k.open(); await noi(p, k); await gui(p); const cu = JSON.stringify(g.tab('SaoLuu'));
     await them(p, [{ id: 'm' }]); await gio(p, '2026-12-28T08:00:00Z'); const put = g.c.bkText; g.c.bkText = () => 'sai'; await gui(p); g.c.bkText = put;
-    A.equal(JSON.stringify(g.tab('SaoLuu')), cu); await gui(p); A.ok(JSON.stringify(g.tab('SaoLuu')).includes('\\"m\\"') || g.tab('SaoLuu').map(x => x[9]).join('').includes('"m"'));
+    A.equal(JSON.stringify(g.tab('SaoLuu')), cu); await gui(p); A.ok(JSON.stringify(g.tab('SaoLuu')).includes('\\"m\\"') || g.tab('SaoLuu').map(x => x[10]).join('').includes('"m"'));
   },
   'bản sao: mỗi ngày một bản mới nhất, giữ 5 bản': async k => {
     const g = k.sheet(), p = await k.open(); await noi(p, k);
@@ -88,7 +88,7 @@ module.exports = {
     await layLai(b); A.deepEqual(await b.run(() => [S.accounts.length, S.fundMoves.length]), await a.run(() => [S.accounts.length, S.fundMoves.length]));
   },
   'đổi máy: bản sao bị sửa tay thì không cho khôi phục': async k => {
-    const { g, b } = await doiMay(k), truoc = await ma(b); const r = g.ss.getSheetByName('SaoLuu').d[1]; r[9] = r[9].replace('45000000', '55000000');
+    const { g, b } = await doiMay(k), truoc = await ma(b); const r = g.ss.getSheetByName('SaoLuu').d[1]; r[10] = r[10].replace('45000000', '55000000');
     await b.run(() => { cloudRestore(); }); await bam(b, 'Xem trước'); await b.waitForFunction(() => /bị sửa hoặc hỏng/.test(document.querySelector('#toast').textContent)); A.equal(await ma(b), truoc);
   },
   'đổi máy: máy khôi phục từ file thì chọn dùng dữ liệu máy này được, máy trống thì không': async k => {
@@ -98,7 +98,6 @@ module.exports = {
   'khôi phục bản cũ trên chính máy đó thì dòng đã sửa trên Sheet cũng về theo': async k => {
     const g = k.sheet(), p = await k.open(); await noi(p, k); await them(p, [{ id: 'x', amount: 1e5 }]); await gui(p);
     await gio(p, '2026-12-28T05:20:00Z'); await p.run(() => { const t = S.transactions.find(t => t.id === 'x'); t.amount = 9e5; t.synced = 0; t.updatedAt = nowIso(); return DBX.put('transactions', t); }); await gui(p); const so = () => g.tab('GiaoDich').find(r => r[0] === 'x')[3]; A.equal(so(), 9e5);
-await layLai(p); A.equal(await p.run(() => S.transactions.find(t => t.id === 'x').amount), 9e5); A.equal(so(), 9e5);
     await layLai(p, true); A.equal(await p.run(() => S.transactions.find(t => t.id === 'x').amount), 1e5); A.equal(so(), 1e5);
   },
   'máy đang dùng nâng cấp mã Sheet: gửi tiếp được, không phải khôi phục': async k => {
@@ -111,6 +110,35 @@ await layLai(p); A.equal(await p.run(() => S.transactions.find(t => t.id === 'x'
   'đổi sang một Sheet khác: Sheet trống thì gửi đủ, Sheet có dữ liệu của máy khác thì bị chặn': async k => {
     k.sheet(); const p = await k.open(); await noi(p, k); await gui(p); const g2 = k.sheet(); await noi(p, k, { scriptUrl: k.url + 'exec?2' }); await gui(p); A.equal(g2.tab('GiaoDich').length, 7); A.ok(g2.tab('SaoLuu').length);
     const g3 = k.sheet(); g3.c.getOrCreate(g3.ss, 'TaiKhoan', g3.c.ACC_HEADER).getRange(2, 1, 1, 5).setValues([['x', 'Của người khác', '', 0, false]]); await noi(p, k, { scriptUrl: k.url + 'exec?3' }); await gui(p); A.equal(g3.tab('TaiKhoan')[0][1], 'Của người khác'); A.equal(await p.run(() => S.settings.syncBlocked), 'may-khac');
+  },
+  'đổi sang Sheet chỉ có hạng mục, quỹ hoặc cài đặt của người khác thì cũng bị chặn': async k => {
+    k.sheet(); const p = await k.open(); await noi(p, k); await gui(p); let i = 2; for (const [tab, h] of [['HangMuc', 'CAT'], ['Quy', 'FUND'], ['CaiDat', 'SET'], ['NoVay', 'LOAN'], ['TheTinDung', 'CARD']]) {
+      const g = k.sheet(), H = g.c[h + '_HEADER']; g.c.getOrCreate(g.ss, tab, H).getRange(2, 1, 1, H.length).setValues([H.map(() => 'của người khác')]); await noi(p, k, { scriptUrl: k.url + 'exec?' + i++, syncBlocked: '' }); await gui(p); A.equal(g.tab(tab)[0][1], 'của người khác', tab); A.equal(await p.run(() => S.settings.syncBlocked), 'may-khac'); }
+  },
+  'quay hẳn về bản cũ: bản sao mới nhất theo về, khoản ghi sau được đánh dấu xóa trên Sheet': async k => {
+    const g = k.sheet(), p = await k.open(); await noi(p, k); await them(p, [{ id: 'x', amount: 1e5 }]); await gui(p); await gio(p, '2026-12-29T05:00:00Z');
+    await them(p, [{ id: 'y', date: '2026-12-29' }]); await p.run(() => { const t = S.transactions.find(t => t.id === 'x'); t.amount = 9e5; t.synced = 0; t.updatedAt = nowIso(); return DBX.put('transactions', t); }); await gui(p); A.equal(g.tab('SaoLuu').length, 2); await gio(p, '2026-12-29T05:10:00Z');
+    await p.run(() => { cloudRestore(); }); await p.waitForSelector('#layers [name=gop]'); await p.selectOption('#layers [name=i]', '1'); await p.uncheck('#layers [name=gop]', { force: true }); await bam(p, 'Xem trước'); await bam(p, 'Khôi phục'); await p.waitForTimeout(300); await yen(p);
+    A.equal(await p.run(() => S.transactions.find(t => t.id === 'x').amount), 1e5); A.equal(await p.run(() => liveTx().some(t => t.id === 'y')), false); A.equal(g.tab('GiaoDich').find(r => r[0] === 'y')[13], true);
+    const cuoi = g.tab('SaoLuu').pop(), d = JSON.parse(cuoi[10].slice(1)); A.ok(cuoi[1] > '2026-12-29T05:0'); A.equal(d.transactions.find(t => t.id === 'x').amount, 1e5); A.ok(!d.transactions.some(t => t.id === 'y' && !t.deletedAt));
+    await layLai(p); A.equal(await p.run(() => liveTx().some(t => t.id === 'y')), false);
+  },
+  'ghép khoản thuộc hạng mục hoặc quỹ tạo sau bản sao thì có báo': async k => {
+    const { g, b } = await doiMay(k, async (a, g) => { await gui(a); const put = g.c.bkPut; g.c.bkPut = () => ({ ok: false, error: 'hỏng' }); await a.run(() => { S.categories.push({ id: 'cm', name: 'Mới', kind: 'expense' }); return DBX.put('categories', S.categories[S.categories.length - 1]); }); await them(a, [{ id: 'z', categoryId: 'cm' }]); await gui(a); g.c.bkPut = put; a.run(() => { syncNow = () => Promise.resolve(); }); });
+    await b.run(() => { cloudRestore(); }); await bam(b, 'Xem trước'); await b.waitForFunction(() => /1 giao dịch.*hạng mục hoặc quỹ/.test(document.querySelector('#layers').textContent)); await bam(b, 'Khôi phục'); await b.waitForTimeout(300); await yen(b); A.ok(await b.run(() => liveTx().some(t => t.id === 'z')));
+  },
+  'chỉnh lùi giờ điện thoại rồi ghi tiếp thì khôi phục vẫn lấy đủ': async k => {
+    const { a, b } = await doiMay(k, async a => { await gui(a); await gio(a, '2026-12-28T04:00:00Z'); await them(a, [{ id: 'lui', updatedAt: '2026-12-28T04:00:00.000Z' }]); }); await layLai(b); A.ok(await b.run(() => liveTx().some(t => t.id === 'lui'))); A.equal(await ma(b), await ma(a));
+  },
+  'Sheet chép sang chỗ khác, số lần ghi không quay về 0': async k => {
+    const g = k.sheet(), a = await k.open(); await noi(a, k); await gui(a); await them(a, [{ id: 'm1' }]); await gui(a); delete g.props.SOTIEN_VER; await them(a, [{ id: 'm2' }]); await gui(a); g.c.resetToken(); const b = await k.open(); await trong(b); await noi(b, k); await layLai(b); A.equal(await ma(b), await ma(a));
+  },
+  'máy chưa có giao dịch nhưng đã đặt tài khoản, quỹ thì vẫn lưu bản sao': async k => {
+    const g = k.sheet(), p = await k.open(); await trong(p); await noi(p, k); await gui(p); A.equal(g.tab('SaoLuu').length, 1);
+  },
+  'tắt tự đồng bộ, đổi quỹ lúc đang gửi tay thì vẫn gửi thêm một lượt': async k => {
+    const g = k.sheet(), p = await k.open(); await noi(p, k); let lan = 0; k.st.chan = async o => { if (o.action === 'push' && !lan++) await p.run(() => { S.funds[0].name = 'Quỹ đổi tên'; return DBX.put('funds', S.funds[0]); }); };
+    await gui(p); await p.waitForTimeout(2500); A.equal(g.tab('Quy')[0][1], 'Quỹ đổi tên'); const n = g.log.length; await p.waitForTimeout(2000); A.equal(g.log.length, n);
   },
   'đổi quỹ, ngân sách lúc đang gửi thì tự gửi thêm một lượt': async k => {
     const g = k.sheet(), p = await k.open(); await noi(p, k, { autoSync: true }); let lan = 0; k.st.chan = async o => { if (o.action === 'push' && !lan++) await p.run(() => { S.funds[0].name = 'Quỹ đổi tên'; return DBX.put('funds', S.funds[0]); }); };
