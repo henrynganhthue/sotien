@@ -1,0 +1,37 @@
+diff --git a/Code.gs b/Code.gs
+index 71818b9..a405d19 100644
+--- a/Code.gs
++++ b/Code.gs
+@@ -342,3 +342,3 @@ function bkGet(ss, body) {
+   if (!b) return { ok: false, error: 'Bản sao lưu này không còn trên Sheet' };
+-  return { ok: true, ver: ver(), at: b.at, moc: b.moc, sum: b.sum, data: bkText(a.sh, b), newer: newerThan(ss, b.moc) };
++  return { ok: true, ver: ver(), mine: prop('SOTIEN_DEV') === body.dev, at: b.at, moc: b.moc, sum: b.sum, data: bkText(a.sh, b), newer: newerThan(ss, b.moc) };
+ }
+
+
+===== index.html (phần app) =====
+diff --git a/index.html b/index.html
+index 42e5d02..626b90b 100644
+--- a/index.html
++++ b/index.html
+@@ -742 +742 @@ function bkGet(ss, body) {
+@@ -1457 +1457 @@ function subSync(){
+-  (s.syncBlocked?'<div class="notice col"><b>Máy này chưa được gửi lên Sheet</b><span>'+(s.syncBlocked==='doi'?'Máy cũ vừa gửi thêm dữ liệu. Hãy xem lại bản sao lưu mới nhất.':'Sheet đang giữ dữ liệu của máy khác. Khôi phục từ Sheet để dùng tiếp trên máy này.')+'</span><div class="btnrow"><button class="btn primary sm" data-act="cloud-restore">Khôi phục từ Sheet</button><button class="btn sm" data-act="cloud-take">Dùng dữ liệu máy này</button></div></div>':'')+
++  (s.syncBlocked?'<div class="notice col"><b>Máy này chưa được gửi lên Sheet</b><span>'+(s.syncBlocked==='doi'?'Lần khôi phục trước chưa xong, hoặc Sheet vừa có thêm dữ liệu. Hãy xem lại bản sao lưu mới nhất rồi khôi phục.':'Sheet đang giữ dữ liệu của máy khác. Khôi phục từ Sheet để dùng tiếp trên máy này.')+'</span><div class="btnrow"><button class="btn primary sm" data-act="cloud-restore">Khôi phục từ Sheet</button><button class="btn sm" data-act="cloud-take">Dùng dữ liệu máy này</button></div></div>':'')+
+@@ -2227,0 +2228 @@ function syncReady2(c){
++ if(c&&c.lech){var le=new Error(c.lech);le.code='doi';return Promise.reject(le);} /* Sheet đổi giữa chừng: đứng yên tới khi anh xem lại bản sao hoặc chọn dùng dữ liệu máy này */
+@@ -2235 +2236 @@ function syncReady2(c){
+- }).then(function(){return setSetting('claimNext','');},function(e){if(e.code==='doi')return setSetting('claimNext','').then(function(){throw e;});throw e;});
++ }).then(function(){return setSetting('claimNext','');},function(e){if(e.code==='doi')return setSetting('claimNext',Object.assign({},c,{lech:e.message})).then(function(){throw e;});throw e;});
+@@ -2282 +2283,5 @@ function cloudLoad(b,gop){
+-   if(!ok)return;return busy('Đang kiểm tra Sheet…',api({action:'bkList'})).then(function(m){if(m.ver!==j.ver)throw new Error('Sheet vừa có thêm dữ liệu mới. Hãy chọn và xem lại bản sao lưu');return restoreRun(ck,'Đã khôi phục '+grp(live.length)+' giao dịch').then(function(r){if(r)return setSetting('claimNext',{id:uid(),ver:j.ver,moc:g?'':j.moc}).then(function(){return syncNow(false);});});});});
++   if(!ok)return;var c={id:uid(),ver:j.ver,moc:g?'':j.moc};
++   /* Nhận làm máy chính trước, Sheet từ chối nếu vừa có gì mới, lúc đó dữ liệu trong máy chưa bị đụng tới. Sau đó mới thay dữ liệu.
++      Máy chưa phải máy chính thì ghi trước dấu chặn: lỡ tắt app giữa chừng cũng không gửi dữ liệu cũ của máy này lên. Khôi phục xong dấu này mới được bỏ */
++   return busy('Đang kiểm tra Sheet…',(j.mine?Promise.resolve():setSetting('claimNext',Object.assign({lech:'Lần khôi phục trước chưa xong. Hãy khôi phục lại từ Google Sheets'},c))).then(function(){return api({action:'claim',id:c.id,ver:c.ver,moc:''});}).catch(function(e){if(e.code==='doi'&&!j.mine)return setSetting('claimNext','').then(function(){throw e;});throw e;})).then(function(){
++    ck.claim=c;return restoreRun(ck,'Đã khôi phục '+grp(live.length)+' giao dịch');}).then(function(r){if(r)return syncNow(false);});});
+@@ -4043,2 +4048,2 @@ function restoreRun(ck,msg){
+- var st=ck.settings,set=[],del=['claimNext','cloudSig','cloudCfg'],val=function(k){return st[k]!=null&&st[k]!==''&&st[k]!==false;};
+- BK_SET.forEach(function(k){if(val(k))set.push({key:k,value:st[k]});else del.push(k);});if(val('lastAccount'))set.push({key:'lastAccount',value:st.lastAccount});
++ var st=ck.settings,set=[],del=(ck.claim?[]:['claimNext']).concat('cloudSig','cloudCfg'),val=function(k){return st[k]!=null&&st[k]!==''&&st[k]!==false;};
++ if(ck.claim)set.push({key:'claimNext',value:ck.claim});BK_SET.forEach(function(k){if(val(k))set.push({key:k,value:st[k]});else del.push(k);});if(val('lastAccount'))set.push({key:'lastAccount',value:st.lastAccount});

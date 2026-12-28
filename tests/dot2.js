@@ -70,9 +70,15 @@ module.exports = {
   'đổi máy: máy cũ không gửi đè lên được nữa': async k => {
     const { g, a, b } = await doiMay(k); await layLai(b); await a.run(t => setSetting('token', t), g.props.SOTIEN_TOKEN); await them(a, [{ id: 'cu' }]); await gui(a); A.ok(!g.tab('GiaoDich').some(r => r[0] === 'cu')); A.equal(await a.run(() => S.settings.syncBlocked), 'may-khac');
   },
-  'đổi máy: máy cũ gửi thêm giữa lúc xem và lúc khôi phục thì chưa nhận làm máy chính': async k => {
-    const { g, a, b } = await doiMay(k); k.st.chan = async o => { if (o.action === 'claim') g.props.SOTIEN_VER = String(Number(g.props.SOTIEN_VER) + 1); };
-    await layLai(b); A.equal(await b.run(() => S.settings.syncBlocked), 'doi'); A.equal(g.props.SOTIEN_DEV, await a.run(() => S.settings.syncDev)); k.st.chan = null; await layLai(b); A.equal(await b.run(() => S.settings.syncBlocked || ''), '');
+  'đổi máy: máy cũ gửi thêm giữa lúc xem và lúc khôi phục thì dừng, dữ liệu trong máy còn nguyên': async k => {
+    const { g, a, b } = await doiMay(k); await them(b, [{ id: 'rieng' }]); k.st.chan = async o => { if (o.action === 'claim') g.props.SOTIEN_VER = String(Number(g.props.SOTIEN_VER) + 1); };
+    await layLai(b); A.match(await chu(b), /vừa có thêm/); A.equal(await ma(b), 'rieng'); A.equal(g.props.SOTIEN_DEV, await a.run(() => S.settings.syncDev)); k.st.chan = null; const s0 = JSON.stringify(g.tab('GiaoDich')); await gui(b); A.equal(await b.run(() => S.settings.syncBlocked), 'may-khac'); A.equal(JSON.stringify(g.tab('GiaoDich')), s0);
+    await layLai(b); A.equal(await b.run(() => S.settings.syncBlocked || ''), ''); A.equal(await ma(b), await ma(a));
+  },
+  'đổi máy: tắt app hoặc lỗi lúc đang thay dữ liệu thì máy mới không gửi dữ liệu dở lên': async k => {
+    const { g, a, b } = await doiMay(k); await them(b, [{ id: 'rieng' }]); await b.run(() => { window.__ra = DBX.replaceAll; DBX.replaceAll = () => Promise.reject(new Error('thử')); }); const s0 = JSON.stringify(['GiaoDich', 'TaiKhoan', 'Quy'].map(t => g.tab(t)));
+    await layLai(b); A.equal(await ma(b), 'rieng'); await b.reload(); await b.waitForFunction(() => window.__e('!!S.settings.scriptUrl')); await gui(b); A.equal(JSON.stringify(['GiaoDich', 'TaiKhoan', 'Quy'].map(t => g.tab(t))), s0); A.equal(await b.run(() => S.settings.syncBlocked), 'doi');
+    await layLai(b); A.equal(await b.run(() => S.settings.syncBlocked || ''), ''); A.equal(await ma(b), await ma(a));
   },
   'đổi máy: khoản thêm, sửa, xóa sau bản sao đều về đủ, Sheet không bị ghi lùi': async k => {
     const { g, a, b } = await doiMay(k, async a => {
@@ -136,6 +142,9 @@ module.exports = {
   'Sheet có thêm khoản mới giữa lúc xem trước và lúc bấm khôi phục thì dừng, không thay dữ liệu': async k => {
     const g = k.sheet(), p = await k.open(); await noi(p, k); await gui(p); await p.run(() => { cloudRestore(); }); await bam(p, 'Xem trước'); await p.waitForFunction(() => [...document.querySelectorAll('#layers button')].some(b => b.textContent.trim() === 'Khôi phục'));
     await them(p, [{ id: 'Y' }]); await gui(p); await bam(p, 'Khôi phục'); await p.waitForTimeout(400); await yen(p); A.ok(await p.run(() => liveTx().some(t => t.id === 'Y'))); A.match(await chu(p), /vừa có thêm/);
+  },
+  'máy chính khôi phục mà Sheet đổi ngay lúc đó thì dừng, đồng bộ vẫn chạy bình thường': async k => {
+    const g = k.sheet(), p = await k.open(); await noi(p, k); await gui(p); let lan = 1; k.st.chan = async o => { if (o.action === 'claim' && lan-- > 0) g.props.SOTIEN_VER = String(Number(g.props.SOTIEN_VER) + 1); }; const m = await ma(p); await layLai(p); A.match(await chu(p), /vừa có thêm/); A.equal(await ma(p), m); await them(p, [{ id: 'sau' }]); await gui(p); A.ok(g.tab('GiaoDich').some(r => r[0] === 'sau')); await layLai(p); A.equal(await p.run(() => S.settings.syncBlocked || ''), '');
   },
   'nhận làm máy chính mà mất trả lời thì gửi lại vẫn được': async k => {
     const { g, b } = await doiMay(k); let mat = 1; k.st.mat = o => o.action === 'claim' && mat-- > 0; await b.run(() => { const s = window.setTimeout; window.setTimeout = (f, t) => s(f, t > 1000 ? 10 : t); }); await layLai(b); if (await b.run(() => !!S.settings.claimNext)) await gui(b); A.equal(await b.run(() => S.settings.syncBlocked || ''), ''); A.equal(g.props.SOTIEN_DEV, await b.run(() => S.settings.syncDev)); A.ok(g.log.filter(x => x === 'claim').length > 1);

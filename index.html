@@ -739,7 +739,7 @@ function bkGet(ss, body) {
   var a = bkAll(ss);
   var b = a.list.filter(function (x) { return x.full && x.id === body.id; })[0];
   if (!b) return { ok: false, error: 'Bản sao lưu này không còn trên Sheet' };
-  return { ok: true, ver: ver(), at: b.at, moc: b.moc, sum: b.sum, data: bkText(a.sh, b), newer: newerThan(ss, b.moc) };
+  return { ok: true, ver: ver(), mine: prop('SOTIEN_DEV') === body.dev, at: b.at, moc: b.moc, sum: b.sum, data: bkText(a.sh, b), newer: newerThan(ss, b.moc) };
 }
 
 /* ---------- App gửi dữ liệu lên (push) ---------- */
@@ -1454,7 +1454,7 @@ function subSync(){
   '<div class="btnrow"><button class="btn" data-act="sync-save">Lưu</button><button class="btn" data-act="sync-test">Kiểm tra kết nối</button></div>'+
   '<button class="btn primary" data-act="sync-now"'+(s.scriptUrl?'':' disabled')+'>Đồng bộ ngay'+(pend?' ('+pend+' chờ gửi)':'')+'</button>'+
   '<p class="status" id="sync-status">'+(s.lastSync?'Lần đồng bộ cuối: '+new Date(s.lastSync).toLocaleString('vi-VN'):'Chưa đồng bộ lần nào.')+'</p>'+
-  (s.syncBlocked?'<div class="notice col"><b>Máy này chưa được gửi lên Sheet</b><span>'+(s.syncBlocked==='doi'?'Máy cũ vừa gửi thêm dữ liệu. Hãy xem lại bản sao lưu mới nhất.':'Sheet đang giữ dữ liệu của máy khác. Khôi phục từ Sheet để dùng tiếp trên máy này.')+'</span><div class="btnrow"><button class="btn primary sm" data-act="cloud-restore">Khôi phục từ Sheet</button><button class="btn sm" data-act="cloud-take">Dùng dữ liệu máy này</button></div></div>':'')+
+  (s.syncBlocked?'<div class="notice col"><b>Máy này chưa được gửi lên Sheet</b><span>'+(s.syncBlocked==='doi'?'Lần khôi phục trước chưa xong, hoặc Sheet vừa có thêm dữ liệu. Hãy xem lại bản sao lưu mới nhất rồi khôi phục.':'Sheet đang giữ dữ liệu của máy khác. Khôi phục từ Sheet để dùng tiếp trên máy này.')+'</span><div class="btnrow"><button class="btn primary sm" data-act="cloud-restore">Khôi phục từ Sheet</button><button class="btn sm" data-act="cloud-take">Dùng dữ liệu máy này</button></div></div>':'')+
   '<h2>Bản sao đầy đủ</h2><div class="card"><button class="row" data-act="cloud-save"><span class="row-ic">☁️</span><span class="row-main"><span>Lưu bản sao lên Sheet ngay</span><small>'+(s.lastCloud?'Lần gần nhất: '+cloudWhen(s.lastCloud):'Chưa có bản nào từ máy này')+'</small></span><span class="chev">›</span></button><button class="row" data-act="cloud-restore"><span class="row-ic">📥</span><span class="row-main"><span>Khôi phục từ Google Sheets</span><small>Dùng khi đổi máy hoặc cài lại app</small></span><span class="chev">›</span></button></div>'+
   '<p class="hint">Mỗi lần đồng bộ, app tự lưu một bản nếu có gì mới. Sheet giữ 5 bản, mỗi ngày một bản mới nhất. Bản này có cả lương và khoản vay, đừng chia sẻ Sheet cho người khác.</p>'+
   '<h2>Mã Apps Script</h2><p class="hint">'+(s.lastSync&&!(s.gsVer>=2)?'<b>Sheet đang dùng mã cũ, chưa lưu được bản sao đầy đủ.</b> Trên máy tính, mở Sheet → Tiện ích mở rộng → Apps Script, xóa mã cũ, dán mã này, bấm Lưu. Rồi Triển khai → Quản lý triển khai → biểu tượng bút → Phiên bản: Mới → Triển khai. URL giữ nguyên.':'Dán mã này vào Google Sheet của anh theo các bước trong Hướng dẫn.')+'</p><div class="btnrow"><button class="btn" data-act="copy-gs">Sao chép mã Apps Script</button></div><details style="margin-top:10px"><summary style="font-size:14px;color:var(--ink2)">Xem mã</summary><pre class="code">'+esc(GS_CODE)+'</pre></details>';
@@ -2225,6 +2225,7 @@ function syncReady(){
  return syncReady2(c);
 }
 function syncReady2(c){
+ if(c&&c.lech){var le=new Error(c.lech);le.code='doi';return Promise.reject(le);} /* Sheet đổi giữa chừng: đứng yên tới khi anh xem lại bản sao hoặc chọn dùng dữ liệu máy này */
  var p=S.settings.lastSync&&!sheetMoved()&&!c?Promise.resolve():api({action:'ping'}).then(function(j){if(!j.gs)throw new Error('Sheet đang dùng mã Apps Script cũ. Hãy dán mã mới rồi triển khai lại (xem phần Mã Apps Script)');});
  if(!c)return p;
  return p.then(function(){return api({action:'claim',id:c.id,ver:c.ver,moc:c.moc==null?'':c.moc});}).then(function(j){
@@ -2232,7 +2233,7 @@ function syncReady2(c){
   var l=S.transactions.filter(function(t){return t.synced&&(c.all||h[t.id]);});l.forEach(function(t){t.synced=0;}); /* chọn quay về đúng bản cũ: gửi lại các dòng mới hơn trên Sheet cho khớp với app */
   (j.newer||[]).forEach(function(x){if(x.deleted||co[x.id])return;var t=cloudTx(x,S.accounts);if(!t)return;t.deletedAt=t.updatedAt=nowIso();t.synced=0;S.transactions.push(t);l.push(t);}); /* khoản ghi sau bản đó: đánh dấu đã xóa để Sheet cũng bỏ ra */
   return DBX.bulkPut('transactions',l);
- }).then(function(){return setSetting('claimNext','');},function(e){if(e.code==='doi')return setSetting('claimNext','').then(function(){throw e;});throw e;});
+ }).then(function(){return setSetting('claimNext','');},function(e){if(e.code==='doi')return setSetting('claimNext',Object.assign({},c,{lech:e.message})).then(function(){throw e;});throw e;});
 }
 /* Tự lưu bản sao nhiều nhất mỗi giờ một lần, riêng khi đổi tài khoản, hạng mục, quỹ, cài đặt thì lưu ngay. Giao dịch ghi sau bản sao thì lúc khôi phục lấy thêm từ tab GiaoDich.
    Sheet giữ bản mới nhất của mỗi ngày */
@@ -2279,7 +2280,11 @@ function cloudLoad(b,gop){
   var live=ck.data.transactions.filter(function(t){return !t.deletedAt;}),last=live.reduce(function(m,t){return t.date>m?t.date:m;},'');
   var them=!n?'':g?(g.ok?'Đã gồm '+g.ok+' giao dịch ghi, sửa hoặc xóa sau bản này. ':'')+(g.bad?'<b>Có '+g.bad+' giao dịch sau bản này không lấy được</b>, hãy xem tab GiaoDich và ghi lại. ':'')+(g.thieu?'<b>Có '+g.thieu+' giao dịch thuộc hạng mục hoặc quỹ tạo sau bản này</b>, khôi phục xong hãy chọn lại hạng mục, quỹ cho các khoản đó. ':''):'<b>Có '+n+' giao dịch ghi, sửa hoặc xóa sau bản này sẽ không được lấy</b>, app quay về đúng lúc lưu bản. ';
   return confirmBox('Khôi phục '+grp(live.length)+' giao dịch?','Bản lưu lúc '+cloudWhen(j.at)+'. Có '+ck.data.accounts.length+' tài khoản, '+ck.data.funds.length+' quỹ'+(last?', giao dịch mới nhất ngày '+fmtD(last):'')+'. '+them+'Trong máy đang có '+grp(liveTx().length)+' giao dịch, tất cả sẽ được thay. App giữ lại một bản dự phòng để hoàn tác. Mã khóa và kết nối Sheet của máy này giữ nguyên.','Khôi phục').then(function(ok){
-   if(!ok)return;return busy('Đang kiểm tra Sheet…',api({action:'bkList'})).then(function(m){if(m.ver!==j.ver)throw new Error('Sheet vừa có thêm dữ liệu mới. Hãy chọn và xem lại bản sao lưu');return restoreRun(ck,'Đã khôi phục '+grp(live.length)+' giao dịch').then(function(r){if(r)return setSetting('claimNext',{id:uid(),ver:j.ver,moc:g?'':j.moc}).then(function(){return syncNow(false);});});});});
+   if(!ok)return;var c={id:uid(),ver:j.ver,moc:g?'':j.moc};
+   /* Nhận làm máy chính trước, Sheet từ chối nếu vừa có gì mới, lúc đó dữ liệu trong máy chưa bị đụng tới. Sau đó mới thay dữ liệu.
+      Máy chưa phải máy chính thì ghi trước dấu chặn: lỡ tắt app giữa chừng cũng không gửi dữ liệu cũ của máy này lên. Khôi phục xong dấu này mới được bỏ */
+   return busy('Đang kiểm tra Sheet…',(j.mine?Promise.resolve():setSetting('claimNext',Object.assign({lech:'Lần khôi phục trước chưa xong. Hãy khôi phục lại từ Google Sheets'},c))).then(function(){return api({action:'claim',id:c.id,ver:c.ver,moc:''});}).catch(function(e){if(e.code==='doi'&&!j.mine)return setSetting('claimNext','').then(function(){throw e;});throw e;})).then(function(){
+    ck.claim=c;return restoreRun(ck,'Đã khôi phục '+grp(live.length)+' giao dịch');}).then(function(r){if(r)return syncNow(false);});});
  }).catch(cloudErr);}
 /* Máy này đã có dữ liệu (ví dụ vừa khôi phục từ file): cho làm máy chính mà không lấy bản trên Sheet */
 function cloudTake(){if(!cloudReady())return;var n=liveTx().length;
@@ -4040,8 +4045,8 @@ function restoreRun(ck,msg){
  var man=document.createElement('div');man.className='modal';man.innerHTML='<div class="modal-box"><h3>Đang khôi phục…</h3><p>Chờ một chút, đừng tắt app.</p></div>';$('#layers').appendChild(man); /* che màn hình để không ghi thêm khoản nào lúc đang thay dữ liệu */
  var lau=setTimeout(function(){var q=man.querySelector('p');if(q)q.textContent='Lâu hơn bình thường. Nếu vẫn đứng yên thì tắt app rồi mở lại, dữ liệu cũ hoặc mới đều còn đủ.';},20000);
  var bk=null,cu=null,xong=function(){restoring=false;clearTimeout(lau);man.remove();};
- var st=ck.settings,set=[],del=['claimNext','cloudSig','cloudCfg'],val=function(k){return st[k]!=null&&st[k]!==''&&st[k]!==false;};
- BK_SET.forEach(function(k){if(val(k))set.push({key:k,value:st[k]});else del.push(k);});if(val('lastAccount'))set.push({key:'lastAccount',value:st.lastAccount});
+ var st=ck.settings,set=[],del=(ck.claim?[]:['claimNext']).concat('cloudSig','cloudCfg'),val=function(k){return st[k]!=null&&st[k]!==''&&st[k]!==false;};
+ if(ck.claim)set.push({key:'claimNext',value:ck.claim});BK_SET.forEach(function(k){if(val(k))set.push({key:k,value:st[k]});else del.push(k);});if(val('lastAccount'))set.push({key:'lastAccount',value:st.lastAccount});
  var laUrl=false,noi=function(cd){laUrl=val('scriptUrl')&&!cd.scriptUrl;if(laUrl){set.push({key:'scriptUrl',value:st.scriptUrl});if(st.autoSync)set.push({key:'autoSync',value:true});}
   if(ck.boUrl&&cd.scriptUrl===ck.boUrl)del.push('scriptUrl','autoSync'); /* URL do file mang vào thì hoàn tác cũng bỏ ra; URL anh tự nhập sau đó thì giữ */
   if(ck.at&&!(cd.lastBackup>=ck.at))set.push({key:'lastBackup',value:ck.at});}; /* vừa khôi phục từ file thì coi như file đó là lần sao lưu gần nhất */

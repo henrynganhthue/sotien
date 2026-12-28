@@ -340,7 +340,7 @@ function bkGet(ss, body) {
   var a = bkAll(ss);
   var b = a.list.filter(function (x) { return x.full && x.id === body.id; })[0];
   if (!b) return { ok: false, error: 'Bản sao lưu này không còn trên Sheet' };
-  return { ok: true, ver: ver(), at: b.at, moc: b.moc, sum: b.sum, data: bkText(a.sh, b), newer: newerThan(ss, b.moc) };
+  return { ok: true, ver: ver(), mine: prop('SOTIEN_DEV') === body.dev, at: b.at, moc: b.moc, sum: b.sum, data: bkText(a.sh, b), newer: newerThan(ss, b.moc) };
 }
 
 /* ---------- App gửi dữ liệu lên (push) ---------- */
