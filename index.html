@@ -396,7 +396,7 @@ button.hcard:active{opacity:1;transform:scale(.985)}
 <script>
 (function(){
 'use strict';
-var APP_VERSION='2.39.1';
+var APP_VERSION='2.39.2';
 var GS_CODE=`/**
  * SỔ TIỀN – mã Apps Script đồng bộ app với Google Sheets
  *
@@ -1327,7 +1327,7 @@ function subGuide(){
   '<h3>5zp. Bản 2.36</h3><p><b>Chia lương, Chia thưởng</b> điền sẵn theo cách tính của Dự báo, dùng số tiền thật đang có. Khoản tới hạn trong kỳ mà quỹ chưa đủ thì điền cả phần Dự báo định lấy thẳng từ lương. Phần thưởng chưa nhận thì chưa tính, chờ tới khi ghi thưởng. Quỹ nào đã nạp trong kỳ thì chỉ điền phần còn thiếu.</p>'+
   '<h3>5zq. Bản 2.37</h3><p><b>Ghi giao dịch</b>: có thêm một hàng 3 hạng mục hay dùng nhất trong 3 tháng gần đây, ngoài các nút đã ghim. Bàn phím số thấp hơn, phím 0 ở góc trái, 000 ở giữa. <b>Vợ</b> gộp chung vào Còn lại, cả mức ngân sách lẫn số đã chi; chạm Còn lại ở Trang chủ rồi chạm Vợ để xem riêng. Tài khoản vàng có hình thỏi vàng.</p>'+
   '<h3>5zr. Bản 2.38</h3><p><b>Dự báo dòng tiền</b>: khung từ nay tới ngày lương có thêm chỗ bấm Xem cách tính dưới dòng Tiền các tài khoản, ngoài quỹ, ghi số dư từng tài khoản và tiền trong từng quỹ. Cách tính ước tính quẹt thẻ ghi rõ đang tính trên bao nhiêu tiền dự tính còn chi. <b>Trang chủ</b>: thanh Thiết yếu có vạch hôm nay; dòng Trả nợ vay đã ẩn, xem ở Khác → Ngân sách kỳ lương.</p>'+
-  '<h3>5zs. Bản 2.39</h3><p><b>Lương hưu</b> (Khác → Lương hưu, hoặc Dự báo → Nghỉ hưu): nhập tháng sinh, tuổi định nghỉ làm và quá trình đóng bảo hiểm xã hội trong VssID, app ước tính lương hưu theo giá hôm nay, kèm khoảng thấp đến cao, và số tiền cần để dành mỗi tháng. Thêm được vợ hoặc chồng. Lương nhập theo mức gross có đóng bảo hiểm, cao hơn mức tối đa thì app tự tính theo mức tối đa của từng năm. Chỉ tính cho lương doanh nghiệp. <b>Dự báo dòng tiền</b>: khai xong thì có nút Tới 85, tính tiếp sau khi nghỉ làm, gồm cả lương hưu.</p>'+
+  '<h3>5zs. Bản 2.39</h3><p><b>Lương hưu</b> (Khác → Lương hưu, hoặc Dự báo → Nghỉ hưu): nhập tháng sinh, tuổi định nghỉ làm và quá trình đóng bảo hiểm xã hội trong VssID (dán được cả quá trình một lần), app ước tính lương hưu theo giá hôm nay, kèm khoảng thấp đến cao, và số tiền cần để dành mỗi tháng. Thêm được vợ hoặc chồng. Lương nhập theo mức gross có đóng bảo hiểm, cao hơn mức tối đa thì app tự tính theo mức tối đa của từng năm. Chỉ tính cho lương doanh nghiệp. <b>Dự báo dòng tiền</b>: khai xong thì có nút Tới 85, tính tiếp sau khi nghỉ làm, gồm cả lương hưu.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -4163,9 +4163,9 @@ function penP(){var C=penSet();return UI.penWho==='b'?C.b:C.a;}
 function subPenHist(){
  var P=penP(),k=UI.penWho==='b'?'b':'a',hd=subHeader('Quá trình đóng','Lương hưu','pension');if(!P)return hd+'<p class="empty">Chưa nhập thông tin.</p>';
  var m=function(v,l){return '<button data-act="pen-mode" data-v="'+v+'" class="'+(P.mode===v?'on':'')+'" aria-pressed="'+(P.mode===v)+'">'+l+'</button>';},body;
- if(P.mode==='q')body='<p class="hint">Chưa có đủ số liệu thì nhập nhanh, app coi như lương đóng tăng đều từ lúc đầu tới nay, tháng nào cao hơn mức tối đa thì tính bằng mức tối đa. Kết quả sẽ kém sát hơn.</p><div class="card menu">'+penRow('pen-quick','📅','Bắt đầu đóng',P.st?'':'Chưa nhập',P.st?ymT(P.st):'')+penRow('pen-quick','💵','Lương đóng lúc đầu',P.w0?'':'Chưa nhập',P.w0?mil(P.w0):'')+penRow('pen-quick','⏸️','Số tháng bị ngắt, không đóng','',String(P.gap))+penRow('pen-info','💼','Lương đóng hiện nay',P.w?'':'Chưa nhập',P.w?mil(P.w):'',' data-k="'+k+'"')+'</div>';
- else{var g=[],n=0;P.segs.forEach(function(s,i){var e=s.t||ymNow();n+=Math.max(0,ymDiff(s.f,e)+1);g.push(penRow('pen-seg','',ymT(s.f)+' – '+(s.t?ymT(s.t):'nay'),penYm(Math.max(0,ymDiff(s.f,e)+1))+(s.w>penCapAt(s.f)?', có tháng tính theo mức tối đa':''),mil(s.w),' data-n="'+i+'"'));});
-  body='<p class="hint">Nhập theo mục quá trình tham gia trong VssID. Mỗi lần đổi lương đóng là một dòng. Tháng không đóng thì bỏ trống giữa hai dòng.</p><div class="card menu pens">'+g.join('')+penRow('pen-seg','➕','Thêm giai đoạn',P.segs.length?'Tổng đã nhập '+penYm(n):'Bắt đầu từ lần đóng đầu tiên','',' data-n="-1"')+'</div>'+(P.w>0?'':'<p class="hint">Lương đóng hiện nay đang để 0, nên app coi như từ nay không đóng tiếp.</p>');}
+ if(P.mode==='q')body='<p class="hint">Chưa có đủ số liệu thì nhập nhanh, app coi như lương đóng tăng đều từ lúc đầu tới nay, tháng nào cao hơn mức tối đa thì tính bằng mức tối đa. Kết quả sẽ kém sát hơn.</p><div class="card menu">'+penRow('pen-quick','📅','Bắt đầu đóng',P.st?'':'Chưa nhập',P.st?ymT(P.st):'')+penRow('pen-quick','💵','Lương đóng lúc đầu',P.w0?'':'Chưa nhập',P.w0?mil(P.w0):'')+penRow('pen-quick','⏸️','Số tháng bị ngắt, không đóng','',String(P.gap))+penRow('pen-info','💼','Lương đóng hiện nay',P.w?'':'Chưa nhập',P.w?mil(P.w):'',' data-k="'+k+'"')+'</div><div class="card menu">'+penRow('pen-paste','📋','Dán nhiều giai đoạn','Có đủ số liệu trong VssID thì dán cả quá trình đóng một lần')+'</div>';
+ else{var g=[],n=0;P.segs.forEach(function(s,i){var e=s.t||ymNow();n+=Math.max(0,ymDiff(s.f,e)+1);g.push(penRow('pen-seg','',ymT(s.f)+' – '+(s.t?ymT(s.t):'nay'),penYm(Math.max(0,ymDiff(s.f,e)+1))+(s.w>=penCapAt(e)&&s.w>penCapAt(s.f)?', mức tối đa từng thời kỳ':s.w>penCapAt(s.f)?', có tháng tính theo mức tối đa':''),s.w>=penCapAt(e)&&s.w>penCapAt(s.f)?'Tối đa':mil(s.w),' data-n="'+i+'"'));});
+  body='<p class="hint">Nhập theo mục quá trình tham gia trong VssID. Mỗi lần đổi lương đóng là một dòng. Tháng không đóng thì bỏ trống giữa hai dòng.</p><div class="card menu pens">'+g.join('')+penRow('pen-seg','➕','Thêm giai đoạn',P.segs.length?'Tổng đã nhập '+penYm(n):'Bắt đầu từ lần đóng đầu tiên','',' data-n="-1"')+penRow('pen-paste','📋','Dán nhiều giai đoạn','Dán cả quá trình đóng một lần')+'</div>'+(P.w>0?'':'<p class="hint">Lương đóng hiện nay đang để 0, nên app coi như từ nay không đóng tiếp.</p>');}
  return hd+'<h2>'+(k==='b'?esc(P.name):'Của anh')+'</h2><div class="seg fcspan">'+m('q','Nhập nhanh')+m('s','Từng giai đoạn')+'</div>'+body;
 }
 function penYmF(k,l,ym,opt){return [{key:k+'m',label:l+': tháng',type:'select',value:ym?String(Number(ym.slice(5,7))):'',options:(opt?[['',opt]]:[['','Chọn']]).concat(FCM.map(function(i){return [String(i),'Tháng '+i];}))},{key:k+'y',label:l+': năm',type:'number',value:ym?ym.slice(0,4):''}];}
@@ -4181,6 +4181,21 @@ function penSegForm(i){
   onDelete:s?function(){var l=P.segs.slice(),p={};l.splice(i,1);p[k]=Object.assign(penRaw(k),{mode:'s',segs:l});return penSave(p);}:null,
   onSave:function(v){var f=v.fm&&v.fy?v.fy+'-'+pad(Number(v.fm)):'',t=v.tm&&v.ty?v.ty+'-'+pad(Number(v.tm)):'',now=ymNow();if(!ymOk(f)||f>now||v.fy<1960)return toast('Tháng bắt đầu chưa đúng',true),false;if(!!v.tm!==!!v.ty||(t&&(!ymOk(t)||t<f||t>now)))return toast('Tháng kết thúc chưa đúng',true),false;if(!(v.w>0))return toast('Nhập lương đóng',true),false;
    var l=P.segs.filter(function(x,j){return j!==i;}),e=t||now;if(l.some(function(x){return x.f<=e&&(x.t||now)>=f;}))return toast('Trùng tháng với một giai đoạn khác',true),false;l.push({f:f,t:t,w:v.w});l.sort(function(a,b){return a.f<b.f?-1:1;});var p={};p[k]=Object.assign(penRaw(k),{mode:'s',segs:l});return penSave(p);}});
+}
+/* 2.39.2: dán một lần nhiều giai đoạn, ví dụ "01/2015 - 06/2016: 8.000.000". Cuối là "nay", tiền là "tối đa" cũng được */
+function penParse(txt){
+ var re=/(\d{1,2})\/(\d{4})\s*(?:-|–|—|đến|tới)\s*(?:tháng\s*)?(?:(\d{1,2})\/(\d{4})|nay)\s*[:=]?\s*(\d[\d.,]*|mức tối đa|tối đa|trần)/gi,l=[],now=ymNow(),bad='',m,t=String(txt||'').normalize('NFC'),w,f,e;
+ while((m=re.exec(t))){f=m[2]+'-'+pad(Number(m[1]));e=m[3]?m[4]+'-'+pad(Number(m[3])):'';w=/^\d/.test(m[5])?digits(m[5]):PEN_CAP;
+  if(!ymOk(f)||(e&&!ymOk(e))||f>now||e>now||(e&&e<f)||f<'1960-01')bad=bad||'Tháng chưa đúng ở "'+m[0].trim()+'"';else if(w<1e5)bad=bad||'Số tiền quá nhỏ ở "'+m[0].trim()+'", cần nhập đủ số không';else if(!/^\d/.test(m[5])&&f<'2007-01')bad=bad||'Trước 01/2007 chưa có mức tối đa, cần nhập số tiền';l.push({f:f,t:e,w:w});}
+ var left=t.replace(re,'').replace(/(^|\n)\s*[-•*]\s*(?=\n|$)/g,'').replace(/đồng|vnd|vnđ|[đ;,.\s]/gi,'');if(!bad&&left)bad='Không đọc được đoạn "'+left.slice(0,30)+'"';if(!bad&&!l.length)bad='Chưa có giai đoạn nào';
+ l.sort(function(a,b){return a.f<b.f?-1:a.f>b.f?1:0;});return {l:l,bad:bad};
+}
+function penOver(l){for(var i=1;i<l.length;i++)if((l[i-1].t||ymNow())>=l[i].f)return 'Trùng tháng: '+ymT(l[i].f)+' nằm trong giai đoạn từ '+ymT(l[i-1].f);return '';}
+function penPasteForm(){
+ var P=penP(),k=UI.penWho==='b'?'b':'a';if(!P)return;var has=P.segs.length>0;
+ openForm({title:'Dán nhiều giai đoạn',text:'Mỗi giai đoạn một dòng, ví dụ:<br>01/2015 - 06/2016: 8.000.000<br>07/2016 - 12/2020: tối đa<br>01/2021 - nay: 12.000.000<br>Ghi "tối đa" khi lương cao hơn mức tối đa lúc đó.',focus:false,fields:[{key:'x',label:'Quá trình đóng',type:'textarea',value:''}].concat(has?[{key:'del',label:'Thay cho '+P.segs.length+' giai đoạn đang có',type:'check',value:true}]:[]),
+  onSave:function(v){var q=penParse(v.x);if(q.bad)return toast(q.bad,true),false;var l=has&&!v.del?P.segs.concat(q.l):q.l;l.sort(function(a,b){return a.f<b.f?-1:a.f>b.f?1:0;});var o=penOver(l);if(o)return toast(o,true),false;
+   var p={};p[k]=Object.assign(penRaw(k),{mode:'s',segs:l});return penSave(p).then(function(){toast('Đã thêm '+q.l.length+' giai đoạn');});}});
 }
 function penAsForm(){
  var C=penSet(),o=function(a,b){var l=[];for(var i=b;i>=a;i--)l.push([String(i),i?(i>0?'Nhanh hơn':'Chậm hơn')+' giá cả '+Math.abs(i)+' điểm %':'Bằng giá cả']);return l;};
@@ -5542,6 +5557,7 @@ var ACT2={
  'pen-mode':function(el){var k=UI.penWho==='b'?'b':'a',p={};p[k]=Object.assign(penRaw(k),{mode:el.getAttribute('data-v')});return penSave(p);},
  'pen-quick':function(){penQuickForm();},
  'pen-seg':function(el){penSegForm(Number(el.getAttribute('data-n')));},
+ 'pen-paste':function(){penPasteForm();},
  'pen-as':function(){penAsForm();},
  'pen-spend-f':function(){penSpendForm();},
  'pen-how':function(el){penHow(el.getAttribute('data-k'));},
