@@ -1,5 +1,5 @@
 diff --git a/index.html b/index.html
-index 2094102..8aa0ff5 100644
+index 2094102..5b9623c 100644
 --- a/index.html
 +++ b/index.html
 @@ -3712,10 +3712,10 @@ function v2Payload(){
@@ -38,12 +38,39 @@ index 2094102..8aa0ff5 100644
  var restoring=false;
  function restoreBlocked(){if(restoring){toast('Đang khôi phục, chờ một chút',true);return true;}if(syncing){toast('Đang đồng bộ, chờ xong rồi khôi phục',true);return true;}return false;}
  /* Ghi bản đã kiểm tra: lưu bản dự phòng xong mới thay dữ liệu */
-@@ -3764,7 +3764,7 @@ function restoreRun(ck,msg){
-  var laUrl=val('scriptUrl')&&!S.settings.scriptUrl;if(laUrl){set.push({key:'scriptUrl',value:st.scriptUrl});if(st.autoSync)set.push({key:'autoSync',value:true});}
-  if(ck.boUrl&&S.settings.scriptUrl===ck.boUrl)del.push('scriptUrl','autoSync'); /* URL do file mang vào thì hoàn tác cũng bỏ ra; URL anh tự nhập sau đó thì giữ */
-  if(ck.at&&!(S.settings.lastBackup>=ck.at))set.push({key:'lastBackup',value:ck.at}); /* vừa khôi phục từ file thì coi như file đó là lần sao lưu gần nhất */
+@@ -3761,10 +3761,10 @@ function restoreRun(ck,msg){
+  var bk=null,cu=null,xong=function(){restoring=false;clearTimeout(lau);man.remove();};
+  var st=ck.settings,set=[],del=[],val=function(k){return st[k]!=null&&st[k]!==''&&st[k]!==false;};
+  BK_SET.forEach(function(k){if(val(k))set.push({key:k,value:st[k]});else del.push(k);});if(val('lastAccount'))set.push({key:'lastAccount',value:st.lastAccount});
+- var laUrl=val('scriptUrl')&&!S.settings.scriptUrl;if(laUrl){set.push({key:'scriptUrl',value:st.scriptUrl});if(st.autoSync)set.push({key:'autoSync',value:true});}
+- if(ck.boUrl&&S.settings.scriptUrl===ck.boUrl)del.push('scriptUrl','autoSync'); /* URL do file mang vào thì hoàn tác cũng bỏ ra; URL anh tự nhập sau đó thì giữ */
+- if(ck.at&&!(S.settings.lastBackup>=ck.at))set.push({key:'lastBackup',value:ck.at}); /* vừa khôi phục từ file thì coi như file đó là lần sao lưu gần nhất */
 - var done=false;return DBX.readAll().then(function(r){cu=r;var b=backupData();b.accounts=r.accounts;b.categories=r.categories;b.transactions=r.transactions;b.funds=r.funds;b.fundMoves=r.fundmoves;if(laUrl)b.urlTuFile=st.scriptUrl;return BKDB.add(b);}).then(function(k){bk=k;return DBX.replaceAll(ck.data,set,del,cu);}).then(function(){done=true;BKDB.trim().catch(function(){});return load();}).then(function(){xong();CLOTS=null;toast(msg);render();return true;})
-+ var done=false;return DBX.readAll().then(function(r){cu=r;var cd={};r.settings.forEach(function(x){cd[x.key]=x.value;});var b=backupData(cd); /* lấy từ bộ nhớ máy, không lấy bản đang mở trên màn hình */b.accounts=r.accounts;b.categories=r.categories;b.transactions=r.transactions;b.funds=r.funds;b.fundMoves=r.fundmoves;if(laUrl)b.urlTuFile=st.scriptUrl;return BKDB.add(b);}).then(function(k){bk=k;return DBX.replaceAll(ck.data,set,del,cu);}).then(function(){done=true;BKDB.trim().catch(function(){});return load();}).then(function(){xong();CLOTS=null;toast(msg);render();return true;})
++ var laUrl=false,noi=function(cd){laUrl=val('scriptUrl')&&!cd.scriptUrl;if(laUrl){set.push({key:'scriptUrl',value:st.scriptUrl});if(st.autoSync)set.push({key:'autoSync',value:true});}
++  if(ck.boUrl&&cd.scriptUrl===ck.boUrl)del.push('scriptUrl','autoSync'); /* URL do file mang vào thì hoàn tác cũng bỏ ra; URL anh tự nhập sau đó thì giữ */
++  if(ck.at&&!(cd.lastBackup>=ck.at))set.push({key:'lastBackup',value:ck.at});}; /* vừa khôi phục từ file thì coi như file đó là lần sao lưu gần nhất */
++ var done=false;return DBX.readAll().then(function(r){cu=r;var cd={};r.settings.forEach(function(x){cd[x.key]=x.value;});noi(cd);var b=backupData(cd); /* lấy cài đặt từ bộ nhớ máy, vì tab khác có thể vừa đổi */b.accounts=r.accounts;b.categories=r.categories;b.transactions=r.transactions;b.funds=r.funds;b.fundMoves=r.fundmoves;if(laUrl)b.urlTuFile=st.scriptUrl;return BKDB.add(b);}).then(function(k){bk=k;return DBX.replaceAll(ck.data,set,del,cu);}).then(function(){done=true;BKDB.trim().catch(function(){});return load();}).then(function(){xong();CLOTS=null;toast(msg);render();return true;})
    .catch(function(e){xong();if(!done&&bk)BKDB.del(bk).catch(function(){});toast(done?'Đã khôi phục nhưng chưa mở lại được dữ liệu, hãy tắt app rồi mở lại: '+(e&&e.message||e):'Chưa khôi phục được, dữ liệu cũ vẫn còn nguyên: '+(e&&e.message||e),true);return false;});
  }
  function importJSON(file){
+diff --git a/tests/dot1.js b/tests/dot1.js
+index de1df51..763f987 100644
+--- a/tests/dot1.js
++++ b/tests/dot1.js
+@@ -66,6 +66,16 @@ module.exports = {
+     await p.run(() => { const g = BKDB.add; BKDB.add = v => g(v).then(k => DBX.put('transactions', { id: 'tabB', type: 'expense', amount: 5e6, date: '2026-12-28', accountId: 'nh' }).then(() => k)); });
+     await file(p, d); await dongY(p); const sau = await trongMay(p); A.ok(sau[1].split(',').includes('tabB')); A.equal(sau[1].split(',').length, truoc[1].split(',').length + 1); A.equal(await p.run(() => BKDB.all().then(l => l.length)), 0);
+   },
++  'khôi phục: tab khác vừa đổi cài đặt thì cũng dừng lại': async k => {
++    const p = await k.open(), truoc = await trongMay(p), d = await banSao(p); d.transactions = d.transactions.slice(0, 1);
++    await p.run(() => { const g = BKDB.add; BKDB.add = v => g(v).then(k => DBX.put('settings', { key: 'budget', value: { salary: 1 } }).then(() => k)); });
++    await file(p, d); await dongY(p); A.deepEqual(await trongMay(p), truoc); A.equal(await p.run(() => DBX.getAll('settings').then(l => l.find(x => x.key === 'budget').value.salary)), 1);
++  },
++  'khôi phục: tab khác vừa nhập URL đồng bộ thì giữ URL đó': async k => {
++    const p = await k.open(), d = await banSao(p); d.settings.scriptUrl = 'https://vi.du/file';
++    await p.run(() => { S.settings.scriptUrl = ''; return DBX.put('settings', { key: 'scriptUrl', value: 'https://vi.du/tabB' }); });
++    await file(p, d); await dongY(p); A.equal(await p.run(() => S.settings.scriptUrl), 'https://vi.du/tabB');
++  },
+   'khôi phục: đang đồng bộ thì chưa cho khôi phục': async k => {
+     const p = await k.open(), truoc = await trongMay(p), d = await banSao(p); d.transactions = d.transactions.slice(0, 2);
+     await p.run(() => { syncing = true; }); await file(p, d); await dongY(p); A.deepEqual(await trongMay(p), truoc);
