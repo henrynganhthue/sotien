@@ -1,0 +1,117 @@
+      làm'):'')+(N.cA.amt>0?h('var(--c3)','Lương hưu của anh'):'')+(N.cB&&N.cB.amt>0?h('var(--c7)','Lương hưu của '+penNm(N.B)):'')+h('var(--exp)','Tiền chi')+'</div><p class="hint dph">Triệu đồng mỗi tháng, giá hôm nay. Chỗ đường đỏ cao hơn cột là phần phải lấy từ tiền để dành.</p></div>';
+4117: }
+4118: function subPension(){
+4119:  var C=penSet(),hd=UI.penFrom?subHeader('Lương hưu','Dự báo','forecast'):subHeader('Lương hưu'),who=penWhoRows(C);
+4120:  if(!(budget().salary>0))return hd+'<p class="empty">Chưa đặt lương và ngân sách.<br>Vào Khác → Ngân sách kỳ lương để đặt trước.</p>';
+4121:  if(!C.ok)return hd+'<div class="notice col"><b>Nhập vài thông tin để tính lương hưu</b><span>Cần tháng sinh, tuổi định nghỉ làm và quá trình đóng bảo hiểm xã hội. Lương đóng là lương gross có đóng bảo hiểm, không phải lương thực nhận. Quá trình đóng xem trong ứng dụng 
+      VssID.</span></div>'+who+penNotes(C,null);
+4122:  var H=penHouse(0,C),L=penHouse(-1,C),U=penHouse(1,C),N=H.N,cs=[N.cA].concat(N.cB?[N.cB]:[]),sum=function(X){return X.N.cA.real+(X.N.cB?X.N.cB.real:0);},tot=sum(H),two=cs.length>1&&N.cA.amt>0&&N.cB.amt>0;
+4123:  var one=function(c,cl,ch,b){var P=c.P,q=' data-k="'+(b?'b':'a')+'"',nm=b?esc(P.name):'Anh';
+4124:   if(!(c.amt>0))return '<button class="kv" data-act="pen-how"'+q+'><span><b>'+nm+'</b><small>Tới lúc nghỉ đóng được '+penYm(c.n)+', còn thiếu '+penYm(c.miss)+' mới đủ 15 năm</small></span><b class="exp">Chưa có</b></button>'+penBar(P,c,C);
+4125:   return '<button class="kv" data-act="pen-how"'+q+'><span><b>'+nm+'</b><small>Nhận từ '+ymT(c.start)+' · đóng '+penYm(c.n)+' · hưởng '+fcPct(c.rate)+'</small><small>Khoảng '+penRange(cl.real,ch.real)+'</small></span><b>'+milT(c.real)+' <i class="go">›</i></b></button>'+penBar(P,c,C);};
+4126:  var have=penHave(C),lack=H.need-have.v,mo=H.mon,per=mo>0?Math.max(0,lack)/mo:0,gap=H.out-H.pen,rg=[Math.max(0,U.need-have.v),Math.max(0,L.need-have.v)];
+4127:  return hd+'<div class="card penh"><small>Lương hưu mỗi tháng'+(two?', cả hai người':'')+' (giá hôm nay)</small><b>'+(tot>0?milT(tot):'Chưa có')+'</b><p>'+(tot>0?'Khoảng '+penRange(sum(L),sum(U))+' · Ước tính':'Chưa đủ 15 năm đóng tới lúc nghỉ')+'</p>'+(C.i>0&&!two&&tot>0?'<p>Tính theo tiền 
+      năm '+N.cA.start.slice(0,4)+': '+milT(N.cA.amt)+'</p>':'')+'</div>'+
+4128:   (C.i>0?'':'<button class="notice" data-act="fc-infl">⚠️ <span>Chưa đặt mức giá cả tăng nên số tính ra chưa sát. Chạm để đặt.</span></button>')+
+4129:   '<div class="card penk penw">'+one(N.cA,L.N.cA,U.N.cA)+(N.cB?one(N.cB,L.N.cB,U.N.cB,1):'')+'</div>'+
+4130:   '<h2>Có đủ tiêu không</h2><div class="card penk"><button class="kv" data-act="pen-spend"><span>Cả nhà chi mỗi tháng<small>Khi mọi người đã nghỉ và nhận đủ lương hưu, từ '+ymT(H.full)+'</small></span><b>'+milT(H.out)+' <i class="go">›</i></b></button><div class="kv"><span>Lương hưu lúc 
+      đó</span><b>'+milT(H.pen)+'</b></div><div class="kv fsum"><span>'+(gap>=5e4?'Mỗi tháng còn thiếu':'Mỗi tháng còn dư')+'</span><b class="'+(gap>=5e4?'exp':'inc')+'">'+milT(Math.abs(gap))+'</b></div></div>'+penChart(H)+
+4131:   '<h2>Tiền cần để dành</h2><div class="card penk"><button class="kv" data-act="pen-need"><span>Cần có khi '+(N.B&&N.first===N.B.stop&&N.first!==N.A.stop?penNm(N.B)+' nghỉ làm':'anh nghỉ làm')+'<small>Tháng '+ymT(N.first)+', đủ tiêu tới '+C.end+' tuổi. Khoảng 
+      '+penRange(U.need,L.need)+'</small></span><b>'+milT(H.need)+' <i class="go">›</i></b></button>'+
+4132:   '<button class="kv" data-act="pen-have"><span>Đã để dành<small>'+(C.acc.length+C.fund.length?'Chạm để đổi quỹ, tài khoản được tính'+(have.cut>=5e4?'. Đã bớt '+milT(have.cut)+' đang giữ cho quỹ khác':''):'Chưa chọn quỹ, tài khoản nào. Chạm để chọn')+'</small></span><b>'+milT(have.v)+' <i 
+      class="go">›</i></b></button>'+
+4133:   (lack<=1e5?'<div class="kv fsum"><span>Đã đủ</span><b class="inc">dư '+milT(Math.max(0,-lack))+'</b></div>':mo>0?'<div class="kv fsum"><span>Mỗi tháng cần để dành thêm<small>Trong '+penYm(mo)+' nữa. Khoảng '+penRange(rg[0]/mo,rg[1]/mo)+'</small></span><b>'+milT(per)+'</b></div>':'<div 
+      class="kv fsum"><span>Còn thiếu ngay lúc này</span><b class="exp">'+milT(lack)+'</b></div>')+'</div>'+
+4134:   '<div class="btnrow"><button class="btn primary" data-act="pen-fc">Xem Dự báo tới '+C.end+' tuổi</button></div>'+
+4135:   '<h2>Thông tin đã nhập <small class="muted">(chạm để sửa)</small></h2>'+who+
+4136:   '<h2>Mức giả định <small class="muted">(chạm để đổi)</small></h2><div class="card menu">'+penRow('pen-as','📈','Lương đóng từ nay tới lúc nghỉ','Mỗi năm tăng '+penRel(C.dw))+penRow('pen-as','💵','Lương hưu sau khi nhận','Mỗi năm tăng '+penRel(C.dp))+penRow('pen-spend-f','🛒','Chi tiêu sau khi 
+      nghỉ',C.spend>0?'Thiết yếu và Linh hoạt tự nhập '+mil(C.spend)+(C.med?', y tế '+mil(C.med):''):'Trọn Thiết yếu, nửa Linh hoạt'+(C.med?', y tế '+mil(C.med):', chưa có y tế tuổi già'))+penRow('fc-infl','🏷️','Giá cả tăng mỗi năm','Dùng chung với Dự 
+      báo',C.i>0?'+'+fcPct(Math.round(C.i*1e4)/100):'Chưa đặt')+penRow('pen-as','🎂','Tính tới tuổi',N.B?'Tới khi người nhỏ tuổi hơn được '+C.end+' tuổi':'',String(C.end))+'</div>'+penNotes(C,N);
+4137: }
+4138: function penWhoRows(C){
+4139:  var hist=function(P){return P.mode==='s'?(P.segs.length?P.segs.length+' giai đoạn, từ '+ymT(P.segs[0].f):'Chưa nhập'):P.hist?'Nhập nhanh: từ '+ymT(P.st)+', lúc đầu '+mil(P.w0)+(P.gap?', ngắt '+P.gap+' tháng':''):'Chưa nhập';},ic=function(P){return P.sex==='nu'?'👩':'👨';};
+4140:  var info=function(P){return P.info?(P.sex==='nu'?'Nữ':'Nam')+', sinh '+ymT(P.birth)+', nghỉ làm lúc '+P.age+' tuổi ('+ymT(P.stop)+')'+(P.w?'<br>Lương đóng hiện nay '+mil(P.w)+(P.w>PEN_CAP?', tính theo mức tối đa '+mil(PEN_CAP):''):''):'Chưa nhập đủ';};
+4141:  return '<div class="card menu">'+penRow('pen-info',ic(C.a),'Thông tin của anh',info(C.a),'',' data-k="a"')+penRow('pen-hist','📋','Quá trình đóng của anh',hist(C.a),'',' data-k="a"')+
+4142:   (C.b?penRow('pen-info',ic(C.b),'Thông tin của '+penNm(C.b),info(C.b)+(C.b.net?'<br>Lương thực nhận '+mil(C.b.net)+(C.b.inB?', đã nằm trong Ngân sách':', chưa nằm trong Ngân sách'):''),'',' data-k="b"')+penRow('pen-hist','📋','Quá trình đóng của '+penNm(C.b),hist(C.b),'',' 
+      data-k="b"'):penRow('pen-info','➕','Thêm vợ hoặc chồng','Chi tiêu là của cả nhà nên tính cả hai người mới sát','',' data-k="b"'))+'</div>';
+4143: }
+4144: function penNotes(C,N){
+4145:  var l=['Đây là số ước tính. Số chính thức do cơ quan bảo hiểm xã hội tính khi làm hồ sơ. Các mức giả định không phải quy định của Nhà nước.','Lương hưu bằng tỷ lệ hưởng nhân với bình quân lương đóng của cả quá trình, lương các năm trước được nhân hệ số trượt giá. Cần đóng ít nhất 15 năm. 
+      Hưởng tối đa 75% khi nam đóng 35 năm, nữ đóng 30 năm.','Người làm việc bình thường nghỉ sớm vẫn phải chờ đủ tuổi: nam 62 tuổi từ năm 2028, nữ 60 tuổi từ năm 2035, trước đó thấp hơn theo lộ trình.','Bảng hệ số trượt giá là của năm '+PEN_HSY+' (Công văn 340/BHXH-CSXH). Các năm sau app ước tính 
+      theo mức giá cả tăng.','Lương đóng tối đa hiện là '+mil(PEN_CAP)+' mỗi tháng (20 lần lương cơ sở), các năm trước thấp hơn. Có tính mức tối đa từng thời kỳ từ năm 2007; từ nay về sau coi như tăng theo giá cả.','Chỉ tính cho người hưởng lương doanh nghiệp. Chưa tính lương theo hệ số nhà nước, 
+      bảo hiểm xã hội tự nguyện, nghỉ sớm do suy giảm sức khỏe hay rút một lần.'];
+4146:  return '<details class="fold"><summary>Cách tính và những gì chưa tính</summary><div class="card prose">'+l.map(function(x){return '<p>'+x+'</p>';}).join('')+'</div></details>';
+4147: }
+4148: function penModal(h){var el=document.createElement('div');el.className='modal pull est';el.innerHTML='<div class="modal-box">'+h+'<div class="modal-actions pin-act"><span class="sp"></span><button class="btn primary" data-m="cancel">Đóng</button></div></div>';$('#layers').appendChild(el);
+      el.addEventListener('click',function(e){if(e.target===el||e.target.closest('[data-m="cancel"]'))el.remove();});return el;}
+4149: function penKv(l,v,sm,c){return '<div class="kv'+(c||'')+'"><span>'+l+(sm?'<small>'+sm+'</small>':'')+'</span><b>'+v+'</b></div>';}
+4150: function penHow(k){
+4151:  var C=penSet(),N=penPlan(0,C),c=N&&(k==='b'?N.cB:N.cA);if(!c)return;var P=c.P,Y=Number(c.start.slice(0,4)),h=c.h,g=function(v){return grp(Math.round(v));},cf=function(x){return x.toFixed(2).replace('.',',');},of=k==='b'?'của '+penNm(P):'của anh',sum=0;
+4152:  var tb=Object.keys(h.Y).map(function(y){var z=h.Y[y],q=penCoef(Number(y),Y,C.i),n=Math.round(z.n*10)/10;sum+=z.s*q;return '<tr><td>'+y+(Number(y)>PEN_HSY?'*':'')+'</td><td>'+String(n).replace('.',',')+'</td><td>'+g(z.n?z.s/z.n:0)+'</td><td>'+cf(q)+'</td></tr>';}).join('');
+4153:  var ho=c.n>=180?'<h2>Bước 1: số năm đóng</h2><div class="card">'+penKv('Đã đóng tới nay',penYm(h.past))+penKv('Đóng tiếp tới '+ymT(P.stop),penYm(h.n-h.past))+penKv('= Tổng',penYm(h.n),h.n%12?'Tháng lẻ được tính thành '+String(penYears(h.n)).replace('.',',')+' năm':'',' fsum')+'</div>'+
+4154:   '<h2>Bước 2: tỷ lệ hưởng</h2><div class="card">'+penKv('= Tỷ lệ',fcPct(c.rate),P.sex==='nu'?'Nữ: 15 năm được 45%, mỗi năm thêm 2%, tối đa 75%':'Nam: 15 năm được 40%, mỗi năm thêm 1%; từ 20 năm được 45%, mỗi năm thêm 2%, tối đa 75%',' fsum')+'</div>'+
+4155:   '<h2>Bước 3: bình quân lương đóng</h2><div class="card">'+penKv('Tổng lương đóng đã nhân hệ số',milT(sum))+penKv('Chia cho số tháng',h.n)+penKv('= Bình quân',g(c.avg),'Tiền năm '+Y,' fsum')+'<details class="kvd"><summary class="kv"><span><span class="ar"></span>Xem từng 
+      năm</span></summary><table class="pent"><tr><th>Năm</th><th>Tháng</th><th>Lương đóng</th><th>Hệ số</th></tr>'+tb+'</table>'+(h.cut?'<p class="hint">Lương cao hơn mức tối đa thì đã tính bằng mức tối đa của từng thời kỳ: 20 lần lương cơ sở lúc đó.</p>':'')+'<p class="hint">* Năm chưa tới: lương 
+      đóng và hệ số là ước tính.'+(Y>PEN_HSY?' Hệ số các năm trước cũng được đưa lên theo giá cả tới năm '+(Y-1)+'.':'')+'</p></details></div>'+
+4156:   '<h2>Bước 4: lương hưu</h2><div class="card">'+penKv('Bình quân × '+fcPct(c.rate),g(c.calc),'Tiền năm '+Y)+(c.min?penKv('Nâng lên mức thấp nhất',g(c.amt),'Đã đóng trước 7/2025 và đủ 20 năm'):'')+(c.gr>1.0005?penKv('Chia cho mức giá cả đã tăng',cf(c.gr)+' lần','Từ nay tới 
+      '+ymT(c.start)):'')+penKv('= Theo giá hôm nay',g(c.real),'',' fsum')+'</div>'+
+4157:   (c.lump>0?'<h2>Nhận thêm một lần khi nghỉ</h2><div class="card">'+penKv('Vì đóng hơn '+(P.sex==='nu'?30:35)+' năm',milT(c.lump/c.gr),String(c.ext).replace('.',',')+' lần mức bình quân, theo giá hôm nay')+'</div>':''):
+4158:   '<div class="card">'+penKv('Đã đóng tới nay',penYm(h.past))+penKv('Đóng tiếp tới '+ymT(P.stop),penYm(h.n-h.past))+penKv('= Tổng',penYm(h.n),'Cần đủ 15 năm mới có lương hưu',' fsum')+penKv('Còn thiếu',penYm(c.miss))+'</div><p class="hint">Có thể làm thêm cho đủ, hoặc đóng tiếp bảo hiểm xã 
+      hội tự nguyện. App chưa tính phần tự nguyện.</p>';
+4159:  penModal('<h3>Lương hưu '+of+'</h3><p>Đủ tuổi vào '+ymT(P.reach)+', '+(P.stop>P.reach?'làm tới '+ymT(P.stop)+' nên ':'')+'nhận từ '+ymT(c.start)+'.</p>'+ho);
+4160: }
+4161: function penSpendHow(){
+4162:  var C=penSet(),H=penHouse(0,C);if(!H)return;var b=budget(),k=function(l,v,s,c){return penKv(l,grp(Math.round(v)),s,c);},cut=b.need+b.flex-H.cap.need-H.cap.flex;
+4163:  penModal('<h3>Cả nhà chi mỗi tháng</h3><p>Khi mọi người đã nghỉ làm, theo giá hôm nay.</p><div class="card">'+(C.spend>0?k('Thiết yếu và Linh hoạt',C.spend,'Mức anh tự nhập'):k('Thiết yếu',H.sp.need-C.med,'Trọn mức ngân sách')+k('Linh hoạt',H.sp.flex,'Một nửa của '+mil(H.cap.flex)))+k('Y tế 
+      tuổi già',C.med,C.med?'':'Chưa nhập, sửa ở Chi tiêu sau khi nghỉ')+k('Khoản lặp lại, tính đều mỗi tháng',H.rep,'Khoản chi lớn, khoản định kỳ trả từ quỹ, phần chưa biết trước của quỹ')+k('= Cộng',H.out,'',' fsum')+'</div>'+(!C.spend&&Math.abs(cut)>=1e3?'<p class="hint">Đã tính 
+      '+mil(Math.abs(cut))+(cut>0?' giảm đi':' tăng thêm')+' theo các khoản chi sẽ thay đổi đã khai ở Dự báo.</p>':'')+(C.spend>0?'':'<p class="hint">Các khoản sẽ hết trước lúc nghỉ, như học phí của con, cần khai ở Dự báo, mục Khoản chi sẽ thay đổi, thì app mới bỏ ra.</p>')+(H.loan>0?'<p 
+      class="hint">Lúc bắt đầu nghỉ vẫn còn khoản vay chưa trả xong, phải trả thêm '+milT(H.loan)+'. Phần này đã tính vào Tiền cần để dành.</p>':''));
+4164: }
+4165: function penNeedHow(){
+4166:  var C=penSet(),H=penHouse(0,C);if(!H)return;var s={w:0,pa:0,pb:0,out:0},N=H.N;H.ys.forEach(function(z){['w','pa','pb','out'].forEach(function(q){s[q]+=z[q]*z.n;});});var n=H.ys.reduce(function(t,z){return t+z.n;}
+      ,0),lp=(N.cA.lump/N.cA.gr||0)+(N.cB?N.cB.lump/N.cB.gr||0:0),k=function(l,v,m,c){return Math.abs(v)<5e4&&!c?'':penKv(l,(v<0?'−':'')+milT(Math.abs(v)),m,c);};
+4167:  var one=s.w+s.pa+s.pb+lp-s.out-H.left;
+4168:  penModal('<h3>Tiền cần có lúc nghỉ</h3><p>Cộng từng tháng của cả nhà từ '+ymT(H.from)+' tới '+ymT(N.end)+', theo giá hôm nay.</p><div class="card">'+k('Tiền chi '+penYm(n),-s.out,'Gồm cả khoản vay còn phải trả')+k('Khoản chi lớn một lần',-one)+k('Lương người còn đi làm',s.w)+k('Lương hưu của 
+      anh',s.pa)+(N.cB?k('Lương hưu của '+penNm(N.B),s.pb):'')+k('Nhận một lần khi nghỉ hưu',lp)+k(H.left<0?'= Thiếu':'= Dư',Math.abs(H.left),'',' fsum')+(H.need+H.left>1e5?k('Cần có lúc nghỉ',H.need,'Có đoạn thiếu nhiều hơn mức cuối cùng, nên phải có đủ cho đoạn đó',' fsum'):'')+'</div><p 
+      class="hint">Coi như tiền để dành chỉ tăng kịp giá cả, không tính lời thêm. Trước khi cả hai cùng nghỉ thì vẫn chi như ngân sách hiện nay.</p>');
+4169: }
+4170: /* ---- Nhập liệu ---- */
+4171: function penNm(P){return esc(/^(Vợ|Chồng)$/.test(P.name)?P.name.toLowerCase():P.name);}
+4172: function penSave(p){var f=S.settings.forecast||{};return fcSave({pen:Object.assign({},f.pen||{},p)});}
+4173: function penRaw(k){return Object.assign({},((S.settings.forecast||{}).pen||{})[k]||{});}
+4174: function penInfoForm(k){
+4175:  var C=penSet(),P=k==='b'?C.b:C.a,b=k==='b',nw=b&&!P;P=P||{name:'Vợ',sex:'nu',by:'',bm:0,age:'',w:0,net:0,inB:true};
+4176:  var fl=[{key:'sex',label:'Nam hay nữ',type:'select',value:P.sex,options:[['','Chọn'],['nam','Nam'],['nu','Nữ']]},{key:'bm',label:'Tháng sinh',type:'select',value:String(P.bm||''),options:[['','Chọn']].concat(FCM.map(function(i){return [String(i),'Tháng '+i];}))},{key:'by',label:'Năm 
+      sinh',type:'number',value:P.by||''},{key:'age',label:'Tuổi dự định nghỉ làm',type:'number',value:P.age||''},{key:'w',label:'Lương đóng bảo hiểm hiện nay (gross), mỗi tháng',type:'money',value:P.w}];
+4177:  if(b){fl.unshift({key:'name',label:'Tên gọi',value:P.name});fl.push({key:'net',label:'Lương thực nhận mỗi tháng (để 0 nếu không đi làm)',type:'money',value:P.net},{key:'inB',label:'Lương này đã nằm trong lương ở Ngân sách',type:'check',value:P.inB});}
+4178:  openForm({title:b?nw?'Thêm vợ hoặc chồng':'Thông tin của '+penNm(P):'Thông tin của anh',text:'Làm tới hết tháng sinh nhật của tuổi đã nhập. Lương đóng: lương gross trong hợp đồng, chỉ tính lương và các khoản phụ cấp có đóng bảo hiểm, không tính thưởng, tiền ăn, xăng xe, điện thoại. Cao hơn 
+      mức tối đa '+mil(PEN_CAP)+' thì cứ nhập đủ, app tự tính theo mức tối đa của từng năm. Không còn đóng thì để 0.'+(b?' Lương thực nhận chưa nằm trong Ngân sách thì app chỉ cộng từ lúc người đầu tiên nghỉ làm.':''),focus:false,fields:fl,
+4179:   onDelete:b&&!nw?function(){return confirmBox('Bỏ '+penNm(P)+' khỏi phần lương hưu?','Quá trình đóng đã nhập cũng bị xóa.','Bỏ').then(function(y){if(!y)return false;return penSave({b:null});});}:null,deleteLabel:'Bỏ',
+4180:   onSave:function(v){var y=parseYMD(todayStr()).getFullYear();if(!v.sex)return toast('Chọn nam hay nữ',true),false;if(!v.bm)return toast('Chọn tháng sinh',true),false;if(!(v.by>=1930&&v.by<=y-15&&v.by%1===0))return toast('Nhập năm sinh đủ 4 số',true),false;
+      if(!(v.age>=30&&v.age<=80&&v.age%1===0))return toast('Nhập tuổi nghỉ làm từ 30 đến 80',true),false;if(!b&&ymAdd(v.by+'-'+pad(Number(v.bm)),v.age*12)<ymNow())return toast('Tháng nghỉ làm đã qua, cần từ tháng này trở đi',true),false;
+4181:    var q=Object.assign(penRaw(k),{sex:v.sex,bm:Number(v.bm),w:v.w});if(b){Object.assign(q,{name:v.name||'Vợ',by:v.by,age:v.age,net:v.net,inB:v.inB});return penSave({b:q});}
+4182:    return fcSave({birthY:v.by,retireAge:v.age,pen:Object.assign({},(S.settings.forecast||{}).pen||{},{a:q})});}});
+4183: }
+4184: function penP(){var C=penSet();return UI.penWho==='b'?C.b:C.a;}
+4185: function subPenHist(){
+4186:  var P=penP(),k=UI.penWho==='b'?'b':'a',hd=subHeader('Quá trình đóng','Lương hưu','pension');if(!P)return hd+'<p class="empty">Chưa nhập thông tin.</p>';
+4187:  var m=function(v,l){return '<button data-act="pen-mode" data-v="'+v+'" class="'+(P.mode===v?'on':'')+'" aria-pressed="'+(P.mode===v)+'">'+l+'</button>';},body;
+4188:  if(P.mode==='q')body='<p class="hint">Chưa có đủ số liệu thì nhập nhanh, app coi như lương đóng tăng đều từ lúc đầu tới nay, tháng nào cao hơn mức tối đa thì tính bằng mức tối đa. Kết quả sẽ kém sát hơn.</p><div class="card menu">'+penRow('pen-quick','📅','Bắt đầu đóng',P.st?'':'Chưa 
+      nhập',P.st?ymT(P.st):'')+penRow('pen-quick','💵','Lương đóng lúc đầu',P.w0?'':'Chưa nhập',P.w0?mil(P.w0):'')+penRow('pen-quick','⏸️','Số tháng bị ngắt, không đóng','',String(P.gap))+penRow('pen-info','💼','Lương đóng hiện nay',P.w?'':'Chưa nhập',P.w?mil(P.w):'',' data-k="'+k+'"')+'</div><div 
+      class="card menu">'+penRow('pen-paste','📋','Dán nhiều giai đoạn','Có đủ số liệu trong VssID thì dán cả quá trình đóng một lần')+'</div>';
+4189:  else{var g=[],n=0;P.segs.forEach(function(s,i){var e=s.t||ymNow();n+=Math.max(0,ymDiff(s.f,e)+1);g.push(penRow('pen-seg','',ymT(s.f)+' – '+(s.t?ymT(s.t):'nay'),penYm(Math.max(0,ymDiff(s.f,e)+1))+(s.w>=penCapAt(e)&&s.w>penCapAt(s.f)?', mức tối đa từng thời kỳ':s.w>penCapAt(s.f)?', có tháng 
+      tính theo mức tối đa':''),s.w>=penCapAt(e)&&s.w>penCapAt(s.f)?'Tối đa':mil(s.w),' data-n="'+i+'"'));});
+4190:   body='<p class="hint">Nhập theo mục quá trình tham gia trong VssID. Mỗi lần đổi lương đóng là một dòng. Tháng không đóng thì bỏ trống giữa hai dòng.</p><div class="card menu pens">'+g.join('')+penRow('pen-seg','➕','Thêm giai đoạn',P.segs.length?'Tổng đã nhập '+penYm(n):'Bắt đầu từ lần đóng 
+      đầu tiên','',' data-n="-1"')+penRow('pen-paste','📋','Dán nhiều giai đoạn','Dán cả quá trình đóng một lần')+'</div>'+(P.w>0?'':'<p class="hint">Lương đóng hiện nay đang để 0, nên app coi như từ nay không đóng tiếp.</p>');}
+4191:  return hd+'<h2>'+(k==='b'?esc(P.name):'Của anh')+'</h2><div class="seg fcspan">'+m('q','Nhập nhanh')+m('s','Từng giai đoạn')+'</div>'+body;
+4192: }
+4193: function penYmF(k,l,ym,opt){return [{key:k+'m',label:l+': tháng',type:'select',value:ym?String(Number(ym.slice(5,7))):'',options:(opt?[['',opt]]:[['','Chọn']]).concat(FCM.map(function(i){return [String(i),'Tháng '+i];}))},{key:k+'y',label:l+': năm',type:'number',value:ym?ym.slice(0,4):''}];}
+4194: function penQuickForm(){
+4195:  var P=penP(),k=UI.penWho==='b'?'b':'a';if(!P)return;
+4196:  openForm({title:'Nhập nhanh',text:'Nhập lương gross có đóng bảo hiểm lúc mới đi làm. App tự tính theo mức tối đa của từng năm.',focus:false,fields:penYmF('s','Bắt đầu đóng',P.st).concat([{key:'w0',label:'Lương đóng lúc đầu, mỗi tháng',type:'money',value:P.w0},{key:'gap',label:'Số tháng bị 
+      ngắt, không đóng',type:'number',value:P.gap||0}]),
+4197:   onSave:function(v){var st=v.sm&&v.sy?v.sy+'-'+pad(Number(v.sm)):'';if(!ymOk(st)||st>ymNow()||v.sy<1960||(P.info&&ymDiff(P.birth,st)<180))return toast('Tháng bắt đầu chưa đúng',true),false;if(!(v.w0>0))return toast('Nhập lương đóng lúc đầu',true),false;
+      if(!(v.gap>=0&&v.gap<=ymDiff(st,ymNow())))return toast('Số tháng ngắt nhiều hơn cả quá trình đóng',true),false;
+4198:    var q=Object.assign(penRaw(k),{mode:'q',st:st,w0:v.w0,gap:Math.round(v.gap)}),p={};p[k]=q;return penSave(p);}});
+4199: }
+4200: function penSegForm(i){

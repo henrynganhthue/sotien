@@ -1,0 +1,121 @@
+Phan 5/10: index.html dong 3176 den 3847 (so dau dong la so dong goc; anh logo nhung san da bo)
+3176: function allocPlan(amount,has){
+3177:  var left=Math.max(0,amount),out={},td=todayStr(),fs=liveFunds(),ef=emergencyFund(),M=emMonth(),Et=emTarget(ef),bal=function(f){return Math.max(0,fundBalance(f)+(has&&has[f.id]||0))+(out[f.id]||0);}; /* has: số sắp nạp trong cùng lần chia này */
+3178:  var put=function(f,x){x=Math.max(0,Math.min(Math.ceil(x),left));if(x){out[f.id]=(out[f.id]||0)+x;left-=x;}};
+3179:  var dated=fs.map(function(f){return {f:f,o:fundMode(f)==='date'?fundNeeds(f):null};}).filter(function(x){return x.o;}).sort(function(a,b){return a.o.first.d<b.o.first.d?-1:1;});
+3180:  var need=function(mo,flex){dated.forEach(function(x){put(x.f,fundCatch(x.o,bal(x.f),x.f.perCycle||0,mo?addMonths(td,mo):'9999',flex));});},em=function(v){if(ef)put(ef,Math.min(v,Et)-bal(ef));};
+3181:  need(3,false);em(M/2);need(12,false);em(M);var r={out:out,loan:null};
+3182:  var L=loans().map(function(a){return {a:a,i:loanInfo(a)};}).filter(function(x){return x.i.rate>12&&x.i.bal>0;}).sort(function(x,y){return y.i.rate-x.i.rate;})[0];if(L&&left>0){r.loan={a:L.a,rate:L.i.rate,amt:Math.min(left,L.i.bal)};left-=r.loan.amt;}
+3183:  em(Et);need(12,true);fs.forEach(function(f){if(fundMode(f)==='slow'&&f.target)put(f,f.target-bal(f));});
+3184:  r.left=left;return r;
+3185: }
+3186: function allocText(x){var p=allocPlan(x),l=liveFunds().filter(function(f){return p.out[f.id]>=5e4;}).map(function(f){return esc(f.name)+' '+grp(p.out[f.id]);});
+3187:  return (l.length?'Nên nạp: '+l.join(', ')+'.':'')+(p.loan?' '+allocLoan(p):'')||'Các quỹ đã đủ, để phần dư ngoài quỹ.';}
+3188: /* Câu gợi ý trả trước khoản vay */
+3189: function allocLoan(p){return p.loan?'Nên dùng '+grp(p.loan.amt)+' trả trước '+esc(p.loan.a.name)+' (lãi '+pct(p.loan.rate)+' một năm). Hỏi ngân hàng phí trả trước trước khi làm.':'';}
+3190: function openBonusSplit(t){
+3191:  var fs=liveFunds();if(!fs.length){markSplit(t);toast('Chưa có quỹ nào để chia thưởng. Tạo quỹ ở Khác → Quỹ.',true);return;}var cdebt=hotCard(),rm=fundRoom();var tc=cdebt>0?targetCard():null;
+3192:  var cardPay=Math.min(t.amount,cdebt),al=splitFill(t.amount-cardPay,true),sug=al.out;
+3193:  var fields=(cdebt>0?[{key:'card',label:'Trả nợ thẻ quá hạn ('+grp(cdebt)+(tc?', trả '+esc(tc.name)+' trước':'')+')',type:'money',value:cardPay}]:[]).concat(fs.map(function(f){return {key:'f_'+f.id,label:esc(f.name)+' (đang có '+sgrp(fundBalance(f))+(fundMode(f)==='date'?', có ngày 
+      cần':f.target?' / '+grp(f.target):'')+')'+splitWhy(al,f).replace(' (',' · ').replace(/\)$/,''),type:'money',value:sug[f.id]||0};}));
+3194:  openForm({title:'Chia thưởng '+fmtMoney(t.amount),text:'App điền sẵn theo thứ tự: nợ thẻ quá hạn, khoản không hoãn được mà mức nạp mỗi kỳ không kịp, quỹ khẩn cấp, rồi các khoản còn lại.'+splitNote(al,true)+(fs.some(function(f){return 
+      f.accountId&&f.accountId!==t.accountId&&accById(f.accountId);})?'<br>Quỹ gắn tài khoản ('+fs.filter(function(f){return f.accountId&&f.accountId!==t.accountId&&accById(f.accountId);}).map(function(f){return esc(f.name)+' → '+esc(accName(f.accountId));}).join(', ')+'): app ghi kèm khoản Chuyển 
+      từ '+esc(accName(t.accountId))+', nhớ chuyển tiền thật.':'')+(al.loan?'<br><b>'+allocLoan(al)+'</b>':'')+(rm.soft==null?'':' Phần chưa chia để lại trong tài khoản.')+'<br>Chưa chia: <b id="bonus-left" data-amt="'+t.amount+'"></b>',
+3195:   fields:fields,saveLabel:'Ghi',
+3196:   onSave:function save(v){var tot=v.card||0;fs.forEach(function(f){tot+=v['f_'+f.id]||0;});if(tot>t.amount)return toast('Tổng '+grp(tot)+' vượt số thưởng '+grp(t.amount),true),false;
+3197:    var up=0;fs.forEach(function(f){up+=fundUp(f,v['f_'+f.id]||0);});var rc=roomCheck(up,v,save,splitFree(al,v,'f_'));if(rc!==null)return rc;
+3198:    return addFundMoves(fs.map(function(f){return {fundId:f.id,amount:v['f_'+f.id]||0,date:t.date,source:'bonus',txId:t.id,note:'Từ thưởng '+fmtDM(t.date),from:t.accountId};}),t).then(function(){var sf=tot-(v.card||0);if(sf||!v.card)toast(sf?'Đã chia '+fmtMoney(sf)+' vào quỹ':'Chưa nạp quỹ 
+      nào, tiền thưởng để lại trong tài khoản');render();scheduleAutoSync();
+3199:     var tcd=tc?Math.max(0,-(balances()[tc.id]||0)):v.card;var payNow=Math.min(v.card||0,tcd);if((v.card||0)>payNow)setTimeout(function(){toast('Còn '+grp(v.card-payNow)+' để trả thẻ khác',true);},2600);
+3200:     if(payNow>0)setTimeout(function(){openEntry(null,{type:'transfer',amount:payNow,note:'Trả nợ thẻ từ thưởng '+fmtDM(t.date)+((v.card||0)>payNow?' · còn '+grp(v.card-payNow)+' trả thẻ khác':''),accountId:t.accountId,toAccountId:tc?tc.id:null,toCard:!tc});},300);});}});
+3201:  bonusLeft();
+3202: }
+3203: function bonusLeft(){var el=$('#bonus-left');if(!el)return;var amt=Number(el.getAttribute('data-amt'))||0;var sum=0;$$('.modal input.money').forEach(function(i){sum+=digits(i.value);});var left=amt-sum;el.textContent=(left<0?'vượt ':'')+grp(left);el.className=left<0?'exp':'';}
+3204: document.addEventListener('input',function(e){if(e.target&&e.target.closest&&e.target.closest('.modal')&&$('#bonus-left'))setTimeout(bonusLeft,0);});
+3205: /* ---------- Màn hình: tài sản và nợ, khoản vay, đối chiếu ---------- */
+3206: function accLine(a,bal,act){var b=bal[a.id]||0;return '<button class="row" data-act="'+(act||'acc-edit')+'" data-id="'+a.id+'"><span class="row-ic">'+accIco(a)+'</span><span class="row-main"><span>'+esc(a.name)+(a.archived?' <small>(đã 
+      ẩn)</small>':'')+'</span><small>'+(ACC_TYPES[a.type]||'')+(a.note?' · '+esc(a.note):'')+'</small></span><span class="tx-amt'+(b<0?' exp':'')+'">'+fmtMoney(b)+'</span><span class="chev">›</span></button>';}
+3207: /* 2.25: đồng hồ tài sản và nợ, biểu đồ tài sản ròng từ quá khứ tới dự báo.
+3208:    Mỗi điểm: tiền (các tài khoản, kể cả trong quỹ), vàng và tài sản, nợ thẻ, khoản vay (gồm đi vay theo người), khác (phần còn lại để cộng ra đúng tài sản ròng; không gồm phải thu) */
+3209: var NTV=null;
+3210: function ntPoint(d,t,net,liq,gold,card,loan,f){var o={d:d,t:t,net:net,f:!!f,A:[],D:[]},k=net-(liq+gold-card-loan),add=function(l,n,v,c){if(v>=500)l.push({n:n,v:v,c:c});};
+3211:  if(liq<0){k+=liq;liq=0;}if(loan<0){k-=loan;loan=0;}add(o.A,'Tiền',liq,'#12806f');add(o.A,'Vàng, tài sản',gold,'#e0a92e');add(o.A,'Khác',k,'var(--c-other)');add(o.D,'Khoản vay',loan,'#c4483f');add(o.D,'Nợ thẻ',card,'#f0946a');add(o.D,'Khác',-k,'var(--c-other)');
+3212:  var sum=function(l){return l.reduce(function(s,x){return s+x.v;},0);};o.a=sum(o.A);o.b=sum(o.D);return o;}
+3213: function ntData(span){
+3214:  var m=metrics(),td=todayStr(),cur=td.slice(0,7),has=budget().salary>0,F=has?forecast({span:span}):null,n=F?F.n:Number(span)||36,pt=[];
+3215:  netByMonth(0).filter(function(r){return r.m<cur;}).slice(-Math.min(36,n)).forEach(function(r){pt.push(ntPoint(r.end,'Cuối tháng '+r.m.slice(5)+'/'+r.m.slice(0,4),r.net,r.liquid,r.assets,r.card,r.loans));});
+3216:  var now=pt.length;pt.push(ntPoint(td,'Hôm nay',m.net,m.liquid,m.assets,m.card,m.loans+m.personPay));
+3217:  var infl=F?F.fs.inflPct:0,long=F&&F.n>=60,real=!!(long&&infl>0&&!UI.fcNom);
+3218:  if(F)F.pts.forEach(function(r,i){if(i===0&&r.end<=td)return;var g=real?r.gr:1,P=function(v){return Math.max(0,v);},liq=P(r.cash)+P(r.E)+r.sinks.reduce(function(s,x){return s+P(x.bal);},0);
+3219:   /* xem theo giá hôm nay: vàng, tài sản giữ nguyên giá hôm nay, các số khác quy về giá hôm nay */
+3220:   pt.push(ntPoint(r.end,i?'Cuối kỳ lương '+fmtMY(r.date):'Tới ngày lương '+fmtDM(addDays(r.end,1)),(r.net-m.assets)/g+m.assets,liq/g,m.assets,(r.U+r.sh)/g,(r.loans+m.personPay)/g,1));});
+3221:  return {pt:pt,now:now,F:F,real:real,long:long,infl:infl,i:now};
+3222: }
+3223: /* Đồng hồ nửa vòng: cả vòng là tài sản cộng nợ, chia đúng theo số tiền (phần quá nhỏ vẫn chừa một vạch mỏng để thấy). Kim chỉ ranh giới tài sản và nợ, vạch xám ở đỉnh là mức hai bên bằng nhau */
+3224: function ntGauge(p){
+3225:  var W=340,H=172,cx=170,cy=152,R=128,T=26,gap=.014,s='',t0=0,cut=p.a>0?1:0,tot=p.a+p.b,seg=p.A.concat(p.D.slice().reverse()),pt=function(r,t){var a=Math.PI*(1-t);return (cx+r*Math.cos(a)).toFixed(1)+' '+(cy-r*Math.sin(a)).toFixed(1);},
+3226:   arc=function(a,z,c){s+='<path d="M'+pt(R,a)+'A'+R+' '+R+' 0 0 1 '+pt(R,z)+'L'+pt(R-T,z)+'A'+(R-T)+' '+(R-T)+' 0 0 0 '+pt(R-T,a)+'Z" fill="'+c+'"/>';};
+3227:  if(!seg.length)arc(0,1,'var(--surface2)');
+3228:  var vs=seg.map(function(b){return Math.max(.008,b.v/tot);}),k=(1-gap*(seg.length-1))/vs.reduce(function(a,b){return a+b;},0);
+3229:  seg.forEach(function(b,i){var t1=t0+vs[i]*k;arc(t0,t1,b.c);if(p.D.length&&i===p.A.length-1)cut=t1+gap/2;t0=t1+gap;});
+3230:  s+='<path d="M'+pt(R+5,.5)+'L'+pt(R+13,.5)+'" stroke="var(--ink3)" stroke-width="2" stroke-linecap="round"/>'+(seg.length?'<path d="M'+pt(R-T-22,cut)+'L'+pt(R-T-5,cut)+'" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>':'');
+3231:  return '<svg viewBox="0 0 '+W+' '+H+'" class="lchart ntg" role="img" aria-label="Tài sản '+milT(p.a)+', nợ '+milT(p.b)+', tài sản ròng '+milT(p.net)+'">'+s+'<text x="'+cx+'" y="'+(cy-49)+'" class="ngs">Tài sản ròng</text><text x="'+cx+'" y="'+(cy-19)+'" 
+      class="ngn">'+milT(p.net)+'</text><text x="'+cx+'" y="'+(cy+7)+'" class="ngs">'+ntSay(p)+'</text></svg>';
+3232: }
+3233: function ntSay(p){var x=function(v){return (v>=9.95?String(Math.round(v)):v.toFixed(1).replace('.',',').replace(/,0$/,''))+' lần';};
+3234:  if(!(p.b>0))return p.a>0?'Không còn nợ':'Chưa có tài sản, không có nợ';if(!(p.a>0))return 'Chỉ có nợ';var k=p.a/p.b;return Math.abs(k-1)<.005?'Tài sản và nợ bằng nhau':k>1?(k>=20?'Nợ còn rất ít so với tài sản':k>=2?'Tài sản gấp '+x(k)+' nợ':'Tài sản nhiều hơn nợ '+milT(p.a-p.b)):(k<=.5?'Nợ 
+      gấp '+x(1/k)+' tài sản':'Tài sản bằng '+Math.round(k*100)+'% nợ');}
+3235: function ntTop(D){var p=D.pt[D.i],n=D.pt[D.now],d=p.net-n.net,rows=D.pt.reduce(function(m,x){return Math.max(m,x.A.length,x.D.length);},1),
+3236:   col=function(t,l,tot){return '<div><div class="ngt"><span>'+t+'</span><b>'+milT(tot)+'</b></div>'+l.map(function(b){return '<div class="ngi"><i style="background:'+b.c+'"></i><span>'+b.n+'</span><b>'+milT(b.v)+'</b></div>';}).join('')+'</div>';};
+3237:  return '<div class="nthd"><b>'+p.t+(p.f?' (dự báo)':'')+'</b><small>'+(D.i!==D.now&&Math.abs(d)>=5e4?(p.f?(d>0?'Hơn':'Kém')+' hôm nay '+milT(Math.abs(d)):'Hôm nay '+(d<0?'hơn':'kém')+' lúc đó '+milT(Math.abs(d))):D.i!==D.now?'Bằng hôm nay':'')+'</small></div>'+ntGauge(p)+
+3238:   '<div class="ngl" style="min-height:'+(31+rows*25)+'px">'+col('Tài sản',p.A,p.a)+col('Nợ',p.D,p.b)+'</div>';}
+3239: function ntGeo(D){var v=D.pt.map(function(p){return p.net;}),lo=Math.min.apply(null,v),hi=Math.max.apply(null,v),W=340,H=204,pt=30,pb=40,pl=14,pr=14,n=v.length,pd=(hi-lo)*.04||1,mn=lo-pd,mx=hi+pd;
+3240:  return {W:W,H:H,pt:pt,pb:pb,pl:pl,pr:pr,n:n,v:v,mn:mn,mx:mx,Y:function(x){return pt+(mx-x)*(H-pt-pb)/(mx-mn);},X:function(i){return n<2?(pl+W-pr)/2:pl+i*(W-pl-pr)/(n-1);}};}
+3241: /* Kỳ hết âm: từ đó tới cuối thời gian đang xem không âm lại lần nào. -1: không có */
+3242: function ntZero(D){var p=D.pt,z=-1;if(p[D.now].net>=0)return z;for(var i=p.length-1;i>D.now&&p[i].net>=0;i--)z=i;return z;}
+3243: function ntChart(D){
+3244:  var g=ntGeo(D),s='',ln=function(a,z,d){if(z<=a)return '';var o=[];for(var i=a;i<=z;i++)o.push(g.X(i).toFixed(1)+','+g.Y(g.v[i]).toFixed(1));return '<polyline points="'+o.join(' ')+'" fill="none" stroke="var(--c1)" stroke-width="2" stroke-linejoin="round"'+(d?' stroke-dasharray="5 
+      4"':'')+'/>';};
+3245:  if(g.mn<=0&&g.mx>=0){var y0=g.Y(0);s+='<line x1="4" x2="'+(g.W-4)+'" y1="'+y0.toFixed(1)+'" y2="'+y0.toFixed(1)+'" stroke="var(--ink3)" stroke-dasharray="3 3"/>';}
+3246:  var xn=g.X(D.now),lg=g.n>60,lab=function(d){return lg?d.slice(0,4):d.slice(5,7)+'/'+d.slice(2,4);},lw=lg?24:28,bx=[],tk=[];s+='<line x1="'+xn.toFixed(1)+'" x2="'+xn.toFixed(1)+'" y1="'+(g.pt-12)+'" y2="'+(g.H-24)+'" stroke="var(--line)"/>';
+3247:  var tx=function(x,t,b){s+='<text x="'+x.toFixed(1)+'" y="'+(g.H-7)+'" font-size="10" text-anchor="middle" fill="var(--ink'+(b?'':'2')+')"'+(b?' font-weight="600"':'')+'>'+t+'</text>';},xc=Math.max(16,Math.min(g.W-16,xn));bx[0]=[xc-14,xc+14];tx(xc,'Nay',1);
+3248:  [g.n-1,0].concat(D.pt.map(function(p,i){return i;}).filter(function(i){return lg?i&&D.pt[i].d.slice(0,4)!==D.pt[i-1].d.slice(0,4):i%Math.max(1,Math.ceil(g.n/6))===0;})).forEach(function(i){if(i===D.now)return;var x=Math.max(lw/2+1,Math.min(g.W-lw/2-1,g.X(i)));if(bx.some(function(b){return 
+      x-lw/2<b[1]+6&&x+lw/2>b[0]-6;}))return;bx.push([x-lw/2,x+lw/2]);tk.push(i);tx(x,lab(D.pt[i].d));});
+3249:  /* 2.26: số tiền ngay trên đường. Xếp theo mức cần thiết: hôm nay, cuối, lúc hết âm, đầu, thấp nhất, cao nhất, rồi các mốc thời gian bên dưới; chỗ nào đè số khác hoặc đè đường thì bỏ */
+3250:  var num='',z=ntZero(D),seen={},put=function(i,t,must){if(seen[i])return;t=t||milT(g.v[i]);if(!must&&seen['t'+t])return;var w=t.length*5.8,x=g.X(i),y=g.Y(g.v[i]),try_=[[x-w/2,y-8],[x-w-2,y-6],[x+3,y-6],[x-w/2,y+16],[x+3,y+14],[x-w-2,y+14],[x-w/2,y-20],[x-w/2,y+27]];
+3251:   for(var p=0;p<(must?2:1);p++)for(var k=0;k<try_.length;k++){var x0=Math.max(2,Math.min(g.W-2-w,try_[k][0])),ty=try_[k][1],b=[x0,x0+w,ty-9,ty+2];if(b[2]<4||b[3]>g.H-20||D.lb.some(function(o){return b[0]<o[1]+4&&b[1]>o[0]-4&&b[2]<o[3]+1&&b[3]>o[2]-1;}))continue;
+3252:    var cr=false;if(!p&&g.n>1)for(var q=b[0];q<=b[1]&&!cr;q+=3){var f=(q-g.X(0))/(g.X(g.n-1)-g.X(0))*(g.n-1);if(f<0||f>g.n-1)continue;var a=Math.min(g.n-1,Math.floor(f)),c=Math.min(g.n-1,a+1),yy=g.Y(g.v[a]+(g.v[c]-g.v[a])*(f-a));cr=yy>b[2]&&yy<b[3];}if(cr)continue;
+3253:    seen[i]=seen['t'+t]=1;D.lb.push(b);num+='<g class="ntn"><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="var(--c1)" stroke="var(--surface)" stroke-width="1.5"/><text class="fcn" x="'+x0.toFixed(1)+'" y="'+ty.toFixed(1)+'">'+t+'</text></g>';return;}};
+3254:  D.lb=[];put(D.now,'',1);put(g.n-1,'',1);if(z>0)put(z,'Hết âm '+fmtMY(D.pt[z].d),1);put(0,'',1);put(g.v.indexOf(Math.min.apply(null,g.v)),'',1);put(g.v.indexOf(Math.max.apply(null,g.v)),'',1);
+3255:  tk.filter(function(x,k){return k%2;}).concat(tk).forEach(function(i){put(i);});
+3256:  if(y0!=null&&!D.lb.some(function(o){return o[0]<14&&o[2]<y0+1&&o[3]>y0-14;}))s+='<text x="4" y="'+(y0-3).toFixed(1)+'" font-size="10" fill="var(--ink2)">0</text>';
+3257:  return '<svg viewBox="0 0 '+g.W+' '+g.H+'" class="lchart fcsvg ntsvg" role="img" aria-label="Tài sản ròng đã qua và dự báo">'+s+ln(0,D.now)+ln(D.now,g.n-1,1)+num+'<g id="nt-cur">'+ntCur(D,g)+'</g><rect width="'+g.W+'" height="'+g.H+'" fill="transparent"/></svg>';
+3258: }
+3259: /* Điểm đang chạm: số ghi trong ô màu cho khỏi lẫn; số nào nằm dưới ô thì tạm ẩn (ntHide) */
+3260: function ntTag(D,g){var t=milT(g.v[D.i]),w=t.length*6.1+12,x=g.X(D.i),y=g.Y(g.v[D.i]),up=y-32>=2;return {t:t,w:w,x:Math.max(2,Math.min(g.W-2-w,x-w/2)),y:up?y-30:y+12};}
+3261: function ntCur(D,g){var x=g.X(D.i).toFixed(1),o='<circle cx="'+x+'" cy="'+g.Y(g.v[D.i]).toFixed(1)+'" r="4.5" fill="var(--c1)" stroke="var(--surface)" stroke-width="2"/>';if(D.i===D.now)return o;var b=ntTag(D,g);
+3262:  return '<line x1="'+x+'" x2="'+x+'" y1="'+(g.pt-12)+'" y2="'+(g.H-24)+'" stroke="var(--accent)" stroke-width="1.5"/>'+o+'<rect x="'+b.x.toFixed(1)+'" y="'+b.y.toFixed(1)+'" width="'+b.w.toFixed(1)+'" height="18" rx="6" fill="var(--accent)"/><text x="'+(b.x+b.w/2).toFixed(1)+'" 
+      y="'+(b.y+12.8).toFixed(1)+'" font-size="11" font-weight="600" text-anchor="middle" fill="var(--accent-ink)">'+b.t+'</text>';}
+3263: function ntHide(D,g){var b=ntTag(D,g),l=$$('.ntn');D.lb.forEach(function(o,k){if(l[k])l[k].style.visibility=D.i!==D.now&&b.x<o[1]+2&&b.x+b.w>o[0]-2&&b.y<o[3]+2&&b.y+18>o[2]-2?'hidden':'';});}
+3264: function ntPick(i){var D=NTV;if(!D||!$('#nt-top'))return;i=Math.max(0,Math.min(D.pt.length-1,i));if(i===D.i)return;D.i=i;$('#nt-top').innerHTML=ntTop(D);var g=ntGeo(D);$('#nt-cur').innerHTML=ntCur(D,g);ntHide(D,g);$('#nt-now').style.visibility=i===D.now?'hidden':'';}
+3265: /* Chạm, kéo trên biểu đồ tài sản ròng */
+3266: (function(){var on=null,go=function(e){var D=NTV;if(!on||!D||!on.isConnected)return;var r=on.getBoundingClientRect(),g=ntGeo(D);ntPick(g.n<2?0:Math.round(((e.clientX-r.left)/r.width*g.W-g.pl)/(g.W-g.pl-g.pr)*(g.n-1)));};
+3267:  document.addEventListener('pointerdown',function(e){on=e.target.closest?e.target.closest('.ntsvg'):null;go(e);});document.addEventListener('pointermove',go);['pointerup','pointercancel'].forEach(function(k){document.addEventListener(k,function(){on=null;});});})();
+3268: function ntHtml(){
+3269:  var fs=fcSettings(),sp=UI.netSpan||'12';if(sp==='retire'&&!fs.ry)sp='12';var D=NTV=ntData(sp),F=D.F,b=function(v,l){return '<button data-act="nt-span" data-v="'+v+'" class="'+(sp===v?'on':'')+'" aria-pressed="'+(sp===v)+'">'+l+'</button>';},n0=D.pt[D.now].net,z='';
+3270:  if(F&&n0<0){var zi=ntZero(D);z=zi>0?'Dự báo tài sản ròng hết âm từ '+fmtMY(D.pt[zi].d)+'. ':'Tới cuối thời gian đang xem tài sản ròng vẫn còn âm. ';}
+3271:  return '<div class="card fcbox" id="nt-top">'+ntTop(D)+'</div>'+
+3272:   '<h2>Tài sản ròng qua thời gian</h2>'+(F?'<div class="seg fcspan">'+b('6','6 kỳ')+b('12','1 năm')+b('24','2 năm')+b('60','5 năm')+b('120','10 năm')+b('retire','Tới hưu')+'</div>':'')+
+3273:   (D.long?(D.infl>0?'<div class="seg mini fcunit"><button data-act="fc-unit" data-v="0" class="'+(D.real?'on':'')+'" aria-pressed="'+D.real+'">Giá hôm nay</button><button data-act="fc-unit" data-v="1" class="'+(D.real?'':'on')+'" aria-pressed="'+!D.real+'">Tiền năm đó</button></div>':'<button 
+      class="notice" data-act="fc-infl">⚠️ <span>Chưa tính giá cả tăng nên số ở xa cao hơn thực tế. Chạm để đặt mức tăng.</span></button>'):'')+
+3274:   '<div class="card fcbox">'+ntChart(D)+'<div class="ntlg"><div class="lg fclg"><span><i style="height:0;width:16px;border-radius:0;border-top:2px solid var(--c1)"></i>Đã qua</span>'+(F?'<span><i style="height:0;width:16px;border-radius:0;border-top:2px dashed var(--c1)"></i>Dự 
+      báo</span>':'')+'</div><button class="btn sm" id="nt-now" data-act="nt-now" style="visibility:hidden">Về hôm nay</button></div><p class="hint dph">'+z+'Chạm một thời điểm, hình nửa vòng ở trên đổi theo.'+(F?' Phần nét đứt lấy từ Dự báo dòng tiền: giữ đúng ngân 
+      sách'+(F.rows.some(function(r){return r.bonus>0;})?', có thưởng dự kiến':'')+', vàng và tài sản giữ giá hôm nay.':' Đặt lương và ngân sách ở Khác → Ngân sách kỳ lương để xem tiếp phần dự báo.')+'</p></div>';
+3275: }
+3276: function subNet(){
+3277:  var m=metrics();var bal=balances();var acc=S.accounts.filter(function(a){return !a.archived||(bal[a.id]||0);});
+3278:  var sec=function(title,types,act){var l=acc.filter(function(a){return types.indexOf(a.type)>=0;});if(!l.length)return '';return '<h2>'+title+'</h2><div class="card">'+l.map(function(a){return accLine(a,bal,act&&act(a));}).join('')+'</div>';};
+3279:  return subHeader('Tài sản và nợ')+ntHtml()+'<h2>Hôm nay gồm những gì</h2>'+
+3280:   '<div class="kpi two"><div><small>Tiền khả dụng thật</small><b class="'+(m.available<0?'exp':'')+'">'+sgrp(m.available)+'</b></div><div><small>Tài sản ròng</small><b class="'+(m.net<0?'exp':'')+'">'+sgrp(m.net)+'</b></div></div>'+
+3281:   '<div class="card" style="margin-top:12px"><div class="kv"><span>Tiền các tài khoản</span><b>'+sgrp(m.liquid)+'</b></div><div class="kv"><span>Nợ thẻ tín dụng</span><b class="'+(m.card?'exp':'')+'">'+(m.card?'−':'')+grp(m.card)+'</b></div><div class="kv"><span>Đã để riêng trong 
+      quỹ</span><b>'+(m.funds?'−':'')+grp(m.funds)+'</b></div><div class="kv"><span>= Tiền khả dụng thật</span><b class="'+(m.available<0?'exp':'')+'">'+sgrp(m.available)+'</b></div><div class="kv"><span>Tài sản (vàng…)</span><b>'+grp(m.assets)+'</b></div><div class="kv"><span>Khoản vay</span><b 

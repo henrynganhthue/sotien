@@ -1,0 +1,80 @@
+4412:   '<div class="seg fcspan">'+sp('6','6 kỳ')+sp('12','1 năm')+sp('24','2 năm')+sp('60','5 năm')+sp('120','10 năm')+sp('retire','Tới hưu')+(F0.PN?sp('life','Tới '+F0.PN.C.end):'')+'</div>'+
+4413:   fcDue(F0)+
+4414:   (long?(fs.inflPct>0?'<div class="seg mini fcunit"><button data-act="fc-unit" data-v="0" class="'+(real?'on':'')+'" aria-pressed="'+real+'">Giá hôm nay</button><button data-act="fc-unit" data-v="1" class="'+(real?'':'on')+'" aria-pressed="'+!real+'">Tiền năm đó</button></div>':'<button 
+      class="notice" data-act="fc-infl">⚠️ <span>Chưa tính giá cả tăng nên số ở xa cao hơn thực tế. Chạm để đặt mức tăng.</span></button>'):'')+
+4415:   (via&&via.pre.length?'<div class="notice"><span>Đang tính cả khoản trả trước dự kiến ở Kế hoạch trả nợ: '+via.pre.slice(0,2).map(function(q){return mil(q.amt)+' cho '+esc(accName(q.id));}).join(', ')+(via.pre.length>2?' và '+(via.pre.length-2)+' lần sau':'')+'.</span></div>':'')+
+4416:   '<div class="card fcbox" id="fc-top">'+fcChart(F,FCV.ev)+'<div class="lg fclg"><span><i style="background:var(--inc)"></i>Tiền trong tài khoản</span>'+(fcHasU(F)?'<span><i style="height:0;width:16px;border-radius:0;background:none;border-top:2px dotted var(--inc)"></i>Còn dư thật, đã trừ 
+      hết nợ thẻ</span>':'')+(fcHasO(F)?'<button class="pltg on fcsp" data-act="fc-split" aria-pressed="'+!!UI.fcSplit+'">'+(UI.fcSplit?'<i style="background:var(--c2)"></i>Quỹ khẩn cấp <i style="background:var(--c5)"></i>Các quỹ khác cộng lại<b>Gộp</b>':'<i style="background:var(--c2)"></i>Tổng 
+      các quỹ<b>Tách ra</b>')+'</button>':'<span><i style="background:var(--c2)"></i>Quỹ khẩn cấp</span>')+(F.alt?'<span><i style="background:var(--ink3)"></i>Tiền trong tài khoản nếu chi như các kỳ gần đây</span>':'')+(F.plV?'<button class="pltg'+(F.plan?' on':'')+'" data-act="pl-line" 
+      aria-pressed="'+!!F.plan+'"><i></i>'+esc(planTitle(planBase()))+'<b>'+(F.plan?'Ẩn':'Hiện')+'</b></button>':'')+'</div>'+(function(t){return t?'<div class="fcsay">'+t+'</div>':'';})(fcHut(F0,real,F))+fcGapSay(F)+'</div>'+planBar()+
+4417:   '<div id="fc-read">'+fcRead(F,UI.fcI)+'</div>'+
+4418:   '<h2 id="fc-road">Các mốc sắp tới</h2><p class="hint dpt">Chạm một mốc để xem kỳ lương đó ở trên.</p>'+fcRoad(FCV.ev)+(say?'<h2>Nhận xét</h2><div class="card fcbox">'+say+'</div>':'')+
+4419:   '<h2>Tiền dư đi theo thứ tự</h2>'+fcSteps(F)+
+4420:   '<h2>Giả định <small class="muted">(chạm để đổi)</small></h2>'+fcAssume(F)+
+4421:   '<h2>Từng kỳ lương <small class="muted">(số bên phải: tài sản ròng'+(real?', giá hôm nay':'')+')</small></h2>'+fcRows(F)+
+4422:   '<details class="fold"><summary>Cách tính chi tiết</summary>'+fcNotes(F)+'</details>';
+4423: }
+4424: var FCV=null;
+4425: /* 2.29.1: các quỹ phải trả nhiều hơn số đang có ở kỳ i, mỗi quỹ một dòng (tiền năm đó). have: quỹ có trước khi trả, need: tổng các khoản quỹ phải trả trong kỳ.
+4426:    v: phần thiếu thật, tức là tiền dư của kỳ cũng không bù nổi, phải rút quỹ, lấn vào tiền trả thẻ hoặc hoãn (cùng cách chia với fundHole); cov: phần tiền dư đã bù được.
+4427:    l: các khoản, z là phần quỹ không trả được của riêng khoản đó; w: khoản hoãn được, chỉ tính ở kỳ đầu bị hoãn */
+4428: function fcGaps(R,i){return fcShort(R,i).filter(function(y){return y.v>=1e5;});}
+4429: function fcShort(R,i){
+4430:  if(R[i].ret&&R[i].sh>=1e5)return []; /* 2.39: đã nghỉ làm mà tiền để dành đã hết thì báo chung một mốc, không báo từng quỹ mỗi kỳ */
+4431:  var q=R[i],by={},out=[],was={},add=function(id,fn,o,fb){var y=by[id];if(!y){y=by[id]={fid:id,fn:fn,have:0,need:0,v:0,w:0,l:[],b:0};out.push(y);}if(fb!=null&&!y.b){y.have+=fb;y.b=1;}if(o){y.need+=o.a;y.l.push(o);if(o.z>=5e4)y.bad=1;if(o.w)y.w++;}return y;};
+4432:  if(i)(R[i-1].wait||[]).forEach(function(x){was[x.id]=1;});
+4433:  (q.dues||[]).forEach(function(x){var z=x.short||0;add(x.s.f.id,x.s.f.name,{n:x.r.name,rid:x.r.id,a:x.r.amount,z:z,d:x.occ,must:1}).have+=x.r.amount-z;});
+4434:  (q.bigs||[]).forEach(function(x){if(x.fn)add(x.fid,x.fn,{n:x.name,id:x.id,a:x.amt,z:x.free},x.fb);});
+4435:  (q.wait||[]).forEach(function(x){if(x.fn)add(x.fid,x.fn,was[x.id]?null:{n:x.name,id:x.id,a:x.amt,z:x.amt-x.fund,w:1},x.fb);});
+4436:  var N=q.free-q.card,T=Math.max((q.fromE||0)+(q.fromS||0)+(q.fromL||0)+(q.nd||0),-N),al={};
+4437:  (q.dues||[]).filter(function(x){return x.short>0;}).map(function(x){return [x.s.f.id,x.short];}).concat((q.bigs||[]).filter(function(x){return x.free>0;}).map(function(x){return [x.fid,x.free];})).reverse().forEach(function(x){if(T>0){var v=Math.min(x[1],T);T-=v;al[x[0]]=(al[x[0]]||0)+v;}});
+4438:  return out.filter(function(y){var t=y.need-y.have,g=y.l.reduce(function(s,o){return s+(o.w?0:o.z);},0),wv=t-g;y.v=(al[y.fid]||0)+(y.w&&wv>=5e4?Math.min(wv,Math.max(1e5,wv-Math.max(0,N))):0);y.cov=Math.max(0,t-y.v);return y.bad&&t>=5e4;});
+4439: }
+4440: /* Câu tóm tắt dưới biểu đồ: kỳ nào có quỹ không đủ tiền */
+4441: function fcGapSay(F){
+4442:  var l=[];F.gp.forEach(function(g,i){if(g.length)l.push(i);});
+4443:  if(!l.length)return !F.raw.some(function(q){return q.ret&&q.sh>=1e5;})&&F.raw.some(function(q){return (q.dues||[]).length||(q.bigs||[]).some(function(x){return x.fn;});})?'<div class="fcsay"><p>Các quỹ và tiền dư đủ cho mọi khoản đã khai trong thời gian đang xem.</p></div>':'';
+4444:  return '<div class="fcsay fcgs"><p><i>!</i><b class="exp">Có '+l.length+' kỳ quỹ không đủ tiền</b>, chạm để xem:</p><div>'+l.slice(0,6).map(function(i){return '<button data-act="fc-gapgo" data-v="'+i+'">'+(i?fmtMY(F.pts[i].date):'Kỳ này')+'</button>';}).join('')+(l.length>6?'<span>và 
+      '+(l.length-6)+' kỳ sau đó</span>':'')+'</div><p class="muted">Đường quỹ trên biểu đồ là các quỹ cộng lại, nên vẫn có thể trên 0 dù một quỹ bị thiếu.</p></div>';
+4445: }
+4446: /* Khung đỏ trong kỳ đang xem */
+4447: function fcGapBox(F,i){
+4448:  var q=F.raw[i],g=F.real&&i?q.gr:1,l=F.gp[i];if(!l.length)return '';var tight=fcTight(q);
+4449:  return '<div class="fcgap">'+l.map(function(x,j){return '<button data-act="fc-gap" data-n="'+j+'"><i>!</i><span><b>'+esc(x.fn)+' thiếu '+mil(x.v/g)+'</b><small>'+gapNeed(x,g)+'</small><small>'+gapThen(x,tight)+'</small></span><em>Cách xử lý ›</em></button>';}).join('')+'</div>';
+4450: }
+4451: function fcTight(q){return q.nd>=5e4?q.ret?'chưa có tiền bù':'thành nợ thẻ, phải trả lãi':q.fromE>=5e4?'phải rút quỹ khẩn cấp':(q.fromS||0)+(q.fromL||0)>=5e4?'phải lấy từ quỹ khác':'lấn vào tiền để dành trả thẻ';}
+4452: function gapNeed(x,g){return 'Quỹ có '+mil(x.have/g)+', cần '+mil(x.need/g)+(x.l.length>1?': ':' cho ')+x.l.map(function(o){return esc(o.n)+(x.l.length>1?' '+mil(o.a/g):'')+(o.d?' ngày '+fmtDM(o.d):'');}).join(', ').replace(/(\d) (tr|tỷ)/g,'$1&nbsp;$2')+'.'+(x.cov>=5e4?' Tiền dư kỳ này chỉ bù 
+      được '+mil(x.cov/g)+'.':'');}
+4453: function gapThen(x,tight){
+4454:  var h=x.l.filter(function(o){return o.w;}),t=x.l.some(function(o){return !o.w&&o.z>=5e4;});
+4455:  return (t?'Phần thiếu '+tight+'.':'')+(h.length?(t?' ':'')+'Phải hoãn '+h.map(function(o){return esc(o.n);}).join(', ')+' tới khi đủ tiền.':'');
+4456: }
+4457: /* Các cách xử lý một quỹ thiếu. Kỳ lương tới ngay thì không gợi ý tăng mức nạp, vì phải tăng cả cục cho một lần chi. Tăng mức nạp và lùi ngày đều chạy thử lại dự báo, đủ tiền thật mới gợi ý. App không tự chuyển tiền giữa các quỹ */
+4458: function gapWays(i,x){
+4459:  var R0=FCV.F.raw,f=fundById(x.fid),em=emergencyFund(),out=[],n=Math.max(12,i+1),run=function(o,m){return forecast(fcOpt(Object.assign({n:m||n},o))).pts;},all=function(R,m,own){var t=0;for(var k=0;k<R.length&&k<=m;k++)fcGaps(R,k).forEach(function(y){if((y.fid===x.fid)===own)t+=y.v;});return t;
+      },sh=function(R,m){var t=0;R.slice(0,m+1).forEach(function(q){t+=(q.nd||0)+(q.fromE||0);});return t;},gap=function(R,k){return fcGaps(R,k).filter(function(y){return y.fid===x.fid;})[0];};
+4460:  if(!f)return out;var bg={};fcSettings().bigs.forEach(function(c){bg[c.id]=c;});
+4461:  if(i>1){var B=run({}),y0=f.perCycle||0,y=y0,v=x.v,ok=false;for(var t=0;t<6;t++){y+=Math.ceil(v/i/5e4)*5e4;var pr={};pr[f.id]=y;var R=run({per:pr}),z=gap(R,i);if(!z){ok=sh(R,i)<=sh(B,i)+5e4&&all(R,i,false)<=all(B,i,false)+5e4;break;}v=Math.max(5e4,z.v);}
+4462:   if(ok)out.push({k:'per',t:'Tăng mức nạp lên '+grp(y)+' mỗi kỳ',s:'Đang đặt '+grp(y0)+'. Nạp từ kỳ lương tới thì vừa đủ, các khoản khác vẫn đủ tiền.',b:[{b:'Sửa mức nạp',v:y}]});}
+4463:  var N=i+14,b2=null,own=0,oth=0,tips=[],bs=[];
+4464:  x.l.forEach(function(o){
+4465:   if(o.rid){bs.push({b:'Sửa '+esc(o.n),rid:o.rid});return;}var c=bg[o.id];if(!c)return;bs.push({b:'Sửa '+esc(o.n),id:c.id,past:!i});
+4466:   var p=[],cut=Math.floor((o.a-x.v)/(i?R0[i].gr:1)/1e5)*1e5,d0=c.date||clampDay(Number(c.ym.slice(0,4)),Number(c.ym.slice(5,7)),budget().payDay),first=!R0.slice(0,i).some(function(q){return q.bigs.some(function(y){return y.id===c.id;});});
+4467:   if(cut>=c.amount*0.2)p.push('giảm còn '+mil(cut));
+4468:   if(first&&i>0){if(!b2){b2=run({},N);own=all(b2,N,true);oth=all(b2,N,false);}
+4469:    for(var m=1;m<=12&&!(c.every===1&&m>=12);m++){var d=addMonths(d0,m),st={ym:c.date?bigYm(d):d.slice(0,7)};if(c.date)st.date=d;var Q=run({big:{id:c.id,set:st}},N),k=0;while(k<Q.length&&!Q[k].bigs.concat(Q[k].wait).some(function(y){return y.id===c.id;}))k++;if(k>=Q.length)break;
+4470:     if(!gap(Q,i)&&!gap(Q,k)&&all(Q,N,true)<=own-x.v*0.9&&all(Q,N,false)<=oth+5e4){p.push('lùi tới '+(c.date?fmtD(d):'kỳ lương '+fmtMY(d)));break;}}}
+4471:   if(p.length)tips.push(esc(o.n)+': '+p.join(' hoặc '));});
+4472:  if(bs.length)out.push({k:'item',t:'Giảm tổng cộng '+mil(x.v/(FCV.F.real&&i?R0[i].gr:1))+' hoặc lùi ngày',s:tips.length?(tips.length>1?'Chỉ cần làm một trong các cách này là quỹ đủ:':'Làm cách này là quỹ đủ:')+'<br>'+tips.join('<br>'):x.l.length>1?'Phải sửa nhiều khoản mới đủ, sửa một khoản 
+      chưa đủ.':x.l[0].rid?'Lúc đó quỹ chỉ có '+mil(x.have)+'.':'Lùi trong 12 tháng tới vẫn chưa đủ.',b:bs});
+4473:  var mu=x.l.filter(function(o){return o.z>=5e4&&(o.must||bg[o.id]&&!bg[o.id].flex);}),a=Math.ceil(Math.min(x.v,mu.reduce(function(s,o){return s+o.z;},0))/1e3)*1e3;
+4474:  if(em&&a>=5e4){var now=i<=1,E=now?fundBalance(em):R0[i].E;if(E>=a)out.push({k:'em',t:'Chuyển '+mil(a)+' từ '+esc(em.name),s:(now?'Quỹ này đang có '+mil(E):'Lúc đó quỹ này có khoảng '+mil(E))+', chuyển xong còn '+mil(E-a)+'. Chỉ nên dùng cho khoản bắt buộc như học phí.'+(now?'':' Gần tới ngày 
+      mà vẫn thiếu thì hãy chuyển.'),v:a,b:now?[{b:'Chuyển quỹ',v:a}]:[]});}
+4475:  return out;
+4476: }
+4477: function gapOpen(j){
+4478:  if(!FCV)return;var F=FCV.F,i=UI.fcI||0,x=F.gp[i]&&F.gp[i][j];if(!x)return;var g=F.real&&i?F.raw[i].gr:1,tight=fcTight(F.raw[i]),W=gapWays(i,x),el=document.createElement('div');el.className='modal pull est gapm';
+4479:  el.innerHTML='<div class="modal-box"><h3>'+esc(x.fn)+' thiếu '+mil(x.v/g)+'</h3><p>'+(i?'Kỳ lương '+fmtD(F.pts[i].date):'Từ nay tới ngày lương')+'. '+gapNeed(x,g)+' Nếu để vậy: '+gapThen(x,tight).replace(/^./,function(q){return q.toLowerCase();})+'</p>'+(W.length?'':'<p>Chưa có cách nào đủ 
+      bù phần thiếu này.</p>')+'<div class="card"'+(W.length?'':' hidden')+'>'+W.map(function(w,n){return '<div class="gapw"><b>'+w.t+'</b><small>'+w.s+'</small>'+(w.b.length?'<div class="gapb">'+w.b.map(function(q,m){return '<button class="btn sm" data-g="'+n+'.'+m+'">'+q.b+'</button>';}
+      ).join('')+'</div>':'')+'</div>';}).join('')+'</div><div class="modal-actions pin-act"><button class="btn" data-g="fund">Mở quỹ</button><span class="sp"></span><button class="btn primary" data-m="cancel">Đóng</button></div></div>';
+

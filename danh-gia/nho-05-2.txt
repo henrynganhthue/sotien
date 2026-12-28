@@ -1,0 +1,133 @@
+      class="'+(m.loans>0?'exp':m.loans<0?'inc':'')+'">'+(m.loans>0?'−':m.loans<0?'+':'')+grp(m.loans)+'</b></div>'+(m.personPay?'<div class="kv"><span>Đi vay theo người</span><b class="exp">−'+grp(m.personPay)+'</b></div>':'')+'<div class="kv"><span>Phải thu (ngoài tài sản 
+      ròng)</span><b>'+grp(m.recv)+'</b></div></div>'+
+3282:   '<div class="btnrow"><button class="btn primary" data-act="more" data-sub="recon">Đối chiếu số dư</button><button class="btn" data-act="more" data-sub="netmonths">Cân đối theo tháng</button></div>'+
+3283:   sec('Tiền',['cash','bank','ewallet','savings'])+sec('Khác (không tính vào tiền)',['other'])+sec('Thẻ tín dụng',['credit'])+sec('Khoản vay',['loan'],function(){return 'loan-open';})+sec('Tài sản',['asset'],function(){return 'asset-value';})+sec('Phải thu',['receivable'])+
+3284:   '<p class="hint">Tài sản ròng = tất cả tài khoản (thẻ, khoản vay mang số âm) trừ khoản đi vay theo người; không tính khoản cho vay và phải thu. Tiền khả dụng thật = tiền − nợ thẻ − tiền đã để trong quỹ. Trên hình nửa vòng, kim lệch sang phải vạch giữa là tài sản nhiều hơn nợ, lệch sang trái 
+      là nợ nhiều hơn.</p>';
+3285: }
+3286: function subLoan(){
+3287:  var a=accById(UI.loanId);if(!a)return subHeader('Khoản vay','Tài sản và nợ','net')+'<p class="empty">Không tìm thấy.</p>';
+3288:  var L=a.loan||{};var li=loanInfo(a);
+3289:  var txns=liveTx().filter(function(t){return t.accountId===a.id||t.toAccountId===a.id;});
+3290:  return subHeader(esc(a.name),'Tài sản và nợ','net')+'<div class="kpi two"><div><small>Dư nợ</small><b class="exp">'+grp(li.bal)+'</b></div><div><small>Lãi suất</small><b>'+pct(li.rate)+'/năm</b></div></div>'+
+3291:   '<div class="card" style="margin-top:12px">'+(L.lender?'<div class="kv"><span>Bên cho vay</span><b>'+esc(L.lender)+'</b></div>':'')+
+3292:   (L.principal?'<div class="kv"><span>Số tiền vay</span><b>'+grp(L.principal)+'</b></div>':'')+
+3293:   (L.startDate?'<div class="kv"><span>Giải ngân</span><b>'+fmtD(L.startDate)+(L.termMonths?' · '+L.termMonths+' tháng':'')+'</b></div>':'')+
+3294:   (li.monthly?'<div class="kv"><span>Trả mỗi tháng</span><b>'+grp(li.monthly)+(L.payDay?' · ngày '+L.payDay:'')+'</b></div>':'')+
+3295:   (li.monthly?'<div class="kv"><span>'+(li.next&&li.next<todayStr()?'Quá hạn từ':'Kỳ tới (ước tính)')+'</span><b>'+(li.next?fmtD(li.next)+': ':'')+'gốc '+grp(li.principal)+' · lãi '+grp(li.interest)+'</b></div>':'')+
+3296:   ((L.feePct!=null||L.feeAfter>0||L.fullOnly)?'<div class="kv"><span>Phí trả trước</span><b>'+(L.feePct==null&&!(L.feeUntil&&L.feeUntil<todayStr())?(L.feeAfter>0?'chưa nhập mức hiện tại':'chưa 
+      nhập'):String(feeAt(L,todayStr())).replace('.',',')+'%')+(L.feeUntil&&L.feeUntil>=todayStr()&&Number(L.feeAfter||0)!==feeAt(L,todayStr())?' · từ '+fmtD(addDays(L.feeUntil,1))+': '+String(L.feeAfter||0).replace('.',',')+'%':'')+(L.fullOnly?' · chỉ tất 
+      toán':'')+'</b></div>':'')+(li.payoff?'<div class="kv"><span>Hết nợ nếu trả đều</span><b>'+fmtD(li.payoff)+' ('+li.months+' kỳ)</b></div>':'')+
+3297:   (li.maturity?'<div class="kv"><span>Ngày đáo hạn hợp đồng</span><b>'+fmtD(li.maturity)+'</b></div>':'')+
+3298:   (L.prepay?'<div class="kv"><span>Trả trước hạn</span><b style="white-space:normal">'+esc(L.prepay)+'</b></div>':'')+'</div>'+
+3299:   '<div class="btnrow"><button class="btn primary" data-act="loan-pay" data-id="'+a.id+'">'+(li.rate>0?'Ghi kỳ trả':'Ghi trả')+'</button><button class="btn" data-act="loan-edit" data-id="'+a.id+'">Sửa thông tin</button><button class="btn" data-act="recon-one" data-id="'+a.id+'">Đối chiếu dư 
+      nợ</button></div>'+
+3300:   '<h2>Lịch sử</h2>'+txList(txns,'loan')+'<p class="hint">Gốc ghi là Chuyển từ tài khoản trả sang khoản vay (giảm dư nợ, không tính vào chi). Lãi ghi là khoản Chi hạng mục Lãi vay ngân hàng, tính vào phần Trả nợ của ngân sách.</p>';
+3301: }
+3302: function loanForm(a){
+3303:  var L=a.loan||{};
+3304:  openForm({title:'Thông tin khoản vay',fields:[{key:'lender',label:'Bên cho vay',value:L.lender||''},{key:'principal',label:'Số tiền vay ban đầu',type:'money',value:L.principal||0},{key:'rate',label:'Lãi suất (%/năm, 0 nếu không lãi)',type:'decimal',value:L.rate||0}
+      ,{key:'termMonths',label:'Kỳ hạn (tháng)',type:'number',value:L.termMonths||0},{key:'startDate',label:'Ngày giải ngân',type:'date',value:L.startDate||''},{key:'payDay',label:'Ngày trả hằng tháng (0 nếu không có lịch)',type:'number',value:L.payDay||0},{key:'monthly',label:'Số trả mỗi tháng 
+      (gốc + lãi)',type:'money',value:L.monthly||0},{key:'feePct',label:'Phí trả trước hạn (% số trả trước)',type:'text',value:L.feePct==null?'':String(L.feePct).replace('.',','),placeholder:'Trống = chưa nhập'},{key:'feeUntil',label:'Phí trên áp dụng tới hết ngày (trống nếu không 
+      đổi)',type:'date',value:L.feeUntil||''},{key:'feeAfter',label:'Phí sau ngày đó (%)',type:'decimal',value:L.feeAfter||0},{key:'fullOnly',label:'Chỉ cho tất toán một lần, không trả bớt',type:'check',value:!!L.fullOnly},{key:'prepay',label:'Điều kiện trả trước hạn (ghi 
+      chú)',type:'textarea',value:L.prepay||''}],
+3305:   onSave:function(v){if(v.payDay<0||v.payDay>31)return toast('Ngày trả từ 0 đến 31',true),false;if(v.startDate&&!validYMD(v.startDate))return toast('Ngày không hợp lệ',true),false;if(v.feeUntil&&!validYMD(v.feeUntil))return toast('Ngày hết phí không hợp lệ',true),false;var 
+      fpRaw=String(v.feePct==null?'':v.feePct).trim();if(fpRaw!==''&&!isFinite(parseFloat(fpRaw.replace(',','.'))))return toast('Phí trả trước phải là số, ví dụ 3 hoặc 1,5',true),false;v.feePct=parseFloat(fpRaw.replace(',','.'))||0;if(v.feePct<0||v.feePct>20||v.feeAfter<0||v.feeAfter>20)return 
+      toast('Phí trả trước từ 0 đến 20%',true),false;a.loan={lender:v.lender,principal:v.principal,rate:v.rate,termMonths:v.termMonths,startDate:v.startDate,payDay:v.payDay,monthly:v.monthly,prepay:v.prepay,feePct:fpRaw===''?null:v.feePct,feeUntil:v.feeUntil||'',feeAfter:v.feeAfter,fullOnly:v.fullOn
+      ly,schedFrom:(v.payDay&&v.monthly&&(L.payDay!==v.payDay||L.monthly!==v.monthly))?todayStr():(L.schedFrom||'')};a.updatedAt=nowIso();return DBX.put('accounts',a).then(function(){toast('Đã lưu');render();scheduleAutoSync();});}});
+3306: }
+3307: function payAccounts(){return S.accounts.filter(function(a){return !a.archived&&(a.type==='bank'||a.type==='cash'||a.type==='ewallet'||a.type==='savings');});}
+3308: function loanPayForm(a,pre){
+3309:  pre=pre||{};var li=loanInfo(a);var opts=payAccounts();if(!opts.length)return toast('Chưa có tài khoản ngân hàng, tiền mặt hoặc ví để trả',true);
+3310:  var lastPay=S.settings.loanPayAcc&&S.settings.loanPayAcc[a.id];var def=opts.filter(function(x){return x.id===pre.acc;})[0]||opts.filter(function(x){return x.id===lastPay;})[0]||opts.filter(function(x){return x.type==='bank';})[0]||opts[0];
+3311:  var dDate=pre.date&&validYMD(pre.date)?pre.date:(li.next&&dayDiff(todayStr(),li.next)>=0&&dayDiff(todayStr(),li.next)<=5)?li.next:todayStr();
+3312:  var hasInt=li.rate>0;
+3313:  /* 2.9.2: đã nhập tổng tiền ở màn Vay nợ thì chia sẵn: lãi theo ước tính, phần còn lại là gốc */
+3314:  var pP=li.principal,pI=li.interest,amt=Math.round(Number(pre.amount)||0);if(amt>0){pI=hasInt?Math.min(li.interest,amt):0;pP=Math.min(li.bal,amt-pI);}
+3315:  openForm({title:(hasInt?'Ghi kỳ trả ':'Ghi trả ')+esc(a.name),text:(function(){var u=loanInstallments(a).filter(function(o){return !o.paid&&o.date<=todayStr();});return (u.length>=2?'Còn '+u.length+' kỳ chưa ghi (từ '+fmtDM(u[0].date)+'). Trả gộp thì nhập tổng gốc và số kỳ trả. 
+      ':'')+(hasInt?'Gốc và lãi điền sẵn theo ước tính; sửa theo tin nhắn của ngân hàng.':'')+(amt>0&&pP+pI!==amt?' Số anh nhập '+grp(amt)+' lớn hơn '+(hasInt?'dư nợ cộng lãi':'dư nợ')+', đã giảm gốc về '+grp(pP)+'.':'');})(),fields:[{key:'date',label:'Ngày trả',type:'date',value:dDate}
+      ,{key:'acc',label:'Trả từ tài khoản',type:'select',value:def.id,options:opts.map(function(x){return [x.id,x.name];})},{key:'principal',label:'Tiền gốc',type:'money',value:pP}].concat(hasInt?[{key:'interest',label:'Tiền lãi',type:'money',value:pI}
+      ]:[]).concat(loanInstallments(a).some(function(o){return !o.paid&&o.date<=todayStr();})?[{key:'inst',label:'Số kỳ trả lần này (để trống: app tự tính)',type:'number',value:''}]:[]),saveLabel:'Ghi',
+3316:   onSave:function(v){if(!validYMD(v.date))return toast('Ngày không hợp lệ',true),false;if(!v.principal&&!v.interest)return toast('Nhập số tiền gốc hoặc lãi',true),false;if(v.principal>li.bal)return toast('Tiền gốc lớn hơn dư nợ '+grp(li.bal),true),false;var inst=Number(v.inst)||0;
+      if(inst&&!(inst>=1&&inst<=60&&Math.round(inst)===inst))return toast('Số kỳ trả là số nguyên từ 1 đến 60, hoặc để trống',true),false;
+3317:    if(inst>0){var capD=addMonths(v.date>todayStr()?v.date:todayStr(),1);var capL=loanInstallments(a).filter(function(o){return !o.paid&&(o.date<=capD||addMonths(o.date,-1)<=v.date);});var cap=capL.length;if(cap&&capL[cap-1].date>capD)capD=capL[cap-1].date;if(inst>cap)return toast('Tối đa 
+      '+cap+' kỳ chưa ghi (tính tới '+fmtDM(capD)+')',true),false;}var now=nowIso();var pid=uid(),iid=uid();var w=[];
+3318:    if(v.principal)w.push({id:pid,type:'transfer',amount:v.principal,date:v.date,accountId:v.acc,toAccountId:a.id,categoryId:null,person:null,note:'Trả gốc '+a.name,source:'app',createdAt:now,updatedAt:now,deletedAt:null,synced:0,linkedId:v.interest?iid:null,inst:inst||undefined});
+3319:    var p=Promise.resolve();
+3320:    if(v.interest)p=interestCat().then(function(c){w.push({id:iid,type:'expense',amount:v.interest,date:v.date,accountId:v.acc,toAccountId:null,categoryId:c.id,person:null,note:'Lãi '+a.name,forWho:'Cả 
+      nhà',source:'app',createdAt:now,updatedAt:now,deletedAt:null,synced:0,linkedId:v.principal?pid:null});});
+3321:    return p.then(function(){w.forEach(function(t){S.transactions.push(t);});sortTx();var m=Object.assign({},S.settings.loanPayAcc||{});m[a.id]=v.acc;return DBX.bulkPut('transactions',w).catch(function(e){w.forEach(function(t){var i=S.transactions.indexOf(t);if(i>=0)S.transactions.splice(i,1);}
+      );throw e;}).then(function(){return setSetting('loanPayAcc',m).catch(function(){});});}).then(function(){toast('Đã ghi '+fmtMoney((v.principal||0)+(v.interest||0)));if(pre.done)pre.done();render();scheduleAutoSync();});}});
+3322: }
+3323: function assetValueForm(a){
+3324:  var cur=balances()[a.id]||0;
+3325:  openForm({title:'Cập nhật giá trị '+esc(a.name),text:'Giá trị hiện ghi: '+fmtMoney(cur)+'. Nhập giá trị theo giá thị trường hôm nay; app ghi phần chênh lệch thành Điều chỉnh (không tính vào thu chi).',fields:[{key:'v',label:'Giá trị mới',type:'money',value:cur},{key:'note',label:'Ghi 
+      chú',value:'Cập nhật giá '+fmtD(todayStr())}],
+3326:   onSave:function(v){var diff=v.v-cur;if(!diff){toast('Không thay đổi');return true;}var big=!v.v||(cur&&Math.abs(diff)>Math.abs(cur)*0.2);return (big?confirmBox('Đổi giá trị '+esc(a.name)+'?',(v.v?'Thay đổi '+(diff>0?'+':'−')+grp(Math.abs(diff))+' 
+      ('+Math.round(Math.abs(diff)/Math.abs(cur||1)*100)+'%).':'Giá trị mới là 0 đ.')+' Kiểm tra lại số vừa nhập.','Đúng, cập nhật'):Promise.resolve(true)).then(function(ok){if(!ok)return false;return mkAdjust(a.id,diff,v.note||'Cập nhật giá').then(function(){toast('Đã cập nhật');render();
+      scheduleAutoSync();});});}});
+3327: }
+3328: function subRecon(){
+3329:  var bal=balances();var acc=S.accounts.filter(function(a){return !a.archived;});
+3330:  return subHeader('Đối chiếu số dư','Tài sản và nợ','net')+'<div class="prose"><p>Nhập số dư thật theo app ngân hàng (thẻ tín dụng, khoản vay: nhập số đang nợ, không cần dấu trừ). Để trống tài khoản không cần đối chiếu. Chênh dưới '+grp(RECON_SMALL)+' đ app tự ghi chú, chênh lớn hơn cần ghi 
+      lý do.</p></div>'+
+3331:   '<div class="card">'+acc.map(function(a){var b=bal[a.id]||0;var neg=a.type==='credit'||a.type==='loan';return '<div class="recon" data-id="'+a.id+'"><div class="rc-h"><span>'+accIco(a)+' '+esc(a.name)+'</span><small>App: '+(neg?'nợ '+grp(Math.max(0,-b)):fmtMoney(b))+'</small></div><div 
+      class="rc-in"><input class="money rc-v" inputmode="numeric" placeholder="'+(neg?'Số đang nợ':'Số dư thật')+'"><input class="rc-r" type="text" placeholder="Lý do (nếu chênh lớn)"></div><small class="rc-d"></small></div>';}).join('')+'</div>'+
+3332:   '<button class="btn primary" data-act="recon-save">Lưu đối chiếu</button>';
+3333: }
+3334: function reconDiff(a,raw){var neg=a.type==='credit'||a.type==='loan';var real=neg?-raw:raw;return real-(balances()[a.id]||0);}
+3335: var reconBusy=false;
+3336: function reconSave(){
+3337:  if(reconBusy)return;
+3338:  var rows=$$('.recon');var jobs=[];var bad=null;
+3339:  rows.forEach(function(r){var a=accById(r.getAttribute('data-id'));var vi=r.querySelector('.rc-v');if(!a||!vi.value.trim())return;var d=reconDiff(a,digits(vi.value));if(!d)return;var reason=r.querySelector('.rc-r').value.trim();
+3340:   if(Math.abs(d)>=RECON_SMALL&&!reason){bad=bad||a;return;}jobs.push({a:a,raw:digits(vi.value),note:reason||'Chênh lệch đối chiếu'});});
+3341:  if(bad)return toast('Ghi lý do cho chênh lệch của '+bad.name,true);
+3342:  if(!jobs.length)return toast('Không có chênh lệch nào cần ghi');
+3343:  reconBusy=true;var n=0;
+3344:  jobs.reduce(function(p,j){return p.then(function(){var d=reconDiff(j.a,j.raw);if(!d)return;n++;return mkAdjust(j.a.id,d,j.note==='Chênh lệch đối chiếu'?j.note:'Đối chiếu: '+j.note);});},Promise.resolve()).then(function(){reconBusy=false;toast('Đã ghi '+n+' điều chỉnh');UI.sub='net';render();
+      scheduleAutoSync();},function(e){reconBusy=false;toast('Không lưu được: '+e.message,true);}); /* tính lại chênh lệch lúc ghi: bấm lại không ghi trùng */
+3345: }
+3346: function reconOneForm(a){
+3347:  var b=balances()[a.id]||0;var neg=a.type==='credit'||a.type==='loan';
+3348:  openForm({title:'Đối chiếu '+esc(a.name),text:'App đang ghi: '+(neg?'nợ '+fmtMoney(Math.max(0,-b)):fmtMoney(b))+'.',fields:[{key:'v',label:neg?'Số đang nợ theo ngân hàng':'Số dư thật',type:'money',value:neg?Math.max(0,-b):b},{key:'r',label:'Lý do (bắt buộc nếu chênh từ 
+      '+grp(RECON_SMALL)+')',value:''}],
+3349:   onSave:function(v){var d=reconDiff(a,v.v);if(!d){toast('Khớp, không cần điều chỉnh');return true;}if(Math.abs(d)>=RECON_SMALL&&!v.r)return toast('Ghi lý do chênh lệch',true),false;return mkAdjust(a.id,d,v.r?'Đối chiếu: '+v.r:'Chênh lệch đối chiếu').then(function(){toast('Đã điều chỉnh 
+      '+(d>0?'+':'−')+grp(Math.abs(d)));render();scheduleAutoSync();});}});
+3350: }
+3351: function adjustForm(t){
+3352:  openForm({title:'Điều chỉnh số dư',text:esc(accName(t.accountId))+' · '+fmtD(t.date)+'<br>Khoản điều chỉnh chỉ đổi số dư, không tính vào thu chi.',fields:[{key:'amount',label:'Số tiền',type:'money',value:t.amount},{key:'neg',label:'Giảm số dư (bỏ chọn = tăng)',type:'check',value:t.adj<0}
+      ,{key:'date',label:'Ngày',type:'date',value:t.date},{key:'note',label:'Lý do',value:t.note||''}],
+3353:   onSave:function(v){if(!v.amount)return toast('Nhập số tiền',true),false;if(!validYMD(v.date))return toast('Ngày không hợp lệ',true),false;var hb=Object.assign({},t);var undo=memSnap([t]);t.date=v.date;t.amount=v.amount;t.adj=v.neg?-1:1;t.note=v.note;t.updatedAt=nowIso();t.synced=0;return 
+      DBX.multiPut({transactions:[t],accounts:histOffsetW(hb,t)}).catch(function(e){undo();throw e;}).then(function(){toast('Đã lưu');render();scheduleAutoSync();});},
+3354:   onDelete:function(){return confirmBox('Xóa điều chỉnh này?','','Xóa').then(function(ok){if(!ok)return false;var hb=Object.assign({},t);var undo=memSnap([t]);t.deletedAt=nowIso();t.updatedAt=t.deletedAt;t.synced=0;return DBX.multiPut({transactions:[t],accounts:histOffsetW(hb,null)}
+      ).catch(function(e){undo();throw e;}).then(function(){toast('Đã xóa');render();scheduleAutoSync();});});}});
+3355: }
+3356: 
+3357: /* ---------- Nút ghi nhanh ---------- */
+3358: function subQuick(){
+3359:  var q=S.settings.quick||[];var nLive=livePins().length;var used={};q.forEach(function(x){used[x.categoryId]=1;});var sug=quickSuggest().filter(function(x){return !used[x.categoryId];});
+3360:  return subHeader('Nút ghi nhanh')+'<p class="hint" style="margin-top:0">Các nút ghim hiện dưới ô số tiền khi ghi một khoản chi mới. Bấm nút là điền sẵn hạng mục (và số tiền, tài khoản nếu có đặt).</p><h2>Đã ghim ('+nLive+'/10)</h2><div class="card">'+(q.length?q.map(function(x){return 
+      '<button class="row" data-act="quick-edit" data-id="'+x.id+'"><span class="row-ic">'+esc(x.icon||'•')+'</span><span class="row-main"><span>'+esc(pinName(x))+'</span><small>'+esc(catPath(x.categoryId)||'(hạng mục đã xóa)')+(catById(x.categoryId)&&!catLive(x.categoryId)?' · hạng mục đã ẩn, 
+      không hiện khi ghi':'')+(x.amount?' · '+grp(x.amount):'')+(x.accountId?' · '+esc(accName(x.accountId)):'')+'</small></span><span class="chev">›</span></button>';}).join(''):'<p class="empty">Chưa có nút nào.</p>')+'</div>'+
+3361:   '<button class="btn" data-act="quick-edit"'+(nLive>=10?' disabled':'')+'>+ Thêm nút ghim</button>'+(sug.length?'<h2>Gợi ý ghim</h2><div class="card">'+sug.slice(0,15).map(function(x){return '<div class="row"><span class="row-ic">'+esc(x.icon)+'</span><span 
+      class="row-main"><span>'+esc(catPath(x.categoryId))+'</span><small>'+(x.n?x.n+' lần trong 60 ngày':'hay dùng')+(x.accountId?' · '+esc(accName(x.accountId)):'')+(x.amount?' · '+grp(x.amount):'')+'</small></span><button class="btn sm" data-act="quick-pin" 
+      data-id="'+x.categoryId+'"'+(nLive>=10?' disabled':'')+'>Ghim</button></div>';}).join('')+'</div>':'');
+3362: }
+3363: function quickForm(x){
+3364:  var isNew=!x;x=x||{icon:'',label:'',categoryId:'',amount:0,accountId:''};
+3365:  var cats=S.categories.filter(function(c){return c.kind==='expense'&&c.parentId&&catLive(c.id);});
+3366:  var opts=cats.map(function(c){return [c.id,catPath(c.id)];});if(!isNew&&x.categoryId&&catById(x.categoryId)&&!opts.some(function(o){return o[0]===x.categoryId;}))opts.unshift([x.categoryId,catPath(x.categoryId)+(catLive(x.categoryId)?'':' (đã ẩn)')]);
+3367:  openForm({title:isNew?'Thêm nút ghi nhanh':'Sửa nút',text:'Tên trên nút lấy theo tên hạng mục.',fields:[{key:'icon',label:'Biểu tượng (emoji)',value:x.icon},{key:'categoryId',label:'Hạng mục',type:'select',value:x.categoryId,options:opts},{key:'amount',label:'Số tiền mặc định (0 = để 
+      trống)',type:'money',value:x.amount},{key:'accountId',label:'Tài khoản mặc định',type:'select',value:x.accountId||'',options:[['','(tài khoản dùng gần nhất)']].concat(S.accounts.filter(function(a){return !a.archived&&a.type!=='loan'&&a.type!=='asset'&&a.type!=='receivable';}
+      ).map(function(a){return [a.id,a.name];}))}],
+3368:   onSave:function(v){if(!v.categoryId)return toast('Chọn hạng mục',true),false;if((S.settings.quick||[]).some(function(y){return y.id!==x.id&&y.categoryId===v.categoryId;}))return toast('Hạng mục này đã có nút ghim',true),false;
+      if((isNew||!catLive(x.categoryId))&&catLive(v.categoryId)&&livePins().length>=10)return toast('Đã đủ 10 nút ghim',true),false;var q=(S.settings.quick||[]).slice();var o={id:isNew?uid():x.id,label:quickShort((catById(v.categoryId)||{}
+      ).name),icon:v.icon,categoryId:v.categoryId,amount:v.amount,accountId:v.accountId||null};if(isNew)q.push(o);else q=q.map(function(y){return y.id===o.id?o:y;});return setSetting('quick',q).then(function(){toast('Đã lưu');render();});},
+3369:   onDelete:isNew?null:function(){var q=(S.settings.quick||[]).filter(function(y){return y.id!==x.id;});return setSetting('quick',q).then(function(){toast('Đã xóa');render();});}});
+3370: }
+3371: 
+3372: /* ---------- Màn hình ghi giao dịch (2.0) ---------- */
+3373: function openEntry(t,preset){
+3374:  if(t){var pp=overParent(t);if(pp)t=pp;} /* bấm vào phần vượt: mở cả khoản */
+3375:  var firstAcc=S.accounts.filter(function(a){return !a.archived&&a.type!=='loan'&&a.type!=='asset'&&a.type!=='receivable';})[0];

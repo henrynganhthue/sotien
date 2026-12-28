@@ -1,0 +1,126 @@
+3729:   if(!byName[stripVN(x.name)]){var a={id:uid(),name:String(x.name),type:x.type,icon:x.icon||'🗄️',openingBalance:0,inTotal:true,archived:true,hist:doc.id,note:String(x.note||''),sortOrder:S.accounts.length+newAccs.length,createdAt:now,updatedAt:now};newAccs.push(a);byName[stripVN(a.name)]=a;}}
+      );
+3730:  var spec={};(doc.categories||[]).forEach(function(c){if(c&&c.parent&&c.name)spec[stripVN(c.parent)+'/'+stripVN(c.name)]=c;});
+3731:  var newCats=[],cache={};var allCats=function(){return S.categories.concat(newCats);};
+3732:  var arch=function(a,b){return (a.archived?1:0)-(b.archived?1:0);};
+3733:  var resolveCat=function(path,kind){var key=kind+'|'+path;if(cache[key])return cache[key];var s=String(path||'');var i=s.indexOf('/');if(i<1)throw new Error('hạng mục "'+s+'" phải có dạng Cha/Con');
+3734:   var pn=s.slice(0,i).trim(),cn=s.slice(i+1).trim();var sp=spec[stripVN(pn)+'/'+stripVN(cn)]||{};
+3735:   var p=allCats().filter(function(c){return c.kind===kind&&!c.parentId&&stripVN(c.name)===stripVN(pn);}).sort(arch)[0];
+3736:   if(!p){p={id:uid(),parentId:null,kind:kind,name:pn,icon:sp.icon||'🗂️',archived:false,sortOrder:S.categories.length+newCats.length,createdAt:now,v2:true};newCats.push(p);}
+3737:   var c=allCats().filter(function(x){return x.parentId===p.id&&stripVN(x.name)===stripVN(cn);}).sort(arch)[0];
+3738:   if(!c){c={id:uid(),parentId:p.id,kind:kind,name:cn,icon:'',archived:false,sortOrder:S.categories.length+newCats.length,createdAt:now,v2:true};if(kind==='expense'){c.need=sp.need==='TY'||sp.need==='NO'?sp.need:'LH';c.freq=sp.freq==='KTX'?'KTX':'TX';}newCats.push(c);}
+3739:   cache[key]=c;return c;};
+3740:  /* giao dịch đã ghi tay trong app trùng ngày, tài khoản, loại, số tiền thì bỏ qua dòng lịch sử */
+3741:  var dkey=function(t){return t.accountId+'|'+t.type+'|'+t.amount+'|'+t.date+(t.type==='transfer'?'|'+t.toAccountId:'')+(DEBT[t.type]?'|'+stripVN(t.person||''):'');};
+3742:  var exist={};grpTx(liveTx()).forEach(function(t){if(t.type==='adjust'||t.hist)return;var k=dkey(t);exist[k]=(exist[k]||0)+1;});
+3743:  var txs=[],errs=[],dups=0;
+3744:  doc.transactions.forEach(function(x,i){try{
+3745:   if(!x||!HIST_TYPES[x.type])throw new Error('Loại "'+(x&&x.type)+'" không hợp lệ');
+3746:   if(!validYMD(String(x.date||'')))throw new Error('Ngày không hợp lệ');
+3747:   var amt=Math.round(Number(x.amount));if(!(amt>0)||!isFinite(amt))throw new Error('Số tiền không hợp lệ');
+3748:   var a=byName[stripVN(x.account)];if(!a)throw new Error('Không có tài khoản "'+x.account+'" trong app');
+3749:   var t={id:uid(),type:x.type,amount:amt,date:x.date,accountId:a.id,toAccountId:null,categoryId:null,person:null,note:String(x.note||'').slice(0,500),source:'misa',hist:doc.id,createdAt:histStamp(x.date,x.time,i),updatedAt:now,deletedAt:null,synced:0};
+3750:   if(x.type==='transfer'){var b=byName[stripVN(x.toAccount)];if(!b)throw new Error('Không có tài khoản "'+x.toAccount+'" trong app');if(b.id===a.id)throw new Error('chuyển vào chính tài khoản đó');t.toAccountId=b.id;}
+3751:   else if(x.type==='adjust'){if(Number(x.adj)!==1&&Number(x.adj)!==-1)throw new Error('điều chỉnh thiếu dấu tăng/giảm');t.adj=Number(x.adj);}
+3752:   else if(DEBT[x.type])t.person=String(x.person||'').trim()||'Chưa rõ';
+3753:   else t.categoryId=resolveCat(x.category,x.type).id;
+3754:   if(x.event)t.event=String(x.event);
+3755:   var k=dkey(t);if(t.type!=='adjust'&&exist[k]){exist[k]--;dups++;return;}
+3756:   txs.push(t);
+3757:  }catch(e){errs.push('dòng '+(i+1)+': '+e.message);}});
+3758:  if(errs.length)throw new Error('File có '+errs.length+' dòng lỗi, chưa nhập gì. '+errs.slice(0,3).join('; '));
+3759:  var from=txs.reduce(function(m,t){return !m||t.date<m?t.date:m;},''),to=txs.reduce(function(m,t){return t.date>m?t.date:m;},'');
+3760:  var cyF=cycleAt().from;var inCy=txs.filter(function(t){return t.date>=cyF;});
+3761:  var per={},pk={};txs.forEach(function(t){if(!DEBT[t.type])return;var nk=stripVN(t.person||'');var k=pk[nk]||(pk[nk]=t.person); /* tên khác dấu, hoa thường tính chung một người */per[k]=(per[k]||0)+(t.type==='lend'?t.amount:t.type==='collect'?-t.amount:t.type==='borrow'?-t.amount:t.amount);});
+3762:  var warn=[];(doc.accounts||[]).forEach(function(x){var a=byName[stripVN(x.name)];if(a&&a.type!==x.type)warn.push(a.name);});
+3763:  return {doc:doc,newAccs:newAccs,newCats:newCats,txs:txs,dups:dups,flows:histFlows(txs),from:from,to:to,inCycle:{n:inCy.length,exp:inCy.reduce(function(s,t){return s+(t.type==='expense'?t.amount:0);},0),from:cyF},persons:per,typeWarn:warn};
+3764: }
+3765: function histCommit(P){
+3766:  var now=nowIso();var accW=[],delta={};
+3767:  var byId={};S.accounts.forEach(function(a){byId[a.id]=a;});P.newAccs.forEach(function(a){byId[a.id]=a;});
+3768:  Object.keys(P.flows).forEach(function(id){var d=P.flows[id];if(!d)return;var a=byId[id];var c=Object.assign({},a,{openingBalance:(a.openingBalance||0)-d,updatedAt:now});accW.push(c);delta[id]=d;});
+3769:  P.newAccs.forEach(function(a){if(!accW.some(function(x){return x.id===a.id;}))accW.push(a);});
+3770:  /* điều kiện trả trước khoản vay (nếu file có và app chưa có) */
+3771:  (P.doc.loanTerms||[]).forEach(function(x){var a=S.accounts.filter(function(y){return y.type==='loan'&&stripVN(y.name)===stripVN(x.name);})[0];if(!a)return;var w=accW.filter(function(y){return y.id===a.id;})[0];if(!w){w=Object.assign({},a,{updatedAt:now});accW.push(w);}var L=Object.assign({}
+      ,w.loan||{});
+3772:   if(!(L.feePct>0)&&!(L.feeAfter>0)&&!L.feeUntil&&!L.fullOnly&&x.feePct!=null&&x.feePct!==''&&isFinite(Number(x.feePct))){L.feePct=Number(x.feePct);if(validYMD(String(x.feeUntil||'')))L.feeUntil=x.feeUntil;L.feeAfter=Number(x.feeAfter)||0;L.fullOnly=!!x.fullOnly;}w.loan=L;});
+3773:  var catsByIdNew={};P.newCats.forEach(function(c){catsByIdNew[c.id]=c;});
+3774:  var attrOf=function(id){var c=catById(id)||catsByIdNew[id];if(!c)return 'Cả nhà';var p=c.parentId?(catById(c.parentId)||catsByIdNew[c.parentId]):null;return c.forWho||(p&&p.forWho)||'Cả nhà';};
+3775:  P.txs.forEach(function(t){if(t.type==='expense')t.forWho=attrOf(t.categoryId);});
+3776:  var rec={id:P.doc.id,source:String(P.doc.source||''),at:now,count:P.txs.length,dups:P.dups,from:P.from,to:P.to,accs:P.newAccs.map(function(a){return a.id;}),cats:P.newCats.map(function(c){return c.id;})};
+3777:  var list=(S.settings.histImports||[]).concat([rec]);
+3778:  return DBX.multiPut({accounts:accW,categories:P.newCats,transactions:P.txs,settings:[{key:'histImports',value:list}]}).then(function(){
+3779:   accW.forEach(function(c){var a=S.accounts.filter(function(y){return y.id===c.id;})[0];if(a)Object.assign(a,c);else S.accounts.push(c);});
+3780:   P.newCats.forEach(function(c){S.categories.push(c);});
+3781:   P.txs.forEach(function(t){S.transactions.push(t);});sortTx();S.settings.histImports=list;
+3782:   return rec;});
+3783: }
+3784: function histRemove(id){
+3785:  var now=nowIso();var mine=S.transactions.filter(function(t){return t.hist===id&&!t.deletedAt;});
+3786:  var f=histFlows(mine);var accW=[];
+3787:  Object.keys(f).forEach(function(aid){if(!f[aid])return;var a=accById(aid);if(!a)return;accW.push(Object.assign({},a,{openingBalance:(a.openingBalance||0)+f[aid],updatedAt:now}));});
+3788:  var txW=mine.map(function(t){return Object.assign({},t,{deletedAt:now,updatedAt:now,synced:0});});
+3789:  var list=(S.settings.histImports||[]).filter(function(h){return h.id!==id;});
+3790:  return DBX.multiPut({accounts:accW,transactions:txW,settings:[{key:'histImports',value:list}]}).then(function(){
+3791:   accW.forEach(function(c){var x=accById(c.id);if(x)Object.assign(x,c);});
+3792:   var m={};txW.forEach(function(t){m[t.id]=t;});S.transactions.forEach(function(t){if(m[t.id])Object.assign(t,m[t.id]);});
+3793:   S.settings.histImports=list;return mine.length;});
+3794: }
+3795: function histOffsetW(before,after){ /* sửa/xóa giao dịch lịch sử: đưa chênh lệch vào số dư đầu, số dư hiện tại giữ nguyên; trả về các tài khoản cần ghi */
+3796:  if(!before||!before.hist)return [];var f0=histFlows([before]),f1=after?histFlows([after]):{};var now=nowIso();var w=[];
+3797:  Object.keys(Object.assign({},f0,f1)).forEach(function(id){var d=(f1[id]||0)-(f0[id]||0);var a=accById(id);if(d&&a){a.openingBalance=(a.openingBalance||0)-d;a.updatedAt=now;w.push(a);}});
+3798:  return w;}
+3799: function histOffset(before,after){var w=histOffsetW(before,after);return w.length?DBX.bulkPut('accounts',w):Promise.resolve();}
+3800: function histOpenFile(file){
+3801:  var rd=new FileReader();rd.onload=function(){var doc;try{doc=JSON.parse(rd.result);}catch(x){return toast('File không đúng định dạng',true);}histAsk(doc);};rd.readAsText(file);
+3802: }
+3803: function histAsk(doc){
+3804:  var P;try{P=histPlan(doc);}catch(e){return toast(e.message,true);}
+3805:  var accNames=Object.keys(P.flows).filter(function(id){return P.flows[id];}).length;
+3806:  confirmBox('Nhập '+grp(P.txs.length)+' giao dịch lịch sử?',
+3807:   'Từ '+fmtD(P.from)+' tới '+fmtD(P.to)+' ('+esc(doc.source||'')+'). Số dư hiện tại của mọi tài khoản giữ nguyên: app tự điều chỉnh số dư đầu của '+accNames+' tài khoản cho khớp.'+
+3808:   (P.newAccs.length?' Thêm '+P.newAccs.length+' tài khoản cũ (ẩn, số dư 0): '+P.newAccs.map(function(a){return esc(a.name);}).join(', ')+'.':'')+
+3809:   (P.newCats.length?' Thêm '+P.newCats.length+' hạng mục (kể cả hạng mục cha): '+P.newCats.map(function(c){return esc(c.name);}).join(', ')+'.':'')+
+3810:   (P.dups?' Bỏ qua '+P.dups+' dòng trùng với giao dịch anh đã ghi trong app.':'')+
+3811:   (Object.keys(P.persons).filter(function(k){return P.persons[k];}).length?' Vay nợ theo người sẽ thêm: '+Object.keys(P.persons).filter(function(k){return P.persons[k];}).map(function(k){return esc(k)+' '+(P.persons[k]>0?'nợ anh ':'anh nợ ')+grp(Math.abs(P.persons[k]));}).join(', ')+' (khoản 
+      nào không phải nợ thì sau đó ghi Thu nợ hoặc Trả nợ để tất toán).':'')+
+3812:   (P.typeWarn.length?' Lưu ý: tài khoản '+P.typeWarn.map(esc).join(', ')+' trong app khác loại với file.':'')+
+3813:   (P.inCycle.n?' '+P.inCycle.n+' giao dịch từ '+fmtD(P.inCycle.from)+' tính vào kỳ ngân sách hiện tại (chi '+grp(P.inCycle.exp)+').':' Kỳ ngân sách hiện tại không đổi.')+
+3814:   ' Có thể gỡ lại ở Khác → Xuất dữ liệu, sao lưu.','Nhập').then(function(ok){
+3815:   if(!ok)return;toast('Đang nhập…');
+3816:   histCommit(P).then(function(r){toast('Đã nhập '+grp(r.count)+' giao dịch lịch sử'+(S.settings.scriptUrl?'. Đang đồng bộ lên Google Sheets…':''));render();if(S.settings.scriptUrl&&!inArt())setTimeout(function(){syncNow(false);},800);})
+3817:    .catch(function(e){toast('Không nhập được: '+e.message,true);});});
+3818: }
+3819: function histBlock(){
+3820:  var l=S.settings.histImports||[];
+3821:  return '<h2>Lịch sử từ app khác</h2><div class="card">'+l.map(function(h){return '<div class="row"><span class="row-ic">🗂️</span><span class="row-main"><span>'+esc(h.source||h.id)+'</span><small>'+grp(h.count)+' giao dịch · '+fmtD(h.from)+' – '+fmtD(h.to)+' · nhập 
+      '+fmtD(h.at.slice(0,10))+'</small></span><button class="btn sm ghost" data-act="hist-remove" data-id="'+esc(h.id)+'">Gỡ</button></div>';}).join('')+
+3822:   '<label class="row" style="cursor:pointer"><span class="row-ic">📜</span><span class="row-main"><span>Nhập lịch sử (file .json, ví dụ lich-su-misa.json)</span><small>Thêm giao dịch cũ vào Lịch sử, Báo cáo; số dư hiện tại giữ nguyên</small></span><span class="chev">›</span><input type="file" 
+      id="hist-input" accept=".json,application/json" hidden></label></div>';
+3823: }
+3824: 
+3825: /* ---------- Khoản định kỳ ---------- */
+3826: function recList(){return S.settings.recurring||[];}
+3827: function recOccs(r,from,to){var out=[];if(!r||!from||!to||from>to)return out;
+3828:  if(r.every==='cycle'){if(!validYMD(r.due||''))return out;var n=recMonths(r);for(var k=0;k<1200;k++){var q=addMonths(r.due,k*n);if(q>to)break;if(q>=from)out.push(q);}return out;} /* mỗi N tháng tính từ ngày hết hạn (hạn tới) */
+3829:  if(!(r.day>=1))return out;var st=validYMD(r.start||'')?r.start:'';var d=parseYMD(from);var y=d.getFullYear(),m=d.getMonth()+1;
+3830:  for(var i=0;i<1200;i++){if(clampDay(y,m,1)>to)break;if(r.every!=='year'||m===(Number(r.month)||1)){var p=clampDay(y,m,r.day);if(p>=from&&p<=to&&(!st||p>=st))out.push(p);}m++;if(m>12){m=1;y++;}}return out;}
+3831: /* Số tháng mỗi lần trả; số ngày nhắc trước (hằng tháng 3, còn lại 30); khoảng ngày coi là đã trả kỳ đó */
+3832: function recMonths(r){if(!r||r.every==='month')return 1;if(r.every==='year')return 12;var n=Math.round(Number(r.n)||12);return Math.max(1,Math.min(36,n));}
+3833: function recLead(r){var v=Math.round(Number(r&&r.lead)||0);if(v>=1&&v<=90)return v;return (!r||recMonths(r)<2)?3:30;} /* mặc định: trả hằng tháng 3 ngày, khoản từ 2 tháng trở lên 30 ngày */
+3834: function recWin(r,occ){var back=(r.every==='month'||!(r.amount>0))?6:Math.max(6,Math.min(recLead(r),Math.floor(recMonths(r)*30/2))); /* khoản "tùy kỳ" (không có số tiền) giữ ±6 ngày để khỏi khớp nhầm */var amt=r.amount||0;return 
+      {lo:addDays(occ,-back),hi:addDays(occ,6),tol:amt>0?Math.max(1000,Math.round(amt*0.1)):Infinity};} /* khoản nhiều tháng hay trả sớm: nhận giao dịch từ lúc bắt đầu nhắc */
+3835: function recYearAmt(r){return r&&r.amount>0?Math.round(r.amount*12/recMonths(r)):0;}
+3836: function recFund(r){var f=r&&r.fundId?fundById(r.fundId):null;return f&&!f.archived&&f.kind==='sinking'?f:null;}
+3837: function recEveryText(r){if(r.every==='cycle')return 'Mỗi '+recMonths(r)+' tháng';if(r.every==='year')return 'Ngày '+r.day+'/'+r.month+' hằng năm';return 'Ngày '+r.day+' hằng tháng';}
+3838: function recUsed(){var u={};recList().forEach(function(r){Object.keys(r.done||{}).forEach(function(k){var v=r.done[k];if(v&&v!=='skip')u[v]=1;});});return u;}
+3839: function recCands(r,occ,lt,used){lt=grpTx(lt);var w=recWin(r,occ);var lo=w.lo,hi=w.hi;var amt=r.amount||0;var tol=w.tol;
+3840:  return lt.filter(function(t){if(used[t.id]||t.type!==r.kind||t.date<lo||t.date>hi||Math.abs(t.amount-amt)>tol)return false;return r.kind==='transfer'?(t.toAccountId===r.toAccountId&&t.accountId===r.accountId):t.categoryId===r.categoryId;})
+3841:   .map(function(t){return {t:t,s:[t.accountId===r.accountId?0:1,amt?Math.abs(t.amount-amt):0,Math.abs(dayDiff(occ,t.date))]};});}
+3842: /* used: các giao dịch đã gắn cho một kỳ khác (mỗi giao dịch chỉ khớp một kỳ) */
+3843: function recStatus(r,occ,lt,used){
+3844:  used=used||recUsed();var dn=(r.done||{})[occ];if(dn==='skip')return 'skip';
+3845:  if(dn&&lt.some(function(t){return t.id===dn;}))return 'done';
+3846:  var w=recWin(r,occ);var lo=w.lo,hi=w.hi;var amt=r.amount||0;var tol=w.tol;lt=grpTx(lt);
+3847:  var c=lt.filter(function(t){if(used[t.id]||t.type!==r.kind||t.date<lo||t.date>hi||Math.abs(t.amount-amt)>tol)return false;return r.kind==='transfer'?(t.toAccountId===r.toAccountId&&t.accountId===r.accountId):t.categoryId===r.categoryId;});
+
