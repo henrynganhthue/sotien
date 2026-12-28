@@ -284,7 +284,7 @@ textarea{min-height:72px;resize:vertical}
 .notice.col .btn{margin-top:4px}.notice.red{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--exp)}.notice.red>b{color:var(--exp-text)}
 .fold{margin:4px 0 8px}.fold summary{font-size:14px;font-weight:600;color:var(--ink2);padding:10px 2px;cursor:pointer}.fold .kv small{color:var(--ink3)}
 .meter.over i{background:var(--exp)}
-.meter{position:relative}.meter.warn i{background:#d99a00}.meter.cam i{background:#e0782b}.groups .meter{overflow:visible}.meter .tm{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--tm);box-shadow:0 0 0 2px var(--surface)}
+.meter{position:relative}.meter.warn i{background:#d99a00}.meter.cam i{background:#e0782b}.groups .meter,.tmk .meter{overflow:visible}.meter .tm{position:absolute;top:-3px;bottom:-3px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--tm);box-shadow:0 0 0 2px var(--surface)}
 /* 2.13: thẻ đầu Trang chủ. Đã vượt mức thì nền xám đậm */
 .hcard{--f:#fff;--f2:#d3e7e2;--bar:#a5ecd3;--say:#fff;--cut:var(--hc2);display:block;width:100%;text-align:left;color:var(--f);background:linear-gradient(165deg,var(--hc1),var(--hc2));border:1px solid transparent;border-radius:20px;padding:12px 15px;margin:6px 0 12px;font-variant-numeric:tabular-nums}
 .hcard.warn{--bar:#ffd27a;--say:#ffd98f}
@@ -1323,7 +1323,7 @@ function subGuide(){
   '<h3>5zo. Bản 2.35</h3><p><b>So với kế hoạch</b> tính theo tổng tiền còn lại, gồm cả tiền trong các quỹ. Trước đây chỉ tính phần ngoài quỹ, nên chi thêm một khoản mà app bù bằng cách nạp quỹ ít đi thì vẫn báo sát kế hoạch. Dưới số tổng có ghi tiền đang nằm ngoài quỹ, trong quỹ khẩn cấp hay các quỹ khác.</p>'+
   '<h3>5zp. Bản 2.36</h3><p><b>Chia lương, Chia thưởng</b> điền sẵn theo cách tính của Dự báo, dùng số tiền thật đang có. Khoản tới hạn trong kỳ mà quỹ chưa đủ thì điền cả phần Dự báo định lấy thẳng từ lương. Phần thưởng chưa nhận thì chưa tính, chờ tới khi ghi thưởng. Quỹ nào đã nạp trong kỳ thì chỉ điền phần còn thiếu.</p>'+
   '<h3>5zq. Bản 2.37</h3><p><b>Ghi giao dịch</b>: có thêm một hàng 3 hạng mục hay dùng nhất trong 3 tháng gần đây, ngoài các nút đã ghim. Bàn phím số thấp hơn, phím 0 ở góc trái, 000 ở giữa. <b>Vợ</b> gộp chung vào Còn lại, cả mức ngân sách lẫn số đã chi; chạm Còn lại ở Trang chủ rồi chạm Vợ để xem riêng. Tài khoản vàng có hình thỏi vàng.</p>'+
-  '<h3>5zr. Bản 2.38</h3><p><b>Dự báo dòng tiền</b>: khung từ nay tới ngày lương có thêm chỗ bấm Xem cách tính dưới dòng Tiền các tài khoản, ngoài quỹ, ghi số dư từng tài khoản và tiền trong từng quỹ. Cách tính ước tính quẹt thẻ ghi rõ đang tính trên bao nhiêu tiền dự tính còn chi.</p>'+
+  '<h3>5zr. Bản 2.38</h3><p><b>Dự báo dòng tiền</b>: khung từ nay tới ngày lương có thêm chỗ bấm Xem cách tính dưới dòng Tiền các tài khoản, ngoài quỹ, ghi số dư từng tài khoản và tiền trong từng quỹ. Cách tính ước tính quẹt thẻ ghi rõ đang tính trên bao nhiêu tiền dự tính còn chi. <b>Trang chủ</b>: thanh Thiết yếu có vạch hôm nay; dòng Trả nợ vay đã ẩn, xem ở Khác → Ngân sách kỳ lương.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
   '</div>';
 }
@@ -2702,12 +2702,11 @@ function homeBudget(){
  var st=budgetStatus();var cy=st.cy;var pi=paceInfo(cy);var flv=alertLevel('flex',st.flex,st.cap.flex,pi,true);
  return closeNotice()+planNotice()+homePayGap()+homeAlerts(st)+homeCard(st,pi,flv)+homeFundGap()+
   '<div class="card groups">'+['nhau','anngoai','khac','phithe'].map(function(k){return groupLine(k,st,pi);}).join('')+
-  '</div><div class="card" style="margin-top:10px">'+homeBudRow('TY','Thiết yếu',grp(st.need)+' / '+grp(st.cap.need),st.need>st.cap.need,meterMark(st.need,st.cap.need,null,alertLevel('TY',st.need,st.cap.need,pi)))+
-  homeBudRow('debt','Trả nợ vay',grp(st.debt)+(st.cap.debt?' / '+grp(st.cap.debt):''),false,st.cap.debt?meterBar(Math.min(st.debt,st.cap.debt),st.cap.debt):'')+ /* trả nợ nhiều hơn lịch không phải vượt mức: thanh đầy, không tô đỏ */
+  '</div><div class="card tmk" style="margin-top:10px">'+homeBudRow('TY','Thiết yếu',grp(st.need)+' / '+grp(st.cap.need),st.need>st.cap.need,meterMark(st.need,st.cap.need,pi,alertLevel('TY',st.need,st.cap.need,pi)))+
   (st.fund?homeBudRow('fund','Chi từ quỹ',grp(st.fund)):'')+
   (st.pending?'<div class="kv"><span>Đã ghi, chờ tính vào kỳ sau</span><b>'+grp(st.pending)+'</b></div>':'')+'</div>';
 }
-/* bar: thanh tỷ lệ đã chi, không có vạch hôm nay vì các khoản này thường trả dồn vào vài ngày */
+/* bar: thanh tỷ lệ đã chi. 2.38: Thiết yếu có vạch hôm nay; dòng Trả nợ vay không hiện ở Trang chủ nữa, xem ở màn Ngân sách */
 function homeBudRow(k,label,val,bad,bar){return '<button class="kv'+(bar?' kvb':'')+'" data-act="drill" data-k="hb" data-v="'+k+'"><span>'+label+' <i class="go">›</i></span><b class="'+(bad?'exp':'')+'">'+val+'</b>'+(bar||'')+'</button>';
 }
 /* Bỏ phần trong ngoặc ở tên hạng mục */
