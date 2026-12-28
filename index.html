@@ -3738,9 +3738,9 @@ function backupCheck(d){
 /* Thay toàn bộ dữ liệu trong một lần ghi: hỏng ở đâu thì bộ nhớ vẫn như cũ. set: cài đặt cần ghi, del: cài đặt cần xóa.
    cu: dữ liệu đã cất vào bản dự phòng. Đọc lại ngay trong lần ghi này, khác đi (một tab khác vừa ghi thêm) thì hủy để không mất khoản nào */
 DBX.replaceAll=function(data,set,del,cu){var run=function(retry){return DBX.open().then(function(db){return new Promise(function(res,rej){var t;try{t=db.transaction(BK_ALL,'readwrite');}catch(e){DBX.db=null;if(retry)return run(false).then(res,rej);return rej(e);}
- t.oncomplete=function(){res();};t.onerror=function(){rej(t.error||new Error('Lỗi ghi bộ nhớ'));};t.onabort=function(){rej(t.error||new Error('Thao tác bị hủy'));};
+ var lyDo=null; /* chỉ báo lỗi ở onabort, lúc dữ liệu cũ đã chắc chắn được trả lại */t.oncomplete=function(){res();};t.onerror=function(ev){lyDo=lyDo||ev.target&&ev.target.error;};t.onabort=function(){rej(lyDo||t.error||new Error('Thao tác bị hủy'));};
  var ghi=function(){try{BK_STORES.forEach(function(n){var s=t.objectStore(n);s.clear();data[n].forEach(function(o){s.put(o);});});var c=t.objectStore('settings');del.forEach(function(k){c.delete(k);});set.forEach(function(o){c.put(o);});}catch(e){huy(e);}};
- var huy=function(e){rej(e);try{t.abort();}catch(x){}};
+ var huy=function(e){lyDo=lyDo||e;try{t.abort();}catch(x){rej(lyDo);}};
  if(!cu)return ghi();var con=BK_ALL.length;BK_ALL.forEach(function(n){var q=t.objectStore(n).getAll();q.onsuccess=function(){if(con<0)return;if(JSON.stringify(q.result)!==JSON.stringify(cu[n])){con=-1;return huy(new Error('có tab Sổ Tiền khác vừa ghi thêm. Hãy đóng tab đó rồi làm lại'));}if(!--con)ghi();};});});});};return run(true);};
 /* Bản dự phòng ngay trước lần khôi phục gần nhất, để ở bộ nhớ riêng nên không phải nâng cấp bộ nhớ chính */
 var BKDB={tx:function(mode,fn){return new Promise(function(res,rej){setTimeout(function(){rej(new Error('Bộ nhớ dự phòng không trả lời, hãy tắt app rồi thử lại'));},15000); /* Safari có lúc mở bộ nhớ mà không trả lời gì */var r=indexedDB.open('sotien-duphong',1);r.onblocked=function(){rej(new Error('Hãy đóng các tab Sổ Tiền khác'));};r.onupgradeneeded=function(){r.result.createObjectStore('ban');};r.onerror=function(){rej(r.error||new Error('Không mở được bộ nhớ dự phòng'));};
