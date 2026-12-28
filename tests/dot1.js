@@ -43,12 +43,12 @@ module.exports = {
   },
   'khôi phục: nhầm hai lần liền vẫn quay lại được bản gốc, lần hỏng không đẩy mất bản dự phòng': async k => {
     const p = await k.open(), truoc = await trongMay(p), d = await banSao(p), t = d.transactions;
-    for (const n of [2, 1]) { d.transactions = t.slice(0, n); await file(p, d); await dongY(p); }
+    for (const n of [3, 2, 1]) { d.transactions = t.slice(0, n); await file(p, d); await dongY(p); }
     await p.run(() => { DBX.replaceAllGoc = DBX.replaceAll; DBX.replaceAll = () => Promise.reject(new Error('thử hỏng')); });
     for (let i = 0; i < 3; i++) { await file(p, d); await dongY(p); }
     await p.run(() => { DBX.replaceAll = DBX.replaceAllGoc; undoImport(); }); await p.waitForSelector('[name="i"]');
-    A.equal(await p.evaluate(() => document.querySelectorAll('[name="i"] option').length), 2);
-    await p.selectOption('[name="i"]', '1'); await dongY(p); A.deepEqual(await trongMay(p), truoc);
+    A.equal(await p.evaluate(() => document.querySelectorAll('[name="i"] option').length), 3); /* đủ 3 bản cũ, ba lần hỏng không mất bản nào */
+    await p.selectOption('[name="i"]', '2'); await dongY(p); A.deepEqual(await trongMay(p), truoc);
   },
   'khôi phục: số tiền âm thì từ chối, hoàn tác bỏ cả URL đồng bộ do file mang vào': async k => {
     const p = await k.open(), truoc = await trongMay(p), d = await banSao(p); d.settings.scriptUrl = 'https://vi.du/file'; d.settings.autoSync = true;
@@ -142,6 +142,13 @@ module.exports = {
   'khoản ngày sau: nạp quỹ xa hơn ngày lương không che chỗ thiếu trước ngày lương': async k => {
     const p = await k.open(); await p.run(() => { S.settings.forecast.bigs = [{ id: 'b', name: 'Đặt cọc', amount: 8e6, ym: '2027-01', date: '2027-01-10', fundId: 'q' }]; S.fundMoves.push({ id: 'm1', fundId: 'q', amount: 10e6, date: '2027-03-20', createdAt: '2026-12-01T00:00:00.000Z' }); });
     A.equal(await p.run(() => cardSetAside(cardPlan()).short), 8 * M);
+  },
+  'khoản ngày sau: dời khoản nạp quỹ ra sau ngày đã chi thì bị chặn, dời mà quỹ vẫn đủ thì được': async k => {
+    const p = await k.open(); await p.run(() => { S.fundMoves.push({ id: 'm1', fundId: 'q', amount: 10e6, date: '2026-12-20', createdAt: 'x' }, { id: 'm2', fundId: 'q', amount: -8e6, date: '2027-01-10', createdAt: 'x' }); });
+    const thu = v => p.run(v => fundLow(fundById('q'), S.fundMoves[0], v), v);
+    A.equal(await thu({ amount: 10e6, date: '2027-01-20' }), -8 * M); A.equal(await thu({ amount: 10e6, date: '2027-01-05' }), 0); A.equal(await thu({ amount: 5e6, date: '2026-12-20' }), -3 * M); A.equal(await thu(null), -8 * M);
+    A.deepEqual(await p.run(() => [S.fundMoves.length, S.fundMoves[0].amount, S.fundMoves[0].date, S.fundMoves[0].deletedAt || '']), [2, 10 * M, '2026-12-20', '']);
+    A.equal(await p.run(() => fundLow(fundById('q'), { amount: 0, date: '' }, { amount: -3e6, date: '2026-12-28' })), -1 * M);
   },
   'khoản ngày sau: lương chưa tới ngày thì chưa mở Chia lương': async k => {
     const p = await k.open(); await p.run(() => { const c = S.categories.find(c => c.role === 'salary').id; openSalarySplit({ id: 'z', type: 'income', amount: 45e6, date: '2027-02-25', accountId: 'nh', categoryId: c }); });
