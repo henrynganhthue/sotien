@@ -118,10 +118,22 @@ module.exports = {
       if (r.over.length) T.filter(t => t.due > '2026-12-28').forEach(t => { const m = Math.min(t.min, t.no) || t.no * 0.05; if (!r.used) A.ok((r.g[t.id] || 0) <= m * M + 1000, 'thẻ chưa tới hạn được trả ' + r.g[t.id] + ' khi còn thẻ quá hạn'); });
     }
   },
+  'thứ tự trả: thẻ đã quá hạn mà chưa nhập số tối thiểu cũng được chừa ước tính 5%': async k => {
+    const p = await k.open(); await nganSach(p, 0, 0); await vay(p, 0); await tien(p, 1.5);
+    await the(p, 'qa', 20, { apr: 45, stmts: sk(20, '2026-12-26', 0) }); await the(p, 'qb', 20, { apr: 20, stmts: sk(20, '2026-12-24', 0) });
+    const r = await ke(p); A.deepEqual(r.tra, { qb: 1, qa: 0.5 }); A.equal(r.thieuMin, 0.5);
+    await tien(p, 12); A.deepEqual((await ke(p)).tra, { qb: 1, qa: 11 });
+  },
+  'trả trước vay: trả hằng tháng chưa đủ lãi thì vẫn nói trả trước sẽ ra sao': async k => {
+    const p = await k.open(); await vay(p, 100, { rate: 12, monthly: 0.8 * M }); const c = await so(p, 50 * M); A.ok(c.bad && c.ok); A.ok(c.monthsNow > 90 && c.monthsNow < 105, c.monthsNow + ' tháng');
+    A.match(await man(p, 'debtplan'), /Trả trước ngay 50\.000\.000 thì hết nợ sau \d+ tháng/);
+    const d = await so(p, 10 * M); A.ok(!d.ok); A.ok(d.min >= 20 * M && d.min < 21.5 * M, d.min); A.ok((await so(p, d.min)).ok); A.ok(!(await so(p, d.min - 1e5)).ok); await vay(p, 60, { rate: 12, monthly: 0.51 * M }); A.ok((await so(p, 10 * M)).ok); A.deepEqual(p.errs, []);
+  },
   'ngày nhắc trả: bỏ qua cuối tuần và ngày lễ, hạn ngân hàng giữ nguyên': async k => {
     const p = await k.open(), by = d => p.run(d => payByDate(d), d);
     A.equal(await by('2027-01-05'), '2026-12-31'); /* 1/1 thứ Sáu, 2–3/1 cuối tuần, 4/1 là ngày làm việc thứ nhất */
     A.equal(await by('2027-02-10'), '2027-02-02'); /* Tết Đinh Mùi nghỉ 4/2 tới 10/2 */
+    A.equal(await by('2027-02-12'), '2027-02-03'); A.equal(await by('2027-09-07'), '2027-09-01'); /* 11/2 và 1/9/2027 vẫn làm việc */
     A.equal(await by('2027-04-19'), '2027-04-14'); /* Giỗ Tổ 16/4/2027 thứ Sáu */
     A.equal(await by('2027-05-05'), '2027-04-29'); /* 30/4 thứ Sáu, 1/5 thứ Bảy nên nghỉ bù thứ Hai 3/5 */
     A.equal(await by('2027-07-28'), '2027-07-23'); A.equal(await by('2027-11-25'), '2027-11-22'); A.equal(await by('2027-03-18'), '2027-03-16');

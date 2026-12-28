@@ -1,0 +1,64 @@
+diff --git a/index.html b/index.html
+index d2d4024..144427f 100644
+--- a/index.html
++++ b/index.html
+@@ -5430,3 +5430,3 @@ function loanSim(bal,r,pay,from,prepayAt,prepayAmt,pd){
+  for(var i=0;i<LOAN_MAX&&b>0;i++){var it=b*r;if(!pre&&d>=prepayAt){var am=Math.min(prepayAmt,b);it-=am*r*Math.max(0,Math.min(1,dayDiff(prepayAt,d)/dayDiff(pv,d)));b-=am;pre=true;}
+-  it=Math.round(it);if(b<=0){interest+=it;break;}if(pay<=it)return {interest:Infinity,months:Infinity,left:b};interest+=it;b=Math.max(0,b+it-pay);months++;pv=d;d=pd?nextMonthDay(d,pd):addMonths(d,1);}
++  it=Math.round(it);if(b<=0){interest+=it;break;}if(pay<=Math.min(it,Math.round(b*r)))return {interest:Infinity,months:Infinity,left:b};interest+=it;b=Math.max(0,b+it-pay);months++;pv=d;d=pd?nextMonthDay(d,pd):addMonths(d,1);}
+  return {interest:interest,months:months,left:Math.round(b)};
+@@ -5437,4 +5437,5 @@ function prepayCompare(a,amount){
+  var full=!!L.fullOnly;var x=full?bal:Math.min(amount,bal);var start=li.next&&li.next>=todayStr()?li.next:(L.payDay?(payDayIn(todayStr(),L.payDay)>=todayStr()?payDayIn(todayStr(),L.payDay):nextMonthDay(todayStr(),L.payDay)):addMonths(todayStr(),1));
+- var pd=L.payDay||0;var base=loanSim(bal,r,L.monthly,start,'',0,pd);if(!isFinite(base.interest))return {a:a,bad:true};
+- var now=loanSim(bal,r,L.monthly,start,todayStr(),x,pd);var feeNow=Math.round(x*feeAt(L,todayStr())/100);
++ var pd=L.payDay||0;var base=loanSim(bal,r,L.monthly,start,'',0,pd);var now=loanSim(bal,r,L.monthly,start,todayStr(),x,pd);var feeNow=Math.round(x*feeAt(L,todayStr())/100);
++ if(!isFinite(base.interest)){var lo=0,mn=Math.ceil(bal/1e5);while(mn-lo>1){var q=(lo+mn)>>1;if(isFinite(loanSim(bal,r,L.monthly,start,todayStr(),Math.min(bal,q*1e5),pd).interest))mn=q;else lo=q;}mn=Math.min(bal,mn*1e5);
++  return {a:a,bad:true,x:x,full:full,feeNow:feeNow,ok:isFinite(now.interest),leftNow:now.left,monthsNow:now.months,min:mn}; /* trả hằng tháng chưa đủ lãi: không so được số lợi, chỉ nói trả trước thì ra sao. min: trả trước ít nhất chừng này thì nợ mới bắt đầu giảm */}
+  var o={a:a,full:full,x:x,feeNow:feeNow,saveNow:Math.round(base.interest-now.interest),monthsLess:base.left>0?0:base.months-now.months,left:base.left,leftNow:now.left,monthsNow:now.months};
+@@ -5473,6 +5474,8 @@ var TET='02170426 02060416 01260404 02130423 02020412 01230401 02110419 01310409
+ function weekEnd(d){var w=parseYMD(d).getDay();return w===0||w===6;}
++/* Năm đã có thông báo nghỉ chính thức: [ngày đầu, ngày cuối nghỉ Tết so với mùng 1]; Quốc khánh nghỉ 2/9 và 3/9. Năm chưa có thông báo thì tính rộng hơn để nhắc sớm chứ không nhắc trễ */
++var OFF_FIX={2027:[-2,4]};
+ function offDays(y){
+- if(OFFD[y])return OFFD[y];var o={},t=TET[y-2026],D=function(x){return y+'-'+x.slice(0,2)+'-'+x.slice(2);},l=['0101','0430','0501','0727','0902','0903','1124'];
+- if(t){l.push(t.slice(4));for(var i=-2;i<=5;i++)o[addDays(D(t.slice(0,4)),i)]=1;}
+- l=l.sort().map(D);l.forEach(function(d){o[d]=1;});o[D('0901')]=1;l.forEach(function(d){if(!weekEnd(d))return;while(weekEnd(d)||o[d])d=addDays(d,1);o[d]=1;});return OFFD[y]=o;
++ if(OFFD[y])return OFFD[y];var o={},t=TET[y-2026],F=OFF_FIX[y],D=function(x){return y+'-'+x.slice(0,2)+'-'+x.slice(2);},l=['0101','0430','0501','0727','0902','0903','1124'];
++ if(t){l.push(t.slice(4));for(var i=F?F[0]:-2;i<=(F?F[1]:5);i++)o[addDays(D(t.slice(0,4)),i)]=1;}
++ l=l.sort().map(D);l.forEach(function(d){o[d]=1;});if(!F)o[D('0901')]=1;l.forEach(function(d){if(!weekEnd(d))return;while(weekEnd(d)||o[d])d=addDays(d,1);o[d]=1;});return OFFD[y]=o;
+ }
+@@ -5504,3 +5507,3 @@ function cardPlanIn(){
+   if(st&&!st.none&&st.left>0){var left=Math.min(st.left,debt);x.minLeft=Math.min(left,st.minLeft||0);if(st.daysLeft<0)x.overLeft=left;else x.dueLeft=left;
+-   if(!(st.min>0)&&st.daysLeft>=0){x.minLeft=Math.min(left,Math.max(0,Math.ceil(st.owed*MIN_PCT/100/1000)*1000-st.paid));x.minEst=x.minLeft>0;}}
++   if(!(st.min>0)){x.minLeft=Math.min(left,Math.max(0,Math.ceil(st.owed*MIN_PCT/100/1000)*1000-st.paid));x.minEst=x.minLeft>0;}}
+   x.unbilled=Math.max(0,debt-x.overLeft-x.dueLeft);
+@@ -5943,3 +5946,3 @@ function subDebtPlan(){
+  var loanHtml=loans().map(function(a){var c=prepayCompare(a,amt);if(!c)return '';var L=a.loan||{};
+-  if(c.bad)return '<h2>'+esc(a.name)+'</h2><div class="card"><p class="hint" style="padding:0 14px">Số trả mỗi tháng không đủ trả lãi: kiểm tra lại thông tin khoản vay.</p></div>';
++  if(c.bad)return '<h2>'+esc(a.name)+'</h2><div class="card"><p class="hint" style="padding:0 14px">Số trả mỗi tháng không đủ trả lãi nên nợ không giảm. '+(c.ok?(c.full?'Tất toán ngay ':'Trả trước ngay ')+grp(c.x)+(c.x>=loanInfo(a).bal?' thì hết nợ':c.leftNow>0?' thì nợ bắt đầu giảm, sau '+LOAN_MAX/12+' năm còn nợ '+grp(c.leftNow):' thì hết nợ sau '+c.monthsNow+' tháng')+(c.feeNow?', phí '+grp(c.feeNow):'')+'.':'Trả trước '+grp(c.x)+' vẫn chưa đủ, cần khoảng '+grp(c.min)+' trở lên thì nợ mới giảm.')+' Hãy kiểm tra lại thông tin khoản vay.</p></div>';
+   var noTerm=L.feePct==null&&!(L.feeUntil&&L.feeUntil<todayStr());
+
+
+BÀI THỬ MỚI
+diff --git a/tests/dot3.js b/tests/dot3.js
+index d933bc5..7e630c7 100644
+--- a/tests/dot3.js
++++ b/tests/dot3.js
+@@ -120,2 +120,13 @@ module.exports = {
+   },
++  'thứ tự trả: thẻ đã quá hạn mà chưa nhập số tối thiểu cũng được chừa ước tính 5%': async k => {
++    const p = await k.open(); await nganSach(p, 0, 0); await vay(p, 0); await tien(p, 1.5);
++    await the(p, 'qa', 20, { apr: 45, stmts: sk(20, '2026-12-26', 0) }); await the(p, 'qb', 20, { apr: 20, stmts: sk(20, '2026-12-24', 0) });
++    const r = await ke(p); A.deepEqual(r.tra, { qb: 1, qa: 0.5 }); A.equal(r.thieuMin, 0.5);
++    await tien(p, 12); A.deepEqual((await ke(p)).tra, { qb: 1, qa: 11 });
++  },
++  'trả trước vay: trả hằng tháng chưa đủ lãi thì vẫn nói trả trước sẽ ra sao': async k => {
++    const p = await k.open(); await vay(p, 100, { rate: 12, monthly: 0.8 * M }); const c = await so(p, 50 * M); A.ok(c.bad && c.ok); A.ok(c.monthsNow > 90 && c.monthsNow < 105, c.monthsNow + ' tháng');
++    A.match(await man(p, 'debtplan'), /Trả trước ngay 50\.000\.000 thì hết nợ sau \d+ tháng/);
++    const d = await so(p, 10 * M); A.ok(!d.ok); A.ok(d.min >= 20 * M && d.min < 21.5 * M, d.min); A.ok((await so(p, d.min)).ok); A.ok(!(await so(p, d.min - 1e5)).ok); await vay(p, 60, { rate: 12, monthly: 0.51 * M }); A.ok((await so(p, 10 * M)).ok); A.deepEqual(p.errs, []);
++  },
+   'ngày nhắc trả: bỏ qua cuối tuần và ngày lễ, hạn ngân hàng giữ nguyên': async k => {
+@@ -124,2 +135,3 @@ module.exports = {
+     A.equal(await by('2027-02-10'), '2027-02-02'); /* Tết Đinh Mùi nghỉ 4/2 tới 10/2 */
++    A.equal(await by('2027-02-12'), '2027-02-03'); A.equal(await by('2027-09-07'), '2027-09-01'); /* 11/2 và 1/9/2027 vẫn làm việc */
+     A.equal(await by('2027-04-19'), '2027-04-14'); /* Giỗ Tổ 16/4/2027 thứ Sáu */
