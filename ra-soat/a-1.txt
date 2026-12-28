@@ -1,0 +1,57 @@
+@@ button.hcard:active{opacity:1;transform:scale(.985)}
+-var APP_VERSION='2.40.1';
++var APP_VERSION='2.41.0';
+@@ function subExport(){
+-  '<h2>Sao lưu toàn bộ</h2><div class="card"><button class="row" data-act="export-json"><span class="row-ic">💾</span><span class="row-main"><span>Tạo bản sao lưu (.json)</span><small>Lưu vào Files, iCloud hoặc Google Drive</small></span><span class="chev">›</span></button><label class="row" style="cursor:pointer"><span class="row-ic">📥</span><span class="row-main"><span>Khôi phục từ bản sao lưu</span><small>Thay toàn bộ dữ liệu hiện có</small></span><span class="chev">›</span><input type="file" id="import-json" accept=".json,application/json" hidden></label></div>'+
+-  histBlock()+'<p class="hint">Dữ liệu chỉ nằm trên thiết bị này. Nên tạo bản sao lưu mỗi tuần, hoặc bật đồng bộ Google Sheets.</p><p class="status" id="export-status"></p>';
++  '<h2>Sao lưu toàn bộ</h2><div class="card"><button class="row" data-act="export-json"><span class="row-ic">💾</span><span class="row-main"><span>Tạo bản sao lưu (.json)</span><small>Lưu vào Files, iCloud hoặc Google Drive</small></span><span class="chev">›</span></button><label class="row" style="cursor:pointer"><span class="row-ic">📥</span><span class="row-main"><span>Khôi phục từ bản sao lưu</span><small>Thay toàn bộ dữ liệu hiện có</small></span><span class="chev">›</span><input type="file" id="import-json" accept=".json,application/json" hidden></label><button class="row" data-act="import-undo"><span class="row-ic">↩️</span><span class="row-main"><span>Hoàn tác lần khôi phục gần nhất</span><small>Quay lại dữ liệu ngay trước khi khôi phục</small></span><span class="chev">›</span></button></div>'+
++  histBlock()+'<p class="hint">'+(S.settings.lastBackup?'Lần sao lưu gần nhất: '+fmtD(localDay(S.settings.lastBackup))+'. ':'')+'Dữ liệu chỉ nằm trên thiết bị này. Nên tạo bản sao lưu mỗi tuần và cất ngoài điện thoại. Google Sheets chưa khôi phục lại app được.</p><p class="status" id="export-status"></p>';
+@@ function subPin(){
+-  '<p class="hint">Nếu quên mã, anh phải xóa app khỏi màn hình chính rồi cài lại và khôi phục từ bản sao lưu hoặc Google Sheets.</p>';
++  '<p class="hint">Quên mã thì phải xóa app rồi cài lại, dữ liệu trong máy mất theo. Chỉ lấy lại được từ file sao lưu .json, Google Sheets chưa khôi phục được. Vì vậy hãy tạo bản sao lưu trước khi đặt mã. Mã này chỉ che màn hình, không mã hóa dữ liệu.</p>';
+@@ function subGuide(){
++  '<h3>5zu. Bản 2.41</h3><p><b>Sao lưu và khôi phục an toàn hơn</b>: file được kiểm tra hết trước khi thay dữ liệu, hỏng chỗ nào thì dữ liệu cũ vẫn còn nguyên, và khôi phục nhầm thì bấm Hoàn tác ở màn Xuất dữ liệu. Quá 30 ngày chưa sao lưu thì Trang chủ nhắc.</p><p><b>Khoản ghi ngày sau</b> chưa tính vào số dư, quỹ và tài sản hôm nay, tới ngày mới tính. Dự báo và kế hoạch trả thẻ vẫn trừ trước.</p><p><b>Đối chiếu</b> có ô đánh dấu thẻ đang dư tiền hoặc tài khoản đang âm. <b>Mạng yếu</b>: app chờ tối đa 3 giây rồi mở bản đã lưu.</p>'+
+@@ function applyCardRow(it){
+- if(/"(?:limit|annualFee|feeWaiverMin|cbCap|cbMin|cap)"\s*:\s*"?\s*\d+([.,]\d+)+/.test(String(it.note||'').replace(/[\u201c\u201d\u201e\u201f\u2033]/g,'"')))return Promise.resolve({ok:false,error:'Số tiền ghi nguyên và liền, không dấu chấm/phẩy (ví dụ 50000000)'});
++ if(/"(?:limit|annualFee|feeWaiverMin|cbCap|cbMin|cap|bal|min|instPer|instLeft)"\s*:\s*"?\s*\d+([.,]\d+)+/.test(String(it.note||'').replace(/[\u201c\u201d\u201e\u201f\u2033]/g,'"')))return Promise.resolve({ok:false,error:'Số tiền ghi nguyên và liền, không dấu chấm/phẩy (ví dụ 50000000)'});
+@@ function syncNow(silent){
+- if(syncing||inArt())return Promise.resolve();
++ if(syncing||restoring||inArt())return Promise.resolve();
+@@ function deliver(blob,name){
+- var done=function(){var el=$('#export-status');if(el)el.textContent='Đã tạo '+name;};
++ var done=function(){var el=$('#export-status');if(el)el.textContent='Đã tạo '+name;return true;}; /* trả về true khi file đã được tạo, không có gì khi người dùng hủy */
+@@ function deliver(blob,name){
+-  if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){return navigator.share({files:[file],title:name}).then(done).catch(function(e){if(e&&e.name==='AbortError')return;fallbackDownload(blob,name);done();});}
++  if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){return navigator.share({files:[file],title:name}).then(done).catch(function(e){if(e&&e.name==='AbortError')return;fallbackDownload(blob,name);return done();});}
+@@ function deliver(blob,name){
+- fallbackDownload(blob,name);done();return Promise.resolve();
++ fallbackDownload(blob,name);return Promise.resolve(done());
+@@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
++/* 2.41: sang ngày mới thì vẽ lại, vì khoản đã ghi trước ngày tới hạn sẽ vào số dư. Đang mở cửa sổ nhập thì đợi đóng lại */
++var DAY='';
++function dayTick(){var d=todayStr();if(!DAY){DAY=d;return;}if(d===DAY||document.visibilityState==='hidden'||!S.accounts.length||E||restoring)return;if($$('#layers > :not(#lock)').length)return;DAY=d;CLOTS=null;render();}
++document.addEventListener('visibilitychange',dayTick);window.addEventListener('pageshow',dayTick);setInterval(dayTick,60000);
++
+@@ function subRecon(){
+-  '<div class="card">'+acc.map(function(a){var b=bal[a.id]||0;var neg=a.type==='credit'||a.type==='loan';return '<div class="recon" data-id="'+a.id+'"><div class="rc-h"><span>'+accIco(a)+' '+esc(a.name)+'</span><small>App: '+(neg?'nợ '+grp(Math.max(0,-b)):fmtMoney(b))+'</small></div><div class="rc-in"><input class="money rc-v" inputmode="numeric" placeholder="'+(neg?'Số đang nợ':'Số dư thật')+'"><input class="rc-r" type="text" placeholder="Lý do (nếu chênh lớn)"></div><small class="rc-d"></small></div>';}).join('')+'</div>'+
++  '<div class="card">'+acc.map(function(a){var b=bal[a.id]||0;var neg=a.type==='credit'||a.type==='loan';return '<div class="recon" data-id="'+a.id+'"><div class="rc-h"><span>'+accIco(a)+' '+esc(a.name)+'</span><small>App: '+(neg?(b>0?'dư '+grp(b):'nợ '+grp(-b)):fmtMoney(b))+'</small></div><div class="rc-in"><input class="money rc-v" inputmode="numeric" placeholder="'+(neg?'Số đang nợ':'Số dư thật')+'"><input class="rc-r" type="text" placeholder="Lý do (nếu chênh lớn)"></div>'+(a.type==='credit'||a.type==='bank'||a.type==='ewallet'||reconOpp(a,b)?'<label class="check rc-ck"><input type="checkbox" class="rc-o"'+(reconOpp(a,b)?' checked':'')+'> '+reconOppText(a)+'</label>':'')+'<small class="rc-d"></small></div>';}).join('')+'</div>'+
+@@ function subRecon(){
+-function reconDiff(a,raw){var neg=a.type==='credit'||a.type==='loan';var real=neg?-raw:raw;return real-(balances()[a.id]||0);}
++/* opp: số nhập ngược chiều thường gặp (thẻ, khoản vay đang dư tiền; tài khoản đang âm) */
++function reconDiff(a,raw,opp){var neg=a.type==='credit'||a.type==='loan';var real=(neg!==!!opp)?-raw:raw;return real-(balances()[a.id]||0);}
++function reconOpp(a,b){return a.type==='credit'||a.type==='loan'?b>0:b<0;}
++function reconOppText(a){return a.type==='credit'||a.type==='loan'?'Đang dư tiền (trả thừa), không phải đang nợ':'Đang âm';}
+@@ function reconSave(){
+- rows.forEach(function(r){var a=accById(r.getAttribute('data-id'));var vi=r.querySelector('.rc-v');if(!a||!vi.value.trim())return;var d=reconDiff(a,digits(vi.value));if(!d)return;var reason=r.querySelector('.rc-r').value.trim();
+-  if(Math.abs(d)>=RECON_SMALL&&!reason){bad=bad||a;return;}jobs.push({a:a,raw:digits(vi.value),note:reason||'Chênh lệch đối chiếu'});});
++ rows.forEach(function(r){var a=accById(r.getAttribute('data-id'));var vi=r.querySelector('.rc-v');if(!a||!vi.value.trim())return;var oc=r.querySelector('.rc-o'),op=!!(oc&&oc.checked);var d=reconDiff(a,digits(vi.value),op);if(!d)return;var reason=r.querySelector('.rc-r').value.trim();
++  if(Math.abs(d)>=RECON_SMALL&&!reason){bad=bad||a;return;}jobs.push({a:a,opp:op,raw:digits(vi.value),note:reason||'Chênh lệch đối chiếu'});});
+@@ function reconSave(){
+- jobs.reduce(function(p,j){return p.then(function(){var d=reconDiff(j.a,j.raw);if(!d)return;n++;return mkAdjust(j.a.id,d,j.note==='Chênh lệch đối chiếu'?j.note:'Đối chiếu: '+j.note);});},Promise.resolve()).then(function(){reconBusy=false;toast('Đã ghi '+n+' điều chỉnh');UI.sub='net';render();scheduleAutoSync();},function(e){reconBusy=false;toast('Không lưu được: '+e.message,true);}); /* tính lại chênh lệch lúc ghi: bấm lại không ghi trùng */
++ jobs.reduce(function(p,j){return p.then(function(){var d=reconDiff(j.a,j.raw,j.opp);if(!d)return;n++;return mkAdjust(j.a.id,d,j.note==='Chênh lệch đối chiếu'?j.note:'Đối chiếu: '+j.note);});},Promise.resolve()).then(function(){reconBusy=false;toast('Đã ghi '+n+' điều chỉnh');UI.sub='net';render();scheduleAutoSync();},function(e){reconBusy=false;toast('Không lưu được: '+e.message,true);}); /* tính lại chênh lệch lúc ghi: bấm lại không ghi trùng */
+@@ function reconOneForm(a){
+- openForm({title:'Đối chiếu '+esc(a.name),text:'App đang ghi: '+(neg?'nợ '+fmtMoney(Math.max(0,-b)):fmtMoney(b))+'.',fields:[{key:'v',label:neg?'Số đang nợ theo ngân hàng':'Số dư thật',type:'money',value:neg?Math.max(0,-b):b},{key:'r',label:'Lý do (bắt buộc nếu chênh từ '+grp(RECON_SMALL)+')',value:''}],
+-  onSave:function(v){var d=reconDiff(a,v.v);if(!d){toast('Khớp, không cần điều chỉnh');return true;}if(Math.abs(d)>=RECON_SMALL&&!v.r)return toast('Ghi lý do chênh lệch',true),false;return mkAdjust(a.id,d,v.r?'Đối chiếu: '+v.r:'Chênh lệch đối chiếu').then(function(){toast('Đã điều chỉnh '+(d>0?'+':'−')+grp(Math.abs(d)));render();scheduleAutoSync();});}});
++ openForm({title:'Đối chiếu '+esc(a.name),text:'App đang ghi: '+(neg?(b>0?'dư ':'nợ ')+fmtMoney(Math.abs(b)):fmtMoney(b))+'.',fields:[{key:'v',label:neg?'Số đang nợ theo ngân hàng':'Số dư thật',type:'money',value:Math.abs(b)},{key:'opp',label:reconOppText(a),type:'check',value:reconOpp(a,b)},{key:'r',label:'Lý do (bắt buộc nếu chênh từ '+grp(RECON_SMALL)+')',value:''}],
++  onSave:function(v){var d=reconDiff(a,v.v,v.opp);if(!d){toast('Khớp, không cần điều chỉnh');return true;}if(Math.abs(d)>=RECON_SMALL&&!v.r)return toast('Ghi lý do chênh lệch',true),false;return mkAdjust(a.id,d,v.r?'Đối chiếu: '+v.r:'Chênh lệch đối chiếu').then(function(){toast('Đã điều chỉnh '+(d>0?'+':'−')+grp(Math.abs(d)));render();scheduleAutoSync();});}});
+@@ function v2Payload(){

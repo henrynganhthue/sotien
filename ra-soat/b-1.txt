@@ -1,0 +1,59 @@
+@@--- a/index.html
++++ b/index.html
+@@ function catIcon(id){var c=catById(id);if(!c)return '•';if(c.icon)return c.ico
+-function debtsByPerson(skipId){var m={},order=[];liveTx().forEach(function(t){if(!DEBT[t.type])return;var k=stripVN(t.person||'')||'(khong ten)';if(!m[k]){m[k]={key:k,name:t.person||'(không tên)',recv:0,pay:0,last:t.date,n:0};order.push(k);}var o=m[k];o.n++;if(t.date>o.last)o.last=t.date;if(skipId&&t.id===skipId)return;if(t.type==='lend')o.recv+=t.amount;else if(t.type==='collect')o.recv-=t.amount;else if(t.type==='borrow')o.pay+=t.amount;else o.pay-=t.amount;});return order.map(function(k){return m[k];}).sort(function(a,b){return a.last<b.last?1:a.last>b.last?-1:0;});}
++function debtsByPerson(skipId){var m={},order=[],hz=balDay();liveTx().forEach(function(t){if(!DEBT[t.type])return;var k=stripVN(t.person||'')||'(khong ten)';if(!m[k]){m[k]={key:k,name:t.person||'(không tên)',recv:0,pay:0,last:t.date,n:0};order.push(k);}var o=m[k];o.n++;if(t.date>o.last)o.last=t.date;if((skipId&&t.id===skipId)||t.date>hz)return;if(t.type==='lend')o.recv+=t.amount;else if(t.type==='collect')o.recv-=t.amount;else if(t.type==='borrow')o.pay+=t.amount;else o.pay-=t.amount;});return order.map(function(k){return m[k];}).sort(function(a,b){return a.last<b.last?1:a.last>b.last?-1:0;});}
+@@ function fundName(id){var f=fundById(id);return f?f.name:'(quỹ đã xóa)';}
+-function fundBalance(f){if(!f)return 0;var s=0;S.fundMoves.forEach(function(m){if(m.fundId===f.id&&!m.deletedAt)s+=m.amount;});liveTx().forEach(function(t){if(t.type==='expense'&&t.fundId===f.id)s-=t.amount;});return s;}
++function fundBalance(f){if(!f)return 0;var s=0,hz=balDay();S.fundMoves.forEach(function(m){if(m.fundId===f.id&&!m.deletedAt&&!(m.date>hz))s+=m.amount;});liveTx().forEach(function(t){if(t.type==='expense'&&t.fundId===f.id&&t.date<=hz)s-=t.amount;});return s;}
+@@ function grpTx(lt){if(lt._g)return lt._g;var k={},n=0;lt.forEach(function(t){var
+-function splitPlan(f,total,old,id){var bal=fundBalance(f);if(id){var cur=S.transactions.filter(function(x){return x.id===id&&!x.deletedAt;})[0]; /* số dư quỹ không tính chính khoản này */if(cur&&cur.type==='expense'&&cur.fundId===f.id)bal+=cur.amount;}
++function splitPlan(f,total,old,id){var bal=fundFree(f);if(id){var cur=S.transactions.filter(function(x){return x.id===id&&!x.deletedAt;})[0]; /* số dư quỹ không tính chính khoản này */if(cur&&cur.type==='expense'&&cur.fundId===f.id)bal+=cur.amount;}
+@@ function fundUp(f,x){var b=fundBalance(f);return Math.max(0,b+x)-Math.max(0,b);}
+-function fundNeeds(f){
++function fundNeeds(f){return withHz(PENDING,function(){return fundNeedsIn(f);});} /* khoản định kỳ ghi trước ngày đã khép lại, nên quỹ cũng phải trừ khoản đó */
++function fundNeedsIn(f){
+@@ function viewHome(){
+-  homeDueNotice()+
++  homeDueNotice()+homeBackup()+
+@@ function fundXferForm(f,x,to){
+- var bal=fundBalance(f),l=liveFunds().filter(function(q){return q.id!==f.id;});if(!(bal>0))return toast('Quỹ này không có tiền để chuyển',true);if(!l.length)return toast('Chưa có quỹ nào khác',true);
++ var bal=fundFree(f),l=liveFunds().filter(function(q){return q.id!==f.id;});if(!(bal>0))return toast('Quỹ này không có tiền để chuyển',true);if(!l.length)return toast('Chưa có quỹ nào khác',true);
+@@ function fundPairAsk(m){
+- var l=S.fundMoves.filter(function(x){return x.pairId===m.pairId&&!x.deletedAt;}),q=l.filter(function(x){return x.amount>0;})[0],o=l.filter(function(x){return x.amount<0;})[0],bad=q&&fundBalance(fundById(q.fundId))<q.amount;
++ var l=S.fundMoves.filter(function(x){return x.pairId===m.pairId&&!x.deletedAt;}),q=l.filter(function(x){return x.amount>0;})[0],o=l.filter(function(x){return x.amount<0;})[0],bad=q&&fundFree(fundById(q.fundId))<q.amount;
+@@ function fundMoveForm(f,sign,m,x0){
+-   var b0=fundBalance(f)-(isNew?0:m.amount),d0=isNew?0:m.amount;if(s*v.amount<d0&&b0+s*v.amount<0)return toast(s<0?'Quỹ không đủ: chỉ rút được tối đa '+grp(Math.max(0,b0)):'Sửa như vậy quỹ sẽ âm '+grp(-b0-s*v.amount)+' vì tiền đã được chi hoặc rút',true),false;
++   var b0=fundFree(f)-(isNew?0:m.amount),d0=isNew?0:m.amount;if(s*v.amount<d0&&b0+s*v.amount<0)return toast(s<0?'Quỹ không đủ: chỉ rút được tối đa '+grp(Math.max(0,b0)):'Sửa như vậy quỹ sẽ âm '+grp(-b0-s*v.amount)+' vì tiền đã được chi hoặc rút',true),false;
+@@ function fundMoveForm(f,sign,m,x0){
+-  onDelete:isNew?null:function(){if(m.amount>0&&fundBalance(f)<m.amount)return toast('Không xóa được: tiền này đã được chi hoặc rút, xóa thì quỹ âm '+grp(m.amount-fundBalance(f)),true),false;return confirmBox('Xóa khoản này?',x?'Xóa cả khoản Chuyển '+grp(x.amount)+' đi kèm.':'','Xóa').then(function(ok){if(!ok)return false;var mb=Object.assign({},m);var xb=x?Object.assign({},x):null;var now=nowIso();m.deletedAt=now;m.updatedAt=now;m.synced=0;if(x){x.deletedAt=now;x.updatedAt=now;x.synced=0;}
++  onDelete:isNew?null:function(){if(m.amount>0&&fundFree(f)<m.amount)return toast('Không xóa được: tiền này đã được chi hoặc rút, xóa thì quỹ âm '+grp(m.amount-fundFree(f)),true),false;return confirmBox('Xóa khoản này?',x?'Xóa cả khoản Chuyển '+grp(x.amount)+' đi kèm.':'','Xóa').then(function(ok){if(!ok)return false;var mb=Object.assign({},m);var xb=x?Object.assign({},x):null;var now=nowIso();m.deletedAt=now;m.updatedAt=now;m.synced=0;if(x){x.deletedAt=now;x.updatedAt=now;x.synced=0;}
+@@ function openEntry(t,preset){
++function futHint(){return E&&E.date>todayStr()?'Chưa tới ngày: khoản này sẽ vào số dư từ '+fmtD(E.date):'';}
+@@ function entryFundNote(){var fb=E&&E.fundId?fundById(E.fundId):null;if(!fb){var
+-function entryFundPlan(fb){var o=E.id?S.transactions.filter(function(x){return x.id===E.id&&!x.deletedAt;})[0]:null,amt=E.id?(E.amount||0):Math.max(0,splitOwn()),bal=fundBalance(fb);
++function entryFundPlan(fb){var o=E.id?S.transactions.filter(function(x){return x.id===E.id&&!x.deletedAt;})[0]:null,amt=E.id?(E.amount||0):Math.max(0,splitOwn()),bal=fundFree(fb);
+@@ function entryFundPlan(fb){var o=E.id?S.transactions.filter(function(x){return x
+-function fundTopFrom(fb){return liveFunds().filter(function(f){return f.id!==fb.id&&fundBalance(f)>0&&(f.accountId||'')===(fb.accountId||'');}).map(function(f,i){return {f:f,s:fundSpare(f),i:i};}).sort(function(a,b){return a.s.r-b.s.r||a.i-b.i;}).map(function(x){return x.f;});}
++function fundTopFrom(fb){return liveFunds().filter(function(f){return f.id!==fb.id&&fundFree(f)>0&&(f.accountId||'')===(fb.accountId||'');}).map(function(f,i){return {f:f,s:fundSpare(f),i:i};}).sort(function(a,b){return a.s.r-b.s.r||a.i-b.i;}).map(function(x){return x.f;});}
+@@ function fundTopFrom(fb){return liveFunds().filter(function(f){return f.id!==fb.
+-function fundSpare(f){var b=Math.max(0,fundBalance(f)),m=fundMode(f),o;if(m==='em')return {r:2,x:b,t:'Quỹ khẩn cấp, chỉ dùng khi gấp'};if(m==='slow')return {r:1,x:b,t:'Để dành dần, chưa có ngày cần'};o=fundNeeds(f);if(o&&o.extra>=5e4)return {r:0,x:Math.min(b,o.extra),t:'Đang thừa '+grp(o.extra)};return {r:3,x:0,t:o?'Đang để dành cho '+esc(o.first.n)+' '+fmtDM(o.first.d):'Có ngày cần, chưa khai khoản nào'};}
++function fundSpare(f){var b=Math.max(0,fundFree(f)),m=fundMode(f),o;if(m==='em')return {r:2,x:b,t:'Quỹ khẩn cấp, chỉ dùng khi gấp'};if(m==='slow')return {r:1,x:b,t:'Để dành dần, chưa có ngày cần'};o=fundNeeds(f);if(o&&o.extra>=5e4)return {r:0,x:Math.min(b,o.extra),t:'Đang thừa '+grp(o.extra)};return {r:3,x:0,t:o?'Đang để dành cho '+esc(o.first.n)+' '+fmtDM(o.first.d):'Có ngày cần, chưa khai khoản nào'};}
+@@ function entryFundTop(){var fb=E&&E.fundId?fundById(E.fundId):null;if(!fb)return
+- openFundPicker(function(id){var g=id&&fundById(id);if(!g)return;var x=Math.min(b,fundBalance(g)),o=fundNeeds(g),miss=o?x-o.extra:0;
++ openFundPicker(function(id){var g=id&&fundById(id);if(!g)return;var x=Math.min(b,fundFree(g)),o=fundNeeds(g),miss=o?x-o.extra:0;
+@@ function renderEntry(){
+- var dateC='<label class="ec"><small>Ngày</small><input id="e-date" type="date" value="'+esc(E.date)+'"></label>',noteC='<label class="ec"><small>Ghi chú</small><input id="e-note" type="text" placeholder="Tùy chọn" value="'+esc(E.note)+'"></label>';
++ var dateC='<label class="ec"><small>Ngày</small><input id="e-date" type="date" value="'+esc(E.date)+'"></label>',futL='<div class="bp-note" id="e-fut"'+(futHint()?'':' hidden')+'>'+futHint()+'</div>',noteC='<label class="ec"><small>Ghi chú</small><input id="e-note" type="text" placeholder="Tùy chọn" value="'+esc(E.note)+'"></label>';
+@@ function renderEntry(){
+-  var fnt=entryFundNote();rows+='<div class="e2">'+dateC+'<button class="ec" data-act="e-fund"><small>Chi từ quỹ</small><span class="'+(E.fundId?'':'ph')+'" id="e-fundval">'+entryFundVal()+'</span><em>›</em></button></div><div class="bp-note" id="e-fundnote"'+(fnt?'':' hidden')+'>'+fnt+'</div><div id="e-bp">'+bpRow()+'</div>';
++  var fnt=entryFundNote();rows+='<div class="e2">'+dateC+'<button class="ec" data-act="e-fund"><small>Chi từ quỹ</small><span class="'+(E.fundId?'':'ph')+'" id="e-fundval">'+entryFundVal()+'</span><em>›</em></button></div>'+futL+'<div class="bp-note" id="e-fundnote"'+(fnt?'':' hidden')+'>'+fnt+'</div><div id="e-bp">'+bpRow()+'</div>';
+@@ function renderEntry(){
+-  rows+=(E.type==='expense'?'<div class="e2">'+noteC+evC+'</div>':'<div class="e2">'+dateC+evC+'</div><div class="e2">'+noteC+'</div>')+evAutoLine()+'<datalist id="event-list">'+events().map(function(x){return '<option value="'+esc(x)+'">';}).join('')+'</datalist>';}
+- else rows+='<div class="e2">'+dateC+noteC+'</div>';
++  rows+=(E.type==='expense'?'<div class="e2">'+noteC+evC+'</div>':'<div class="e2">'+dateC+evC+'</div>'+futL+'<div class="e2">'+noteC+'</div>')+evAutoLine()+'<datalist id="event-list">'+events().map(function(x){return '<option value="'+esc(x)+'">';}).join('')+'</datalist>';}
++ else rows+='<div class="e2">'+dateC+noteC+'</div>'+futL;
+@@ function saveEntry(){
+- var doSplit=function(x){if(x.type!=='expense'&&!kid0)return;var f0=x.fundId?fundById(x.fundId):null;var neg=f0?fundBalance(f0)+(S.transactions.indexOf(x)>=0?x.amount:0)<0:false;var k=regroup(x,kid0,oldT,now);if(k){ovW=[k];if(S.transactions.indexOf(k)<0)ovNew=[k];}
++ var doSplit=function(x){if(x.type!=='expense'&&!kid0)return;var f0=x.fundId?fundById(x.fundId):null;var neg=f0?fundFree(f0)+(S.transactions.indexOf(x)>=0?x.amount:0)<0:false;var k=regroup(x,kid0,oldT,now);if(k){ovW=[k];if(S.transactions.indexOf(k)<0)ovNew=[k];}
+@@ function syncXferMoves(t,oldAcc,oldTo,now){var out=[];S.fundMoves.forEach(functi

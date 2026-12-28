@@ -1,0 +1,14 @@
++/* Nhắc sao lưu: có từ 20 giao dịch và quá 30 ngày chưa tạo file (chưa tạo lần nào thì tính từ khoản ghi đầu tiên) */
++var BK_DAYS=30;
++function backupAge(){var l=localDay(S.settings.lastBackup||'');if(!l){var f='';S.transactions.forEach(function(t){if(!t.hist&&t.createdAt&&(!f||t.createdAt<f))f=t.createdAt;});l=localDay(f);}return l?dayDiff(l,todayStr()):0;}
++function homeBackup(){if(inArt()||(!S.settings.lastBackup&&S.transactions.length<20))return '';var n=backupAge(),z=S.settings.backupSnooze||'';if(n<=BK_DAYS||z>todayStr())return '';
++ return '<div class="notice col"><b>Nên tạo bản sao lưu</b><span>'+(S.settings.lastBackup?'Lần sao lưu gần nhất cách đây '+n+' ngày.':'Chưa có bản sao lưu nào.')+' Mất điện thoại hoặc xóa app thì chỉ lấy lại được dữ liệu từ file này.</span><div class="btnrow"><button class="btn primary sm" data-act="export-json">Tạo bản sao lưu</button><button class="btn sm" data-act="backup-later">Để sau 7 ngày</button></div></div>';}
+@@ document.addEventListener('input',function(e){
+- var t=e.target;var r=t.closest&&t.closest('.recon');if(!r||!t.classList.contains('rc-v'))return;var a=accById(r.getAttribute('data-id'));var d=a&&t.value.trim()?reconDiff(a,digits(t.value)):0;var s=r.querySelector('.rc-d');s.textContent=d?('Chênh '+(d>0?'+':'−')+grp(Math.abs(d))+(Math.abs(d)>=RECON_SMALL?' · cần ghi lý do':'')):(t.value.trim()?'Khớp':'');s.className='rc-d'+(Math.abs(d)>=RECON_SMALL?' exp':'');
++ var t=e.target;var r=t.closest&&t.closest('.recon');if(!r||!(t.classList.contains('rc-v')||t.classList.contains('rc-o')))return;var a=accById(r.getAttribute('data-id'));var vi=r.querySelector('.rc-v'),oc=r.querySelector('.rc-o');var d=a&&vi.value.trim()?reconDiff(a,digits(vi.value),!!(oc&&oc.checked)):0;var s=r.querySelector('.rc-d');s.textContent=d?('Chênh '+(d>0?'+':'−')+grp(Math.abs(d))+(Math.abs(d)>=RECON_SMALL?' · cần ghi lý do':'')):(vi.value.trim()?'Khớp':'');s.className='rc-d'+(Math.abs(d)>=RECON_SMALL?' exp':'');
+@@ var ACT={
++ 'import-undo':function(){undoImport();},
++ 'backup-later':function(){setSetting('backupSnooze',addDays(todayStr(),7)).then(render);},
+@@ function init(){
+-  render();
++  render();dayTick();
