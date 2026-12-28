@@ -41,6 +41,26 @@ module.exports = {
     await file(p, d); await dongY(p); A.notDeepEqual(await trongMay(p), truoc);
     await p.run(() => { undoImport(); }); await dongY(p); A.deepEqual(await trongMay(p), truoc);
   },
+  'khôi phục: nhầm hai lần liền vẫn quay lại được bản gốc, lần hỏng không đẩy mất bản dự phòng': async k => {
+    const p = await k.open(), truoc = await trongMay(p), d = await banSao(p), t = d.transactions;
+    for (const n of [2, 1]) { d.transactions = t.slice(0, n); await file(p, d); await dongY(p); }
+    await p.run(() => { DBX.replaceAllGoc = DBX.replaceAll; DBX.replaceAll = () => Promise.reject(new Error('thử hỏng')); });
+    for (let i = 0; i < 3; i++) { await file(p, d); await dongY(p); }
+    await p.run(() => { DBX.replaceAll = DBX.replaceAllGoc; undoImport(); }); await p.waitForSelector('[name="i"]');
+    A.equal(await p.evaluate(() => document.querySelectorAll('[name="i"] option').length), 2);
+    await p.selectOption('[name="i"]', '1'); await dongY(p); A.deepEqual(await trongMay(p), truoc);
+  },
+  'khôi phục: số tiền âm thì từ chối, hoàn tác bỏ cả URL đồng bộ do file mang vào': async k => {
+    const p = await k.open(), truoc = await trongMay(p), d = await banSao(p); d.settings.scriptUrl = 'https://vi.du/file'; d.settings.autoSync = true;
+    const am = JSON.parse(JSON.stringify(d)); am.transactions[0].amount = -5; await file(p, am); await dongY(p); A.deepEqual(await trongMay(p), truoc);
+    await file(p, d); await dongY(p); A.equal(await p.run(() => S.settings.scriptUrl), 'https://vi.du/file');
+    await p.run(() => { undoImport(); }); await dongY(p); A.ok(!(await p.run(() => S.settings.scriptUrl || S.settings.autoSync))); A.deepEqual(await trongMay(p), truoc);
+  },
+  'khôi phục: đang thay dữ liệu thì che màn hình, không ghi thêm được': async k => {
+    const p = await k.open(), d = await banSao(p); await p.run(() => { const g = BKDB.add; BKDB.add = v => new Promise(r => setTimeout(r, 1500)).then(() => g(v)); });
+    await file(p, d); await p.evaluate(() => [...document.querySelectorAll('#layers .modal button')].pop().click()); await p.waitForTimeout(300);
+    A.ok(await p.evaluate(() => !!document.elementFromPoint(195, 800).closest('#layers'))); await p.waitForTimeout(2000); A.equal(await p.evaluate(() => document.querySelectorAll('#layers .modal').length), 0);
+  },
   'khôi phục: đang đồng bộ thì chưa cho khôi phục': async k => {
     const p = await k.open(), truoc = await trongMay(p), d = await banSao(p); d.transactions = d.transactions.slice(0, 2);
     await p.run(() => { syncing = true; }); await file(p, d); await dongY(p); A.deepEqual(await trongMay(p), truoc);
@@ -113,6 +133,20 @@ module.exports = {
     const g = await kq(); await them(p, [gd('s1', 'transfer', 1.7, '2027-02-05', { toAccountId: 'vay' })]); const s = await kq();
     A.ok(Math.abs(s[0] - g[0]) < 0.4 * M, g + ' / ' + s); A.ok(Math.abs(s[1] - g[1]) < 0.1 * M, g + ' / ' + s);
   },
+  'khoản ngày sau: nạp quỹ ghi trước không làm trừ hai lần cho khoản chi từ quỹ đó': async k => {
+    const p = await k.open(), kq = () => p.run(() => { const o = cardSetAside(cardPlan()); return [o.short, o.max]; }), big = f => p.run(f => { S.settings.forecast.bigs = [{ id: 'b', name: 'Đặt cọc', amount: 8e6, ym: '2027-01', date: '2027-01-10', fundId: f }]; }, f);
+    const g = await kq(); await big('q'); const thieu = await kq(); A.equal(thieu[0], 8 * M); A.equal(g[1] - thieu[1], 8 * M);
+    await p.run(() => S.fundMoves.push({ id: 'm1', fundId: 'q', amount: 10e6, date: '2027-01-20', createdAt: '2026-12-01T00:00:00.000Z' })); const s = await kq(); A.equal(s[0], 0); A.equal(g[1] - s[1], 10 * M);
+    A.equal(await p.run(() => fundBalance(fundById('q'))), 0);
+  },
+  'khoản ngày sau: nạp quỹ xa hơn ngày lương không che chỗ thiếu trước ngày lương': async k => {
+    const p = await k.open(); await p.run(() => { S.settings.forecast.bigs = [{ id: 'b', name: 'Đặt cọc', amount: 8e6, ym: '2027-01', date: '2027-01-10', fundId: 'q' }]; S.fundMoves.push({ id: 'm1', fundId: 'q', amount: 10e6, date: '2027-03-20', createdAt: '2026-12-01T00:00:00.000Z' }); });
+    A.equal(await p.run(() => cardSetAside(cardPlan()).short), 8 * M);
+  },
+  'khoản ngày sau: lương chưa tới ngày thì chưa mở Chia lương': async k => {
+    const p = await k.open(); await p.run(() => { const c = S.categories.find(c => c.role === 'salary').id; openSalarySplit({ id: 'z', type: 'income', amount: 45e6, date: '2027-02-25', accountId: 'nh', categoryId: c }); });
+    A.equal(await p.evaluate(() => document.querySelectorAll('#layers .modal').length), 0);
+  },
   'sang ngày mới: mở lại app thì vẽ lại': async k => {
     const p = await k.open(); await them(p, [gd('s1', 'expense', 10, '2026-12-29')]);
     const so = () => p.evaluate(() => document.querySelector('#app').innerText); await p.run(() => { UI.tab = 'home'; UI.sub = null; render(); }); const a = await so();
@@ -135,5 +169,10 @@ module.exports = {
     k.st.body = s => s.replace('<title>', '<title>MOI '); await p.goto(k.url); A.match(await p.title(), /MOI/);
     await p.goto(k.url + 'khac/'); await p.waitForTimeout(200); await p.context().setOffline(true); await p.goto(k.url); A.match(await p.title(), /MOI/);
     A.ok((await p.evaluate(() => caches.keys())).includes('cua-app-khac'));
+  },
+  'service worker: chưa có bản lưu mà mất mạng thì báo rõ, không trắng màn hình': async k => {
+    const p = await k.open({ sw: true, now: null }); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(500); await p.reload();
+    await p.evaluate(async () => { for (const c of await caches.keys()) await (await caches.open(c)).delete('./index.html'); }); await p.context().setOffline(true); await p.goto(k.url);
+    A.match(await p.evaluate(() => document.body.innerText), /Chưa tải được app/);
   }
 };

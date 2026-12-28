@@ -1,5 +1,5 @@
 /* Sổ Tiền – service worker. Đổi CACHE mỗi lần ra bản mới. Trang chính lấy từ mạng trước để nhận bản mới; mạng chậm quá CHO mili giây, mất mạng hoặc trả về trang lạ thì mở bản đã lưu. */
-const CACHE = 'sotien-2.41.0', CHO = 3000;
+const CACHE = 'sotien-2.41.0', CHO = 3000, CHO_LAU = 20000;
 const FILES = ['./manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const APP = './index.html';
 /* Tải trọn trang app. Chỉ nhận khi máy chủ báo tốt và đúng là trang của Sổ Tiền, đủ tới dòng cuối */
@@ -11,11 +11,14 @@ async function taiApp() {
   await (await caches.open(CACHE)).put(APP, moi());
   return moi();
 }
-async function banLuu() { return (await caches.open(CACHE)).match(APP); }
+async function banLuu() { try { return await (await caches.open(CACHE)).match(APP); } catch (e) { return undefined; } }
+const doi = (ms, f) => new Promise(r => setTimeout(() => r(f()), ms));
+/* Chưa có bản lưu mà mạng cũng không tới: báo rõ thay vì để màn hình trắng */
+const loiMang = () => new Response('<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sổ Tiền</title><body style="font:17px system-ui;padding:40px 24px;text-align:center"><h1 style="font-size:20px">Chưa tải được app</h1><p>Mạng đang yếu. Dữ liệu trong máy vẫn còn nguyên.</p><p><a href="./">Thử lại</a></p></body></html>', { status: 503, headers: { 'content-type': 'text/html;charset=utf-8' } });
 async function moApp(tai) {
-  const luu = await banLuu();
-  if (!luu) return tai;
-  return Promise.race([tai.catch(() => luu), new Promise(r => setTimeout(() => r(luu), CHO))]);
+  const luu = await Promise.race([banLuu(), doi(CHO, () => undefined)]);
+  if (!luu) return Promise.race([tai.catch(loiMang), doi(CHO_LAU, loiMang)]);
+  return Promise.race([tai.catch(() => luu), doi(CHO, () => luu)]);
 }
 self.addEventListener('install', e => {
   e.waitUntil(Promise.all([taiApp(), caches.open(CACHE).then(c => c.addAll(FILES))]).then(() => self.skipWaiting()));
