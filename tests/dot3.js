@@ -58,6 +58,21 @@ module.exports = {
     const r = await p.run(() => { const P = prepayPlan(); return P.pay ? { less: P.less, amt: P.pay.amt, far: P.far } : null; }); A.ok(r, 'không có lần trả nào'); A.ok(r.less > 12, 'báo sớm ' + r.less + ' tháng'); A.ok(r.far);
     const t = await man(p, 'debtplan'); A.ok(!/chưa đủ lịch trả/.test(t), (t.match(/.{80}chưa đủ lịch trả.{20}/) || []).join()); A.deepEqual(p.errs, []);
   },
+  'trả trước vay: số tháng hết nợ sớm khớp với lịch trả, ngày trả nào trong tháng cũng vậy': async k => {
+    const p = await k.open(); await nganSach(p, 10, 5); await tien(p, 200);
+    for (const pd of [5, 24, 25, 28]) {
+      await vay(p, 500, { rate: 10, monthly: 4.9 * M, payDay: pd }); const r = await p.run(() => { const P = prepayPlan(); return { less: P.less, amt: P.pay.amt, d: P.pay.d, far: P.far, bal: loanInfo(P.a).bal, next: loanInfo(P.a).next }; }); A.ok(r.far);
+      const n = x => { let b = r.bal, d = new Date(r.next + 'T00:00:00Z'), c = 0, tr = !x; const y = d.getUTCDate(); while (b > 0 && c < 2000) { const s = d.toISOString().slice(0, 10); let it = b * 10 / 1200; if (!tr && s >= r.d) { const pv = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, y)); it -= x * 10 / 1200 * Math.min(1, (d - new Date(r.d + 'T00:00:00Z')) / (d - pv)); b -= x; tr = true; } b = b + it - 4.9 * M; c++; d = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, y)); } return c; };
+      A.equal(r.less, n(0) - n(r.amt), 'ngày trả ' + pd + ' ' + JSON.stringify([r, n(0), n(r.amt)]));
+    }
+  },
+  'trả trước vay: chờ lâu mà lợi hơn thì không khuyên trả ngay chịu phí': async k => {
+    const p = await k.open(); await nganSach(p, 10, 5); await tien(p, 300); await vay(p, 200, { rate: 8, monthly: 3 * M, feePct: 12, feeAfter: 0, feeUntil: '2028-02-28' });
+    /* chi thật các kỳ gần đây khác ngân sách để app thử cả hai cách tính */
+    await p.run(() => { const c = S.categories.find(x => x.id !== S.categories.find(y => y.role === 'salary').id && (x.kind || x.type) !== 'income'); ['07', '08', '09', '10', '11', '12'].forEach(m => [1, 10].forEach(g => S.transactions.push({ id: 'c' + m + g, type: 'expense', amount: 8e6, date: '2026-' + m + '-' + (g < 10 ? '0' : '') + g, accountId: 'nh', categoryId: c.id, createdAt: '2026-' + m + '-01T00:00:00.000Z', deletedAt: null }))); const a = S.accounts.find(x => x.id === 'nh'); a.openingBalance += 96e6; sortTx(); });
+    const r = await p.run(() => { const P = prepayPlan(); return { X: !!P.X, n: P.st.map(x => x.pays[0].k + ':' + Math.round(x.gain / 1e5) / 10), best: P.st[0].pays[0].k, pay: P.pay && P.pay.k, first: P.first.k }; }); A.ok(r.X, 'chưa có mức chi thật'); A.ok(r.best >= 12, JSON.stringify(r));
+    A.equal(r.first, r.best, JSON.stringify(r)); A.ok(r.pay == null, 'vẫn khuyên trả ở kỳ ' + r.pay);
+  },
   'lãi thẻ: hôm nay không nợ thì Dự báo vẫn tính lãi phần thiếu': async k => {
     const p = await k.open(); await nganSach(p, 40, 30); await tien(p, 5);
     const lai = () => p.run(() => forecast({ n: 12 }).cardInt), a = await lai(); A.ok(a > 0, 'lãi ' + a);
@@ -117,6 +132,23 @@ module.exports = {
       A.ok(r.sum <= co * M, 'trả ' + r.sum + ' khi có ' + co); T.forEach(t => A.ok((r.g[t.id] || 0) <= t.no * M));
       if (r.over.length) T.filter(t => t.due > '2026-12-28').forEach(t => { const m = Math.min(t.min, t.no) || t.no * 0.05; if (!r.used) A.ok((r.g[t.id] || 0) <= m * M + 1000, 'thẻ chưa tới hạn được trả ' + r.g[t.id] + ' khi còn thẻ quá hạn'); });
     }
+  },
+  'thứ tự trả: thẻ hết hạn mức thì được nhường tiền rảnh, số lấy từ tiền chi tiêu ghi đủ': async k => {
+    const p = await k.open(); await vay(p, 0); await nganSach(p, 0, 0); await tien(p, 0); const giu = async (need, co) => { await nganSach(p, need, 0); await tien(p, co); };
+    await giu(5, 8); const r0 = await p.run(() => cycleReserveParts().spend); A.equal(r0, 5 * M);
+    await the(p, 'an', 6, { apr: 35, stmts: [{ date: '2026-12-20', bal: 6e6, due: '2027-01-15', min: 1 }], dueDay: 15 }, { archived: true });
+    await the(p, 'b', 4, { apr: 25, limit: 1e7, stmts: [{ date: '2026-12-20', bal: 4e6, due: '2027-01-15', min: 1 }], dueDay: 15 });
+    const r = await ke(p); A.equal(r.tra.b, 4); A.equal(r.tra.an, 3); A.equal(r.thieu, 3); A.equal(await p.run(() => cardPlan().spendFull), 4 * M - 1);
+    await the(p, 'an', 0); await the(p, 'b', 5, { limit: 1e7, stmts: sk(5, '2027-01-15', 0.5), dueDay: 15 }); await giu(5, 5.2);
+    const w = await p.run(() => cardPlan().steps.map(x => x.kind + x.amount + x.why)); A.equal(w.length, 1); A.match(w[0], /^full5000000.*gồm 4\.800\.000 lấy từ tiền giữ cho chi tiêu/);
+    await the(p, 'b', 0.4, { stmts: sk(0.4, '2027-01-15', 0.4), dueDay: 15 }); await giu(5, 7); const x = await p.run(() => { const P = cardPlan(); return [P.steps[0].kind, P.steps[0].why, P.list[0].full]; }); A.equal(x[0], 'full'); A.match(x[1], /^Trả đủ sao kê/); A.ok(x[2]);
+  },
+  'quỹ thiếu qua nhiều kỳ: tính cả khoản nạp ghi trước ở kỳ sau': async k => {
+    const p = await k.open(); const r = await p.run(() => {
+      S.fundMoves.push({ id: 'm1', fundId: 'q', date: '2026-12-01', amount: 1e6, source: 'salary', deletedAt: null }, { id: 'm2', fundId: 'q', date: '2027-01-30', amount: 4e6, source: 'salary', deletedAt: null });
+      S.settings.recurring = [{ id: 'a', name: 'a', kind: 'expense', amount: 1e6, day: 3, every: 'month', start: '2027-01-01', fundId: 'q', accountId: 'nh' }, { id: 'b', name: 'b', kind: 'expense', amount: 4e6, day: 5, every: 'month', start: '2027-02-01', fundId: 'q', accountId: 'nh' }];
+      const base = fundBalance(S.funds ? S.funds.find(f => f.id === 'q') : fundById('q')), f = fundShortFn(); return [base, f('', '2027-01-24'), f('2027-01-25', '2027-02-24')]; });
+    A.equal(r[1], 0, JSON.stringify(r)); A.equal(r[2], 1e6, JSON.stringify(r)); /* tháng 2 cần 5 tr, quỹ được nạp 4 tr */
   },
   'thứ tự trả: thẻ đã quá hạn mà chưa nhập số tối thiểu cũng được chừa ước tính 5%': async k => {
     const p = await k.open(); await nganSach(p, 0, 0); await vay(p, 0); await tien(p, 1.5);
