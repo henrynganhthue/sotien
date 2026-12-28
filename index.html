@@ -5525,6 +5525,7 @@ function cardPlanIn(){
   if(p<x.minLeft)x.minShort=x.minLeft-p;});
  /* 2. phần quá hạn đang chịu lãi. 4. sao kê không trả đủ được trước hạn: cùng cách trả bớt */
  var byApr=function(p,q){return (q.apr-p.apr)||(p.st.due<q.st.due?-1:1);},part=function(k,why){list.filter(function(x){return x[k]>0&&(k==='overLeft'||x.cantFull);}).sort(byApr).forEach(function(x){var p=Math.min(cash,x[k]);cash-=p;x[k]-=p;
+  var old=k==='overLeft'&&steps.filter(function(z){return z.a===x.a&&z.kind==='interest';})[0];if(p>0&&old){old.amount+=p;x.paid+=p;return;} /* có thêm tiền thì cộng vào bước đã có của thẻ đó */
   if(p>0)give(x,p,'interest',why+' ('+(x.aprEst?'lãi ước tính ':'lãi ')+String(x.apr).replace('.',',')+'%/năm)');});};
  part('overLeft','Trả phần quá hạn đang chịu lãi');
  /* 3. trả đủ sao kê chưa tới hạn */
@@ -5535,11 +5536,12 @@ function cardPlanIn(){
   var need=x.dueLeft;
   if(afterPay(x)){x.later='due';return;} /* hạn sau ngày lương: để trả bằng lương, giữ tiền cho phần đang chịu lãi */
   x.lim=limOf(x);
-  var v=need-cash-x.lim;if(v>0&&cash+shiftLeft>=need&&list.reduce(function(s,y){return s+room(y);},0)>=v)yieldCash(v);
-  var c=Math.min(cash,need);if(need-c<=Math.min(shiftLeft,x.lim)){x.shift=need-c;x.cashFull=c+(x.minPaid||0)-(x.minShift||0);cash-=c;shiftLeft-=x.shift;spendFull+=x.shift;x.full=true;x.dueLeft=0;give(x,need+merge(x),'full','');x.fullStep=steps[steps.length-1];return;}
+  var lm=Math.max(0,x.lim-(x.minShift||0)),v=need-cash-lm;if(v>0&&cash+shiftLeft>=need&&list.reduce(function(s,y){return s+room(y);},0)>=v)yieldCash(v);
+  var c=Math.min(cash,need);if(need-c<=Math.min(shiftLeft,lm)){x.shift=need-c;x.cashFull=c+(x.minPaid||0)-(x.minShift||0);cash-=c;shiftLeft-=x.shift;spendFull+=x.shift;x.full=true;x.dueLeft=0;give(x,need+merge(x),'full','');x.fullStep=steps[steps.length-1];return;}
   x.cantFull=true;});
- yieldCash(list.reduce(function(s,x){return s+(x.cantFull?x.dueLeft:0);},0)-cash); /* thẻ không trả đủ được thì cũng trả bớt được nhiều hơn */
+ yieldCash(list.reduce(function(s,x){return s+x.overLeft+(x.cantFull?x.dueLeft:0);},0)-cash); /* phần quá hạn và thẻ không trả đủ được thì cũng trả bớt được nhiều hơn */
  list.forEach(function(x){if(x.fullStep)x.fullStep.why=fullWhy(x,x.shift+(x.minShift||0));});
+ part('overLeft','Trả phần quá hạn đang chịu lãi');
  part('dueLeft','Trả bớt sao kê không trả đủ được trước hạn');
  var lack=list.reduce(function(s,x){return s+x.overLeft+(x.cantFull?x.dueLeft:0);},0);
  return {cash:cash0,reserve:reserve,short:short,lack:lack,minLack:list.reduce(function(s,x){return s+(x.minShort||0);},0),spendRes:rp.spend,floor:rp.floor,loanRes:rp.loan,spendUsed:spendMin+spendFull,spendMin:spendMin,spendFull:spendFull,left:cash,payday:payday,list:list,steps:steps,

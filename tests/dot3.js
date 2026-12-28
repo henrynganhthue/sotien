@@ -163,6 +163,15 @@ module.exports = {
     const w = await p.run(() => cardPlan().steps.map(x => x.kind + x.amount + x.why)); A.equal(w.length, 1); A.match(w[0], /^full5000000.*gồm 4\.800\.000 lấy từ tiền giữ cho chi tiêu/);
     await the(p, 'b', 0.4, { stmts: sk(0.4, '2027-01-15', 0.4), dueDay: 15 }); await giu(5, 7); const x = await p.run(() => { const P = cardPlan(); return [P.steps[0].kind, P.steps[0].why, P.list[0].full]; }); A.equal(x[0], 'full'); A.match(x[1], /^Trả đủ sao kê/); A.ok(x[2]);
   },
+  'thứ tự trả: tiền được nhường phải trả phần quá hạn trước, thẻ vượt hạn mức không bị dồn thêm chi tiêu': async k => {
+    const p = await k.open(); await vay(p, 0); const dat = async (need, co) => { await nganSach(p, need, 0); await tien(p, need + co); }, s = (b, due, m) => ({ stmts: [{ date: '2026-12-20', bal: b * M, due, min: m * M }], dueDay: 15 });
+    await the(p, 'b', 4.2, Object.assign(s(4.2, '2026-12-26', 0.2), { apr: 35 })); await the(p, 'a', 10.5, Object.assign(s(10.5, '2027-01-15', 0.5), { apr: 25, limit: 2e7 })); await the(p, 'c', 2.1, Object.assign(s(2.1, '2027-01-15', 0.1), { apr: 20 }), { archived: true });
+    await dat(10.5, 1); const r = await ke(p); A.deepEqual(r.tra, { b: 0.9, a: 10.5, c: 0.1 }, JSON.stringify(r)); /* thẻ a nhường 0,5 tr tiền rảnh cho phần quá hạn 35% của b, không cho c */
+    A.deepEqual(r.buoc.filter(x => x === 'b:interest').length, 1);
+    /* thẻ vượt hạn mức: hạn mức trống sau khi trả đủ chỉ 1 tr, đã dồn 1 tr ở bước tối thiểu thì không dồn thêm */
+    await the(p, 'b', 0); await the(p, 'c', 0); await the(p, 'a', 5.5, Object.assign(s(1.5, '2027-01-15', 1), { limit: 5e6 })); await dat(5, 0);
+    const q = await ke(p); A.equal(q.tra.a, 1, JSON.stringify(q)); A.equal(q.thieu, 0.5);
+  },
   'quỹ thiếu qua nhiều kỳ: khoản nạp ghi trước cho kỳ sau chưa trừ vào đâu nên không che số thiếu': async k => {
     const p = await k.open(); const r = await p.run(() => {
       S.fundMoves.push({ id: 'm1', fundId: 'q', date: '2026-12-01', amount: 1e6, source: 'salary', deletedAt: null }, { id: 'm2', fundId: 'q', date: '2027-01-30', amount: 4e6, source: 'salary', deletedAt: null });
