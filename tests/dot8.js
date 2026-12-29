@@ -45,6 +45,9 @@ module.exports = {
   'nghỉ hưu, hạng mục: khoản sẽ hết trước lúc nghỉ không bị trừ hai lần khi bỏ': async k => {
     const p = await k.open(); await nen8(p, { changes: [{ id: 'x', name: 'Hết', before: 6 * M, after: 0, ym: '2040-01', cat: 'an' }] }); let n = await nhom(p, 'need'); A.equal(n.t, 10 * M); A.equal(n.l['c:an'], 2 * M);
     await chinh(p, { 'c:an': { m: 'off' } }); A.equal((await nhom(p, 'need')).t, 8 * M); const s = (await dbao(p)).filter(r => r[0] > '2048-06'); s.forEach(r => A.equal(r[1], 10000));
+    /* khoản hết sau khi đã nghỉ: chỉ bớt từ đúng tháng đó; số tự nhập dùng nguyên, có chữ báo */
+    await p.run(() => { S.settings.forecast.changes[0].ym = '2055-01'; render(); }); await chinh(p, { 'c:dien': { m: 'off' } }); const z = await dbao(p); z.filter(r => r[0] > '2048-06').forEach(r => A.equal(r[1], r[0] < '2055-01' ? 16000 : 10000));
+    await chinh(p, { 'c:an': { m: 'num', a: 5 * M } }); (await dbao(p)).filter(r => r[0] > '2055-01').forEach(r => A.equal(r[1], 5000 + 2000 + 6000 + 2000)); await p.run(() => { UI.tab = 'more'; UI.sub = 'pengrp'; UI.penG = 'need'; render(); }); A.match(await chu(p), /được dùng nguyên/);
   },
   'nghỉ hưu, hạng mục: chỉnh trên màn hình, chữ và số đúng, trả về được': async k => {
     const p = await k.open(); await nen8(p); await p.run(() => { UI.tab = 'more'; UI.sub = 'penspend'; UI.penSpFrom = 'pension'; render(); }); await p.click('[data-act="pen-grp"][data-k="flex"]');

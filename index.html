@@ -5555,7 +5555,7 @@ function subPenGrp(){
   '<div class="card penk">'+penKv(nm+' mỗi tháng',ch(x.v,P.t,milT))+penKv('Tiền cần để dành',ch(O.need,H.need,milT))+'</div>'+
   (tot?'<div class="card menu">'+penRow('pen-adj',x.ic,'Tổng cho cả nhóm','Đang là '+mil(x.v),tot.m==='off'?'Bỏ':mil(tot.a),' data-k="'+g+'"')+'</div><p class="hint keep">Đang dùng một tổng cho cả nhóm nên các hạng mục không tính riêng.'+(P.n?' Mức anh đã chỉnh cho '+P.n+' hạng mục vẫn còn, khi chuyển lại sẽ dùng tiếp.':'')+'</p><div class="btnrow"><button class="btn" data-act="pen-grp-it" data-k="'+g+'">Chỉnh từng hạng mục</button></div>'
   :(x.L.length?'<h2>Hạng mục</h2><div class="card menu">'+x.L.map(row).join('')+'</div>':'<p class="empty">Nhóm này chưa có mức nào ở Ngân sách.</p>')+(P.q<1?'<p class="hint keep">Các hạng mục cộng lại nhiều hơn mức của nhóm, nên app bớt đều từng hạng mục cho vừa.</p>':'')+
-   '<h2>Cách khác</h2><div class="card menu">'+penRow('pen-adj','✏️','Nhập một tổng cho cả nhóm','Khi không cần chỉnh từng hạng mục','',' data-k="'+g+'"')+'</div>');
+   '<h2>Cách khác</h2><div class="card menu">'+penRow('pen-adj','✏️','Nhập một tổng cho cả nhóm','Khi không cần chỉnh từng hạng mục','',' data-k="'+g+'"')+'</div>')+((tot||P.n)&&fcSettings().changes.length?'<p class="hint keep">Số anh tự nhập được dùng nguyên. App không trừ thêm các khoản chi sẽ thay đổi đã khai ở Dự báo.</p>':'');
 }
 function penAdjSet(k,x){var C=penSet(),o=Object.assign({},C.adj);if(x)o[k]=x;else delete o[k];return penSave({adj:o});}
 function penAdjForm(k){
