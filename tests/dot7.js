@@ -111,3 +111,4 @@ module.exports = {
     await p.click('.back'); A.equal(await p.run(() => UI.sub), 'pension'); await p.run(() => { UI.sub = 'forecast'; render(); }); await p.click('[data-act="pen-sp"]'); await p.click('.back'); A.equal(await p.run(() => UI.sub), 'forecast'); A.deepEqual(p.errs, []);
   },
 };
+Object.defineProperty(module.exports, 'dung', { enumerable: false, value: { nen7, chinh, nha, lan, mo, chu } }); /* cho dot8.js */
