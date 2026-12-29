@@ -25,9 +25,12 @@ module.exports = {
   'index.html và sw.js đúng bằng bản ghép từ src/': async () => { const r = require('../ghep').ghep(); for (const f of ['index.html', 'sw.js']) A.ok(doc(f) === r[f], f + ' lệch, chạy node ghep.js'); A.ok(r['sw.js'].includes("'sotien-" + r.ban + "'")); },
   'src/tinh.js: không gọi giao diện, không đụng trình duyệt, không tạo HTML': async () => {
     const o = phanTich()(doc('src/tinh.js')); A.deepEqual(o.ngoai.filter(x => !['String', 'Number', 'Boolean', 'Array', 'Object', 'Date', 'Math', 'JSON', 'Promise', 'Infinity', 'undefined', 'isNaN', 'isFinite'].includes(x)), []);
-    const h = []; o.p.traverse({ StringLiteral(p) { if (/<\/?[a-z]/.test(p.node.value)) h.push(p.node.value); } }); A.deepEqual(h, []);
+    const h = []; o.p.traverse({ StringLiteral(p) { if (/<\/?[a-z]/i.test(p.node.value)) h.push(p.node.value); }, TemplateElement(p) { if (/<\/?[a-z]/i.test(p.node.value.raw)) h.push(p.node.value.raw); } }); A.deepEqual(h, []);
   },
-  'ghép lại: không trùng tên, giao diện chỉ ghi vào hai biến của phần tính': async () => {
+  'app chỉ đăng ký bộ giữ trang, không trao đổi gì thêm, nên bản cũ của nó vẫn chạy được với app mới': async () => {
+    const m = doc('src/tinh.js') + doc('src/logo.js') + doc('src/giao-dien.js'), sw = doc('sw.js'); A.equal(m.split('navigator.serviceWorker').length, 2); A.ok(m.includes("navigator.serviceWorker.register('./sw.js')")); A.ok(!/\bcaches\b/.test(m)); A.ok(!/addEventListener\('message'|postMessage/.test(sw));
+  },
+  'ghép lại: không trùng tên, giao diện chỉ gán lại hai biến của phần tính (S là kho chung, sửa bên trong là bình thường)': async () => {
     const f = phanTich(), t = f(doc('src/tinh.js')), u = f(doc('src/logo.js') + doc('src/giao-dien.js')); A.deepEqual(Object.keys(t.ten).filter(x => u.ten[x]), []);
     const ghi = new Set(), la = u.p.scope.getProgramParent().globals, w = f(doc('src/tinh.js') + doc('src/logo.js') + doc('src/giao-dien.js')), moc = doc('src/tinh.js').length;
     Object.keys(t.ten).forEach(x => w.ten[x].constantViolations.forEach(v => { if (v.node.start > moc + 50) ghi.add(x); })); A.deepEqual([...ghi].sort(), ['CLOTS', 'E']); A.ok(la.S);
@@ -53,6 +56,10 @@ module.exports = {
     k.st.mode = 'ok'; k.st.thay = (f, t) => f === 'index.html' ? t.slice(0, t.length >> 1) : t; k.st.hong = /icon-512/; await p.goto(k.url); A.equal(await ban(p), '1.0.0'); await matMang('1.0.0');
     /* trang đã đủ nhưng một hình chưa tải được: vẫn mở trọn bản mới, bộ lưu cũ chưa bị xóa */
     k.st.thay = null; await p.goto(k.url); const moi = await ban(p); A.notEqual(moi, '1.0.0'); await p.waitForTimeout(400); A.ok((await p.evaluate(() => caches.keys())).includes('sotien-1.0.0')); await matMang(moi);
+    /* lúc này app mới chạy cùng bộ giữ trang cũ: mất mạng vẫn ghi, đóng mở lại vẫn còn */
+    A.ok(await p.evaluate(async v => (await (await (await caches.open('sotien-1.0.0')).match('./index.html')).text()).includes("var APP_VERSION='" + v + "'"), moi), 'bộ giữ trang cũ phải đang phục vụ trang mới');
+    await p.context().setOffline(true); await p.run(() => DBX.bulkPut('transactions', [{ id: 'mat-mang', type: 'expense', amount: 45000, date: '2026-12-28', accountId: S.accounts[0].id, categoryId: S.categories.find(c => c.kind === 'expense' && c.parentId).id, note: 'ghi lúc mất mạng', createdAt: '2026-12-28T03:00:00.000Z', deletedAt: null }]));
+    await matMang(moi); A.equal(await p.run(() => S.transactions.find(t => t.id === 'mat-mang').amount), 45000); A.deepEqual(p.errs, []);
     /* đủ mọi file: chuyển hẳn, dọn bộ lưu cũ */
     k.st.hong = null; await p.goto(k.url); await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update())); let c; for (let i = 0; i < 25; i++) { await p.waitForTimeout(200); c = (await p.evaluate(() => caches.keys())).filter(x => /^sotien/.test(x)); if (c.length === 1) break; } A.deepEqual(c, ['sotien-' + moi]); await matMang(moi); A.deepEqual(p.errs, []);
   }
