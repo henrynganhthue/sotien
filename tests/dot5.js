@@ -25,23 +25,24 @@ module.exports = {
   'cảnh báo thiếu tiền: không chi gì thì vừa đủ thì không báo còn thiếu': async k => {
     const p = await thieu(k); await tien(p, 21.05); const a = (await khung(p))[0]; A.match(a, /gần như không chi gì thì mới vừa đủ/); A.doesNotMatch(a, /vẫn thiếu/);
   },
-  'cảnh báo thiếu tiền: có thẻ quá hạn thì ghi luôn là trả trước tiên': async k => {
-    const p = await thieu(k); await the(p, 'Cam', 2, { stmtDay: 1, dueDay: 20 }); const a = (await khung(p))[0]; A.match(a, /Không đủ tiền/); A.match(a, /Trả trước tiên: thẻ Cam đang quá hạn 2 tr/);
+  'cảnh báo thiếu tiền: có thẻ quá hạn thì ghi luôn cách ưu tiên': async k => {
+    const p = await thieu(k); await the(p, 'Cam', 2, { stmtDay: 1, dueDay: 20 }); const a = (await khung(p))[0]; A.match(a, /Không đủ tiền/); A.match(a, /trả đủ mức tối thiểu của các thẻ, rồi ưu tiên thẻ Cam đang quá hạn 2 tr/);
   },
   'cảnh báo thiếu tiền: kể đủ các quỹ có phần thừa': async k => {
     const p = await thieu(k); await tien(p, 18); await p.run(() => { fundNeeds = f => ({ extra: { q: 2e6, b: 1.5e6 }[f.id] || 0 }); S.funds.push({ id: 'b', name: 'Quỹ B', kind: 'sinking', target: 0, sortOrder: 2, archived: false, accountId: null }); });
     const a = (await khung(p))[0]; A.match(a, /vẫn thiếu 3 tr/); A.match(a, /Quỹ thử đang thừa 2 tr, Quỹ B đang thừa 1,5 tr/); A.doesNotMatch(a, /còn thiếu/i);
   },
   'lời khuyên: phần giữ thêm cho Thiết yếu không tính là phần phải bớt': async k => {
-    const p = await k.open(); const r = await p.run(() => { const st = budgetStatus(); st.flexLeft = 0; st.need = st.cap.need - 1e6; const f = max => { const q = flexReal(st, { lv: 1, plan: 3e6, max }); return [q.more, q.all]; }; const o = [f(2.5e6), f(0.4e6), f(0)]; st.need = st.cap.need - 1.05e6; return o.concat([f(0.4e6)]); }); A.deepEqual(r, [[0, false], [600000, false], [1e6, true], [650000, false]]);
+    const p = await k.open(); const r = await p.run(() => { const st = budgetStatus(); st.flexLeft = 0; st.need = st.cap.need - 1e6; const f = max => { const q = flexReal(st, { lv: 1, plan: 3e6, max }); return [q.more, q.all]; }; const o = [f(2.5e6), f(0.4e6), f(0)]; st.need = st.cap.need - 1.05e6; o.push(f(0.4e6)); st.need = st.cap.need - 2e6; st.flexLeft = 1.95e6; o.push(f(0.4e6)); return o; }); A.deepEqual(r, [[0, false], [600000, false], [1e6, true], [650000, false], [650000, false]]);
   },
   'không có thưởng mà hết tiền trước ngày lương thì nói cả hai chỗ thiếu': async k => {
     const p = await k.open(); const t = await p.run(() => flexReal(budgetStatus(), { lv: 0, plan: 39e6, max: 39e6, bonus: [{ n: 'thưởng Tết', amt: 30e6, d: '2027-01-20' }], no: { lv: 2, cash: true, short: 0.91e6, later: 1e6, plan: 39e6, max: 0 } }).no); A.match(t, /hết tiền trước ngày lương, thiếu 1 tr; kỳ sau thiếu thêm 1 tr tiền thẻ/);
     A.match(await p.run(() => flexReal(budgetStatus(), { lv: 2, cash: true, short: 0.2e6, later: 0.1e6, plan: 39e6, max: 0, bonus: [{ n: 'thưởng Tết', amt: 30e6, d: '2027-01-20' }], no: { lv: 2, cash: true, short: 1.2e6, later: 0.3e6, plan: 39e6, max: 0 } }).no), /thiếu 1,2 tr; kỳ sau thiếu thêm 0,3 tr/);
+    const n = await p.run(() => flexReal(budgetStatus(), { lv: 2, cash: true, short: 0.5e6, later: 0, plan: 39e6, max: 0, bonus: [{ n: 'thưởng Tết', amt: 30e6, d: '2027-01-20' }], no: { lv: 2, cash: true, short: 0.55e6, later: 0, plan: 39e6, max: 0 } }).no); A.match(n, /Nếu không có thưởng, thiếu thêm một ít/); A.doesNotMatch(n, /thiếu 0|tiền thẻ/);
   },
-  'Dự báo: thẻ vừa có phần quá hạn vừa có phần chưa tới hạn thì ghi hai dòng, không lẫn ngày': async k => {
-    const p = await k.open(); await tien(p, 200); await the(p, 'Xanh', 4, { stmtDay: 28, dueDay: 23 }); await p.run(() => { cardLots(); UI.tab = 'more'; UI.sub = 'forecast'; render(); const r = FCV.F.pts[0], a = accById('Xanh'); r.cardL = [{ a, amt: 4e6, by: '2026-12-28', due: '2026-12-20', hot: true, ex: 1 }, { a, amt: 2e6, by: '2027-01-18', due: '2027-01-20', ex: 1 }]; r.cardPay = 6e6; });
-    const t = await p.run(() => fcRead(FCV.F, 0)); A.match(t, /Xanh, đã quá hạn 4 tr, nên trả ngay, hạn ngân hàng 20\/12/); A.match(t, /Xanh 2 tr, nên trả chậm nhất 18\/01, hạn ngân hàng 20\/01/);
+  'Dự báo: thẻ vừa có phần quá hạn vừa có phần chưa tới hạn thì ghi riêng từng hạn, không lẫn ngày': async k => {
+    const p = await k.open(); await tien(p, 200); await the(p, 'Xanh', 4, { stmtDay: 28, dueDay: 23 }); await p.run(() => { cardLots(); UI.tab = 'more'; UI.sub = 'forecast'; render(); const r = FCV.F.pts[0], a = accById('Xanh'); r.cardL = [{ a, amt: 4e6, by: '2026-12-28', due: '2026-12-20', hot: true, ex: 1 }, { a, amt: 2e6, by: '2027-01-18', due: '2027-01-20', ex: 1 }, { a, amt: 3e6, by: '2027-01-02', due: '2027-01-05', ex: 1 }]; r.cardPay = 9e6; });
+    const t = await p.run(() => fcRead(FCV.F, 0)); A.match(t, /Xanh, đã quá hạn 4 tr, nên trả ngay, hạn ngân hàng 20\/12/); A.match(t, /Xanh 2 tr, nên trả chậm nhất 18\/01, hạn ngân hàng 20\/01/); A.match(t, /Xanh 3 tr, nên trả chậm nhất 31\/12, hạn ngân hàng 05\/01/);
   },
   'thẻ quá hạn: màn thẻ, Dự báo và Kế hoạch trả nợ đều ghi hạn ngân hàng và trả ngay': async k => {
     const p = await k.open(); await tien(p, 200); await the(p, 'Xanh', 5, { stmtDay: 1, dueDay: 20 }); await p.run(() => { UI.cardId = 'Xanh'; });
