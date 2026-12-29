@@ -25,6 +25,9 @@ module.exports = {
   'cảnh báo thiếu tiền: không chi gì thì vừa đủ thì không báo còn thiếu': async k => {
     const p = await thieu(k); await tien(p, 21.05); const a = (await khung(p))[0]; A.match(a, /gần như không chi gì thì mới vừa đủ/); A.doesNotMatch(a, /vẫn thiếu/);
   },
+  'cảnh báo thiếu tiền: có thẻ quá hạn thì ghi luôn là trả trước tiên': async k => {
+    const p = await thieu(k); await the(p, 'Cam', 2, { stmtDay: 1, dueDay: 20 }); const a = (await khung(p))[0]; A.match(a, /Không đủ tiền/); A.match(a, /Trả trước tiên: thẻ Cam đang quá hạn 2 tr/);
+  },
   'cảnh báo thiếu tiền: kể đủ các quỹ có phần thừa': async k => {
     const p = await thieu(k); await tien(p, 18); await p.run(() => { fundNeeds = f => ({ extra: { q: 2e6, b: 1.5e6 }[f.id] || 0 }); S.funds.push({ id: 'b', name: 'Quỹ B', kind: 'sinking', target: 0, sortOrder: 2, archived: false, accountId: null }); });
     const a = (await khung(p))[0]; A.match(a, /vẫn thiếu 3 tr/); A.match(a, /Quỹ thử đang thừa 2 tr, Quỹ B đang thừa 1,5 tr/); A.doesNotMatch(a, /còn thiếu/i);
