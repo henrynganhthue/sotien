@@ -104,7 +104,10 @@ module.exports = {
   'quỹ dư: màn quỹ giải thích đúng số phải giữ lại': async k => {
     const p = await k.open(); await quy(p, 'q', 40 * M);
     await dk(p, [{ id: 'g', name: 'Gần', amount: 5 * M, every: 'cycle', n: 12, due: '2027-06-10' }, { id: 'x', name: 'Xa', amount: 10 * M, every: 'cycle', n: 36, due: '2029-12-10' }]);
-    const t = await p.run(() => { UI.fundId = 'q'; UI.tab = 'more'; UI.sub = 'fund'; render(); return document.querySelector('#app,main,body').textContent; }); A.match(t, /40\.000\.000 − mục trên 25\.000\.000/); A.match(t, /15\.000\.000/); A.deepEqual(p.errs, []);
+    const t = await p.run(() => { UI.fundId = 'q'; UI.tab = 'more'; UI.sub = 'fund'; render(); return document.querySelector('#app,main,body').textContent; }); A.match(t, /40\.000\.000 − mục trên 25\.000\.000/); A.match(t, /15\.000\.000/); A.match(t, /vì tính cả các lần sau của khoản gần(?! và)/);
+    /* phần tăng thêm chỉ do khoản chưa biết trước: không được nói là do lần sau của khoản gần */
+    await quy(p, 'q', 60 * M, { unk: 1 * M }); await dk(p, []); await db(p, { bigs: [{ id: 'g', name: 'Gần', amount: 5 * M, ym: '2027-06', date: '2027-06-10', every: 0, fundId: 'q' }, { id: 'x', name: 'Xa', amount: 10 * M, ym: '2029-12', date: '2029-12-10', every: 0, fundId: 'q' }] });
+    const v = await p.run(() => { render(); return document.body.innerText; }); A.match(v, /vì tính cả phần chưa biết trước tới ngày đó/); A.equal(await p.run(() => { const n = fundNeeds(fundById('q')); return n.keep - n.ps.length * 1e6; }), 15 * M); A.deepEqual(p.errs, []);
   },
   'lương hưu: người chính không có lương hưu thì mốc cả nhà theo người có': async k => {
     const p = await k.open(); await huu(p, nguoi({ by: 1985, bm: 12, age: 55, w: 0, segs: [{ f: '2020-01', t: '2021-12', w: 10 * M }] }), nguoi({ name: 'Vợ', sex: 'nu', by: 1985, bm: 12, age: 60, net: 0 }));
