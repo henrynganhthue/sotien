@@ -1,6 +1,6 @@
 /* SỔ TIỀN: phần tính toán. Không đụng màn hình, không tạo HTML, không gọi hàm giao diện (bài thử tests/dot6.js bắt lỗi này).
    Dùng chung phạm vi với src/giao-dien.js sau khi ghep.js ghép vào index.html; chạy riêng được trong Node (tests/tinh-node.js). */
-var APP_VERSION='2.48.0';
+var APP_VERSION='2.49.0';
 
 /* ---------- Tiện ích ---------- */
 var pad=function(n){return String(n).padStart(2,'0');};
@@ -881,6 +881,26 @@ function splitWhy(p,f){
 }
 /* Tổng phần nạp cho khoản mà số có thể nạp đã trừ sẵn */
 function splitFree(p,v,key){return liveFunds().reduce(function(s,f){return s+Math.min(p.soon.set[f.id]||0,Math.max(0,v[key+f.id]||0));},0);}
+/* 2.49: tiền thu nợ về giữa kỳ, sau khi đã chia lương. collectSeen = {cy: ngày đầu kỳ, m: {mã khoản: {d: phần đã nạp quỹ hoặc đã tính lúc chia lương; a, k: số tiền và trạng thái (can, keep, hot) lúc bấm Đã xem}}}.
+   Sửa khoản thu tăng lên thì chỉ phần tăng được tính là mới */
+function collectSeenMap(){var o=S.settings.collectSeen;return o&&o.cy===cycleAt().from&&o.m?o.m:{};}
+/* Khoản thu nợ trong kỳ này, tiền đã vào tài khoản tiền. Gồm cả khoản chuyển từ tài khoản Phải thu */
+function collectList(){
+ var cy=cycleAt(),td=todayStr(),liq=function(id){var a=accById(id);return !!a&&!!LIQUID[a.type];};
+ return liveTx().filter(function(t){if(t.date<cy.from||t.date>td||!(t.amount>0))return false;if(t.type==='collect')return liq(t.accountId);var a=t.type==='transfer'?accById(t.accountId):null;return !!a&&a.type==='receivable'&&liq(t.toAccountId);});}
+/* Lương, thưởng đã về mà chưa chia: màn chia đã tính bằng tiền thật nên chưa nhắc riêng tiền thu nợ */
+function splitPending(){var st=S.settings.v2start;if(!st)return [];return liveTx().filter(function(t){if(t.type!=='income'||t.splitDone||t.date<st||t.date>todayStr())return false;var c=catById(t.categoryId);return c&&(c.role==='salary'||c.role==='bonus');});}
+/* Có gì cần nhắc về tiền thu nợ không. k: hot còn thẻ quá hạn, trả trước; can nạp thêm được sum; keep nên giữ lại, còn thiếu lack (cash: thiếu ngay tiền mặt tới ngày lương). null: không nhắc */
+function collectTop(){
+ if(!S.settings.v2start||!(budget().salary>0)||!liveFunds().length||splitPending().length)return null;
+ var seen=collectSeenMap(),l=collectList().map(function(t){var o=seen[t.id];return {t:t,x:Math.max(0,t.amount-(o&&o.d||0)),o:o};}).filter(function(q){return q.x>0;}),amt=l.reduce(function(s,q){return s+q.x;},0);if(!(amt>=1e5))return null;
+ var p=splitFill(amt,false),sum=Object.keys(p.out).reduce(function(s,k){return s+p.out[k];},0),need=Object.keys(p.part).reduce(function(s,k){return s+Math.max(p.part[k].want||0,p.soon.all[k]||0);},0),hot=hotCard();
+ var r={list:l,amt:amt,p:p,sum:sum,hot:hot,lack:0,cash:false,payday:p.room.payday,k:hot>0?'hot':sum>=1e5?'can':'keep'};
+ if(r.k==='keep'){if(need<1e5)return null;var q=forecast({n:1}).pre;r.cash=q.sh>=1e5;r.lack=r.cash?q.sh:Math.max(q.card,-p.room.raw,0);}
+ /* đã xem hết các khoản thì thôi, trừ khi lúc xem chưa nạp được mà nay nạp được */
+ if(l.every(function(q){return q.o&&q.o.k&&q.o.a>=q.t.amount&&(q.o.k==='can'||r.k!=='can');}))return null;
+ return r;
+}
 /* Thẻ nên trả trước: thẻ sắp đến hạn, không thì thẻ nợ nhiều nhất */
 function targetCard(){var dc=dueAlerts()[0];if(dc)return dc.a;var bal=balances();var l=cards(true).filter(function(a){return (bal[a.id]||0)<0;}).sort(function(x,y){return (bal[x.id]||0)-(bal[y.id]||0);});return l[0]||null;}
 function allocPlan(amount,has){
@@ -1011,7 +1031,7 @@ function v2Payload(){
 /* 2.41: định dạng file sao lưu. Đổi cách lưu dữ liệu thì tăng SCHEMA; file cũ hơn vẫn phải đọc được, file mới hơn thì từ chối */
 var SCHEMA=3,BK_STORES=['accounts','categories','transactions','funds','fundmoves'],BK_ALL=BK_STORES.concat(['settings']);
 /* Cài đặt đi theo bản sao lưu. Mã khóa, mã kết nối, URL và tự đồng bộ là của riêng từng máy, không nằm trong danh sách này */
-var BK_SET=['budget','quick','v2start','v20','loanPayAcc','recurring','loanSkip','forecast','histImports','prepayAmt','quick22','closings','alertSeen','fundSeen','homePins','evAuto','plans','payGapSeen'];
+var BK_SET=['budget','quick','v2start','v20','loanPayAcc','recurring','loanSkip','forecast','histImports','prepayAmt','quick22','closings','alertSeen','fundSeen','homePins','evAuto','plans','payGapSeen','collectSeen'];
 function backupData(cd){var g=cd||S.settings,st={scriptUrl:g.scriptUrl||'',autoSync:!!g.autoSync,lastAccount:g.lastAccount||''};BK_SET.forEach(function(k){st[k]=g[k]==null?null:g[k];});
  return {app:'sotien',version:2,schemaVersion:SCHEMA,appVersion:APP_VERSION,exportedAt:nowIso(),accounts:S.accounts,categories:S.categories,transactions:S.transactions,funds:S.funds,fundMoves:S.fundMoves,settings:st};}
 /* Kiểm tra cả file trước khi đụng tới dữ liệu đang có. Trả về {err} hoặc các kho đã sẵn sàng để ghi */

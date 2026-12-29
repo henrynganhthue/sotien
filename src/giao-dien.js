@@ -452,6 +452,7 @@ function subGuide(){
   '<h3>5zx. Bản 2.46</h3><p>Cách dùng và các con số không có gì thay đổi. Bên trong app, phần tính toán được để riêng khỏi phần màn hình, để các lần sửa sau ít lỗi hơn.</p>'+
   '<h3>5zy. Bản 2.47</h3><p>Màn <b>Chi khi nghỉ hưu</b> (mở từ Lương hưu hoặc Dự báo) cho chỉnh từng khoản từ lúc cả nhà đã nghỉ làm: bỏ hẳn, đổi số tiền, hoặc đổi mấy năm một lần. Ví dụ bỏ mua điện thoại, bớt du lịch. App tính lại số tiền chi mỗi tháng, tiền cần để dành và Dự báo. Các khoản đang khai không bị đổi, trước lúc nghỉ vẫn chi như cũ.</p>'+
   '<h3>5zz. Bản 2.48</h3><p>Trong màn <b>Chi khi nghỉ hưu</b>, chạm vào Thiết yếu hoặc Linh hoạt để chỉnh từng hạng mục bên trong, như ăn uống, xăng xe, cà phê: giữ, bỏ, hoặc nhập số khác. Mức ban đầu lấy ở Ngân sách, hạng mục chưa đặt mức thì lấy số thường chi. Vẫn nhập được một tổng cho cả nhóm.</p><p>Màn ghi giao dịch không còn nút Thiết yếu, Linh hoạt: nhóm luôn theo hạng mục nên thống kê không bị lệch. Thay vào đó là nút <b>Không thường xuyên</b>, tự sáng nếu hạng mục được đặt như vậy. Dự báo không coi khoản có dấu này là chi mỗi kỳ; muốn cộng số trung bình của chúng thì bật ở <b>Mức chi thật mỗi kỳ</b>. Khoản cũ từng đổi nhóm có danh sách để xem lại trong <b>Khác, Hạng mục</b>.</p>'+
+  '<h3>5zz1. Bản 2.49</h3><p><b>Thu được nợ giữa kỳ</b>: ghi Thu nợ sau khi đã chia lương thì Trang chủ cho biết có thể nạp thêm bao nhiêu vào quỹ. Bấm Xem và nạp để xem số chia sẵn cho từng quỹ, sửa được trước khi lưu. App tính như Chia lương: chừa đủ tiền chi tới ngày lương, trả vay, trả hết thẻ, rồi mới tới quỹ. Chưa đủ thì app ghi còn thiếu bao nhiêu và khuyên giữ lại. App không tự chuyển tiền. Khoản thu khác không phải thu nợ thì chưa được nhắc.</p>'+
   '<h3>5zu. Bản 2.42</h3><p><b>Sao lưu và khôi phục an toàn hơn</b>: file được kiểm tra hết trước khi thay dữ liệu, hỏng chỗ nào thì dữ liệu cũ vẫn còn nguyên, và khôi phục nhầm thì bấm Hoàn tác ở màn Xuất dữ liệu. Quá 30 ngày chưa sao lưu thì Trang chủ nhắc.</p><p><b>Khoản ghi ngày sau</b> chưa tính vào số dư, quỹ và tài sản hôm nay, tới ngày mới tính. Dự báo và kế hoạch trả thẻ vẫn trừ trước.</p><p><b>Đối chiếu</b> có ô đánh dấu thẻ đang dư tiền hoặc tài khoản đang âm. <b>Mạng yếu</b>: app chờ tối đa 3 giây rồi mở bản đã lưu.</p>'+
   '<h3>5zt. Bản 2.40</h3><p><b>Lịch chi tiêu</b>: nửa trên mỗi ô luôn là Linh hoạt, nửa dưới luôn là Thiết yếu, không chi thì ghi dấu –. Mỗi mục có thanh tiến độ: vạch xanh là mức nếu chi đều, bên phải ghi đang nhanh hơn hay chậm hơn và mỗi ngày còn lại nên chi bao nhiêu. Với Thiết yếu, khoản từ 15% mức của kỳ trở lên (như học phí) để riêng khi so nhanh chậm. Cột Tuần ghi đã chi bao nhiêu phần trăm mức cả kỳ; tuần này ghi số còn lại nên chi từ giờ tới hết tuần, tuần chưa tới ghi số tiền nên chi. Chạm vào ô tuần để xem chi tiết.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
@@ -1245,7 +1246,7 @@ function addFundMoves(list,tx){var now=nowIso();var xts=[];var arr=list.filter(f
   var f=fundById(x.fundId);if(f&&f.accountId&&x.from&&x.from!==f.accountId&&accById(f.accountId)&&accById(x.from)){var xt=fundXferTx(f,m.amount,x.from,m.date,(m.amount>0?'Nạp ':'Rút từ ')+f.name+(m.note?' · '+m.note:''),now);xts.push(xt);m.xferId=xt.id;}return m;});
  if(!arr.length)return tx?markSplit(tx):Promise.resolve();arr.forEach(function(m){S.fundMoves.push(m);});xts.forEach(function(x){S.transactions.push(x);});if(xts.length)sortTx();var sd=tx?tx.splitDone:0;if(tx)tx.splitDone=true;
  var tw=xts.slice();if(tx)tw.push(tx);
- return (tw.length?DBX.multiPut({fundmoves:arr,transactions:tw}):DBX.bulkPut('fundmoves',arr)).then(function(){if(tx)render();},function(e){arr.forEach(function(m){var i=S.fundMoves.indexOf(m);if(i>=0)S.fundMoves.splice(i,1);});xts.forEach(function(x){var i=S.transactions.indexOf(x);if(i>=0)S.transactions.splice(i,1);});if(tx)tx.splitDone=sd;throw e;});}
+ return (tw.length?DBX.multiPut({fundmoves:arr,transactions:tw}):DBX.bulkPut('fundmoves',arr)).then(function(){if(tx)return collectMark().catch(function(){}).then(render);},function(e){arr.forEach(function(m){var i=S.fundMoves.indexOf(m);if(i>=0)S.fundMoves.splice(i,1);});xts.forEach(function(x){var i=S.transactions.indexOf(x);if(i>=0)S.transactions.splice(i,1);});if(tx)tx.splitDone=sd;throw e;});}
 
 /* ---------- Khoản vay ---------- */
 function interestCat(){var c=catByName('expense','lai vay ngan hang');return c?Promise.resolve(c):fallbackCategory('expense');}
@@ -1388,6 +1389,7 @@ function homeNotes(st){
  dueSoon().forEach(function(x){add(x.s.due<td?.5:1,theNm(x.a)+(x.s.due<td?' quá hạn '+dayDiff(x.s.due,td)+' ngày, ':' hạn '+fmtDM(x.s.due)+', ')+mil(x.s.left),dueNote(x));});
  if(st){add(2,'chi vượt hoặc chi nhanh',homeAlerts(st));add(5,'chốt kỳ lương',closeNotice());add(7,'kế hoạch kỳ mới',planNotice());}
  add(4,'chia lương, thưởng',homeSplitNotice());
+ if(st)add(4.5,'tiền thu nợ',homeCollect(collectTop()));
  var n=fundGapVis().length;if(st&&n)add(6,n+' quỹ cần xử lý',homeFundGap());
  add(8,'sao lưu',homeBackup());
  add(9,'đồng bộ',pend&&S.settings.scriptUrl&&!inArt()?'<button class="notice" data-act="sync-now">⟳ '+pend+' giao dịch chưa đồng bộ lên Google Sheets. Chạm để đồng bộ.</button>':'');
@@ -1457,7 +1459,28 @@ function homeDebts(){
  var lo=loans();
  return '<h2>Vay nợ</h2>'+people+(lo.length?'<div class="card" style="margin-top:10px">'+lo.map(function(a){var li=loanInfo(a);return '<button class="row" data-act="loan-open" data-id="'+a.id+'"><span class="row-ic">'+accIco(a,'🏦')+'</span><span class="row-main"><span>'+esc(a.name)+'</span><small>'+(li.monthly?'Trả '+grp(li.monthly)+(li.next?(li.next<todayStr()?' · quá hạn từ '+fmtDM(li.next)+(function(){var n=loanInstallments(a).filter(function(o){return !o.paid&&o.date<todayStr();}).length;return n>1?' ('+n+' kỳ, ≈ '+grp(n*li.monthly)+')':'';})():' ngày '+fmtDM(li.next)):''):'Không có lịch trả')+'</small></span><span class="tx-amt '+(li.bal>0?'exp':'')+'">'+(li.bal>0?'−':'')+grp(li.bal)+'</span><span class="chev">›</span></button>';}).join('')+'</div>':'');
 }
-function homeSplitNotice(){var st=S.settings.v2start;if(!st)return '';return liveTx().filter(function(t){if(t.type!=='income'||t.splitDone||t.date<st||t.date>todayStr())return false;var c=catById(t.categoryId);return c&&(c.role==='salary'||c.role==='bonus');}).map(function(t){var c=catById(t.categoryId);return '<button class="notice" data-act="split-open" data-id="'+t.id+'">💡 '+(c.role==='salary'?'Lương':'Thưởng')+' '+grp(t.amount)+' ngày '+fmtDM(t.date)+' chưa chia. Chạm để chia.</button>';}).join('');}
+function homeSplitNotice(){return splitPending().map(function(t){var c=catById(t.categoryId);return '<button class="notice" data-act="split-open" data-id="'+t.id+'">💡 '+(c.role==='salary'?'Lương':'Thưởng')+' '+grp(t.amount)+' ngày '+fmtDM(t.date)+' chưa chia. Chạm để chia.</button>';}).join('');}
+/* 2.49: tiền thu nợ về giữa kỳ thì nạp thêm quỹ hay giữ lại */
+function homeCollect(c){
+ if(!c)return '';var d=fmtDM(c.payday),b=function(a,t,p){return '<button class="btn sm'+(p?' primary':'')+'" data-act="'+a+'">'+t+'</button>';},h,s,go='';
+ if(c.k==='hot'){h='trả thẻ quá hạn trước';s='Đang có '+grp(c.hot)+' nợ thẻ quá hạn, bị tính lãi. Trả phần này xong rồi mới nạp quỹ.';go='<button class="btn primary sm" data-act="more" data-sub="debtplan">Mở kế hoạch trả nợ</button>';}
+ else if(c.k==='can'){h='có thể nạp thêm '+grp(c.sum)+' vào quỹ';s='Đã chừa đủ tiền chi tới ngày lương '+d+', trả vay và trả hết thẻ.'+(c.p.card>=5e4?' Riêng khoản tới hạn trong kỳ phải dùng tạm '+upTr(c.p.card)+' tiền để dành trả thẻ.':'');go=b('collect-open','Xem và nạp',1);}
+ else{h='nên giữ lại, chưa nạp quỹ';s=c.lack<1e5?'Tiền đang có vừa đủ chi tới ngày lương '+d+', trả vay và trả hết thẻ.':c.cash?'Còn thiếu '+upTr(c.lack)+' để chi và trả nợ tới ngày lương '+d+'.':'Đủ tiền tới ngày lương '+d+', nhưng còn thiếu '+upTr(c.lack)+' để trả hết thẻ.';}
+ return '<div class="notice col"><b>Đã thu nợ '+grp(c.amt)+', '+h+'</b><span>'+s+'</span><div class="btnrow" style="margin:0">'+go+b('collect-seen','Đã xem')+'</div></div>';
+}
+/* Ghi nhớ các khoản thu nợ trong kỳ. k trống: đã nạp hoặc đã tính lúc chia lương; có k: trạng thái lúc bấm Đã xem */
+function collectMark(k){var m=Object.assign({},collectSeenMap()),l=collectList();if(!l.length)return Promise.resolve();l.forEach(function(t){var o=m[t.id];m[t.id]=k?{d:o&&o.d||0,a:t.amount,k:k}:{d:t.amount};});return setSetting('collectSeen',{cy:cycleAt().from,m:m});}
+function openCollect(){
+ var c=collectTop();if(!c||c.k!=='can')return render();
+ var p=c.p,ef=emergencyFund(),fs=liveFunds().filter(function(f){return (ef&&f.id===ef.id)||f.perCycle>0||p.soon.all[f.id]>0;}),big=c.list.slice().sort(function(a,b){return b.x-a.x;})[0].t,from=big.type==='transfer'?big.toAccountId:big.accountId;
+ var mv=fs.filter(function(f){return f.accountId&&f.accountId!==from&&accById(f.accountId);});
+ openForm({title:'Nạp thêm từ tiền thu nợ',text:'Đã thu nợ '+fmtMoney(c.amt)+'. Số điền sẵn tính như Chia lương, theo tiền thật đang có, chỉ điền phần kỳ này chưa nạp đủ.<br>'+roomText(p.room)+(p.lack>=5e4?'<br><b>Còn thiếu '+upTr(p.lack)+'</b> cho khoản tới hạn trong kỳ.':'')+(p.card>=5e4?'<br><b>Đang dùng tạm '+upTr(p.card)+' tiền để dành trả thẻ</b> cho khoản tới hạn, kỳ sau phải bù lại.':'')+
+   (mv.length?'<br>Quỹ gắn tài khoản ('+mv.map(function(f){return esc(f.name)+' → '+esc(accName(f.accountId));}).join(', ')+'): app ghi kèm khoản Chuyển từ '+esc(accName(from))+', nhớ chuyển tiền thật.':''),
+  fields:fs.map(function(f){return {key:'c_'+f.id,label:'Nạp '+esc(f.name)+splitWhy(p,f),type:'money',value:p.out[f.id]||0};}),saveLabel:'Nạp quỹ',
+  onSave:function save(v){var up=0,tot=0;fs.forEach(function(f){var x=v['c_'+f.id]||0;tot+=x;up+=fundUp(f,x);});if(!tot)return toast('Nhập số tiền, hoặc bấm Hủy rồi chọn Đã xem',true),false;
+   var rc=roomCheck(up,v,save,splitFree(p,v,'c_'));if(rc!==null)return rc;
+   return addFundMoves(fs.map(function(f){return {fundId:f.id,amount:v['c_'+f.id]||0,date:todayStr(),source:'manual',note:'Từ thu nợ '+fmtDM(big.date),from:from};})).then(function(){return collectMark().catch(function(){});}).then(function(){toast('Đã nạp '+fmtMoney(tot)+' vào quỹ');render();scheduleAutoSync();});}});
+}
 /* brief: quỹ đã có trong khung Quỹ cần xử lý ở trên thì không nhắc lại lý do */
 function fundRow(f,brief){var b=fundBalance(f),z=f.archived&&b>=0?null:fundState(f),m=fundMode(f),av=z&&fundAdvice(f,z);if(av){z.cls=av.cls;if(av.h&&av.s!==z.t)z.t=av.t;}return '<button class="row" data-act="fund-open" data-id="'+f.id+'"><span class="row-ic">'+FUND_IC[m]+'</span><span class="row-main"><span>'+esc(f.name)+(f.archived?' <small>(đã ẩn, '+(b<0?'còn âm':'còn tiền')+')</small>':'')+'</span>'+(brief===true?'<small class="'+(z&&z.cls||'')+'">Cần xử lý</small>':z&&z.t?'<small'+(z.cls?' class="'+z.cls+'"':'')+'>'+z.t+'</small>':'')+'</span><span class="tx-amt'+(b<0?' exp':'')+'">'+fmtMoney(b)+'</span><span class="chev">›</span></button>';}
 
@@ -1757,7 +1780,7 @@ function openSalarySplit(t){
   var rc=roomCheck(upOf(v,ef),v,save,splitFree(p,v,'s_'));if(rc!==null)return rc;
   return addFundMoves(mv,t).then(function(){if(sn)toast('Đã nạp '+fmtMoney(sn)+' vào quỹ');render();scheduleAutoSync();});}});
 }
-function markSplit(t){t.splitDone=true;return DBX.put('transactions',t).then(function(){render();});}
+function markSplit(t){t.splitDone=true;return DBX.put('transactions',t).then(function(){return collectMark().catch(function(){});}).then(function(){render();});}
 /* 2.17: thứ tự chia thưởng và tiền dư, sau khi trả nợ thẻ quá hạn. Khoản có ngày cần chỉ bù phần mà mức nạp mỗi kỳ không kịp */
 var ALLOC_TEXT='nợ thẻ quá hạn, khoản không hoãn được trong 3 tháng tới, quỹ khẩn cấp tới nửa tháng, các khoản không hoãn được còn lại trong 12 tháng, quỹ khẩn cấp tới 1 tháng, trả trước khoản vay lãi trên 12% một năm, quỹ khẩn cấp tới 3 tháng, khoản hoãn được, quỹ để dành dần';
 function openBonusSplit(t){
@@ -3439,6 +3462,8 @@ var ACT2={
  'recon-save':function(){reconSave();},
  'e-need0':function(){syncEntryFromDOM();E.need=null;renderEntry();},
  'e-bshift':function(el){syncEntryFromDOM();E.bshift=Number(el.getAttribute('data-v'))||0;E.bshiftPicked=true;renderEntry();},
+ 'collect-open':function(){openCollect();},
+ 'collect-seen':function(){var c=collectTop();if(c)collectMark(c.k).then(render,function(){toast('Không lưu được',true);});},
  'fgap-seen':function(el){fundSeenSet(el.getAttribute('data-id'),true);},
  'fgap-back':function(el){fundSeenSet(el.getAttribute('data-id'),false);},
  'note-all':function(){UI.noteAll=!UI.noteAll;render();},
