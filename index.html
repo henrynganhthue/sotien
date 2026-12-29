@@ -126,7 +126,7 @@ label.f{display:block;font-size:13px;color:var(--ink2);margin:12px 0 4px}
 .check{display:flex;align-items:center;gap:10px;font-size:15px;margin-top:14px}
 .check input{width:22px;height:22px;padding:0;flex:0 0 auto;accent-color:var(--accent)}
 .hint{font-size:13px;color:var(--ink3);margin-top:6px;line-height:1.45}
-.hmore>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:40px;padding:0 14px 0 0;font-size:13px;font-weight:500;color:var(--accent)}.hmore>summary::-webkit-details-marker{display:none}.hmore[open]>summary{display:none}.hmore .hint{margin-top:0}
+.hmore>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;min-height:40px;padding:0 14px 0 0;font-size:13px;font-weight:500;color:var(--accent)}.hmore>summary::-webkit-details-marker{display:none}.hmore .hint{margin-top:0}
 .nmore{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 14px;margin:0 0 8px;border-radius:12px;background:var(--surface);border:1px solid var(--line);text-align:left;font-size:13.5px;line-height:1.35;color:var(--ink2)}.nmore b{color:var(--ink);font-weight:600}.nmore em{font-style:normal;font-weight:500;color:var(--accent);white-space:nowrap}
 .tx-amt>small{display:block;font-weight:400;text-align:right}.cdue{margin:8px 2px 0;font-size:14px;color:var(--ink)}
 .overlay{position:fixed;inset:0;z-index:30;background:var(--bg);overflow-y:auto;padding:env(safe-area-inset-top,0px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 28px) max(16px,env(safe-area-inset-left,0px));animation:up .18s ease-out}
@@ -1181,7 +1181,7 @@ function foldHints(box){UI.hOpen=UI.hOpen||{};Array.prototype.forEach.call(box.q
  Array.prototype.some.call(p.childNodes,function(c){if(c.nodeType===3){var re=/[.!?] (?=\S)/g,m;while((m=re.exec(c.data)))if(n+m.index>=70){at={c:c,i:m.index+1,n:n+m.index};return true;}}n+=c.textContent.length;return false;});
  if(!at||p.textContent.length-at.n<80)return;
  var key=p.textContent.slice(0,60),r=document.createRange(),d=document.createElement('details'),u=document.createElement('summary'),q=document.createElement('p');
- r.setStart(at.c,at.i);r.setEndAfter(p.lastChild);q.className='hint';q.appendChild(r.extractContents());u.textContent='Xem thêm';d.className='hmore';d.open=!!UI.hOpen[key];d.addEventListener('toggle',function(){UI.hOpen[key]=d.open;});
+ r.setStart(at.c,at.i);r.setEndAfter(p.lastChild);q.className='hint';q.appendChild(r.extractContents());d.className='hmore';d.open=!!UI.hOpen[key];var say=function(){u.textContent=d.open?'Thu gọn':'Xem thêm';};say();d.addEventListener('toggle',function(){UI.hOpen[key]=d.open;say();});
  d.appendChild(u);d.appendChild(q);p.parentNode.insertBefore(d,p.nextSibling);});}
 function tabbar(){
  var t=function(id,label,icon){return '<button class="tab'+(UI.tab===id?' on':'')+'" data-act="tab" data-tab="'+id+'">'+icon+'<span>'+label+'</span></button>';};
@@ -3042,13 +3042,13 @@ function bonusText(l){return l.map(function(x){return x.n+' '+mil(x.amt);}).join
 function homePayGap(){
  var g=payGap();if(!g||!g.lv)return '';var d=fmtDM(g.pay),seen=S.settings.payGapSeen||{},go='<button class="btn sm" data-act="more" data-sub="debtplan">Xem cách tính</button>';
  if(g.lv===1&&seen.from===cycleAt().from&&g.short-(seen.short||0)<2e5)return '<button class="notice" data-act="more" data-sub="debtplan">⚠️ <span>Tiền thẻ kỳ sau còn thiếu '+upTr(g.short)+(g.max>=1e5?'. Tới '+d+' nên chi tối đa '+dnTr(g.max):'')+'</span></button>';
- var lim=g.max>=1e5?'Muốn khỏi thiếu, từ nay tới '+d+' chi tối đa <b>'+dnTr(g.max)+'</b> thay vì '+mil(g.plan)+' còn lại trong ngân sách, kể cả quẹt thẻ.':'Từ nay không chi gì thì vẫn thiếu '+upTr(Math.max(1e5,g.rest))+'.';
+ var lim=g.max>=1e5?'Muốn khỏi thiếu, từ nay tới '+d+' chi tối đa <b>'+dnTr(g.max)+'</b> thay vì '+mil(g.plan)+' còn lại trong ngân sách, kể cả quẹt thẻ.':g.rest>=1e5?'Từ nay không chi gì thì vẫn thiếu '+upTr(g.rest)+'.':'Từ nay gần như không chi gì thì mới vừa đủ.';
  if(g.lv===1)return '<div class="notice col"><b>Đủ tiền tới ngày lương nhờ quẹt thẻ, nhưng kỳ sau thiếu '+upTr(g.short)+'</b><span>Nếu chi hết ngân sách, lương các kỳ sau không trả hết tiền thẻ. '+lim+'</span><div class="btnrow" style="margin:0">'+go+'<button class="btn sm" data-act="paygap-seen">Thu gọn</button></div></div>';
- var l=liveFunds().map(function(f){var n=fundNeeds(f);return {f:f,x:n?n.extra:0};}).filter(function(q){return q.x>=1e5;}).sort(function(a,b){return b.x-a.x;})[0],e=emergencyFund(),E=e?fundBalance(e):0;
+ var e=emergencyFund(),E=e?fundBalance(e):0,l=liveFunds().filter(function(f){return !e||f.id!==e.id;}).map(function(f){var n=fundNeeds(f);return {f:f,x:n?n.extra:0};}).filter(function(q){return q.x>=1e5;}).sort(function(a,b){return b.x-a.x;})[0];
  /* 2.45: nói rõ lấy tiền ở quỹ nào, lấy hết quỹ đó thì còn thiếu bao nhiêu */
  var need=g.max<1e5?Math.max(0,g.rest):0,tip='';
  if(l){tip=' '+esc(l.f.name)+' đang thừa '+dnTr(l.x)+', có thể rút phần này trước.';need=Math.max(0,need-l.x);}
- if(g.max<1e5&&need>=1e5)tip+=E>=1e5?(l?' Vẫn':' Giảm chi rồi vẫn')+' thiếu thì dùng quỹ khẩn cấp (đang có '+mil(E)+(E<need?', lấy hết vẫn thiếu '+upTr(need-E):'')+'), và nạp bù ở kỳ lương sau.':l?'':' Hiện không quỹ nào có phần thừa để rút.';
+ if(g.max<1e5&&need>=1e5)tip+=E>=1e5?(l?' Vẫn':' Giảm chi rồi vẫn')+' thiếu thì dùng quỹ khẩn cấp (đang có '+mil(E)+(E<need?', lấy hết vẫn thiếu '+upTr(need-E):'')+'), và nạp bù ở kỳ lương sau.':l?' Vẫn còn thiếu '+upTr(need)+'.':' Hiện không quỹ nào có phần thừa để rút.';
  return '<div class="notice col red"><b>'+(g.cash?'Không đủ tiền tới ngày lương '+d:'Không đủ tiền trả nợ')+', thiếu '+upTr(g.short)+'</b><span>'+(g.cash?(g.fl?'Tính cả phần thường quẹt thẻ, chi':'Chi')+' hết ngân sách thì hết tiền trước ngày lương. '+(g.later>=1e5?'Kỳ sau còn thiếu thêm '+upTr(g.later)+' tiền thẻ. ':''):'')+lim+tip+'</span>'+go+'</div>';
 }
 /* 2.45: Trang chủ chỉ mở một cảnh báo chính, các việc còn lại gom vào một dòng. Mỗi việc: p thứ tự (nhỏ là gấp hơn), n tên ngắn, h khung đầy đủ */

@@ -22,6 +22,9 @@ module.exports = {
     await p.run(() => { S.funds.push({ id: 'kc', name: 'Quỹ khẩn cấp', kind: 'emergency', target: 0, sortOrder: 0, archived: false, accountId: null }); S.fundMoves.push({ id: 'm1', fundId: 'kc', amount: 3e6, date: '2026-12-01', source: 'manual', note: '', createdAt: '2026-12-01T00:00:00.000Z', deletedAt: null }); }); await tien(p, 9);
     const b = (await khung(p))[0]; A.match(b, /quỹ khẩn cấp \(đang có 3 tr, lấy hết vẫn thiếu 12 tr\)/);
   },
+  'cảnh báo thiếu tiền: không chi gì thì vừa đủ thì không báo còn thiếu': async k => {
+    const p = await thieu(k); await tien(p, 21.05); const a = (await khung(p))[0]; A.match(a, /gần như không chi gì thì mới vừa đủ/); A.doesNotMatch(a, /vẫn thiếu/);
+  },
   'Trang chủ: chỉ mở một cảnh báo, chạm mới thấy các việc còn lại': async k => {
     const p = await thieu(k); await p.run(() => { S.transactions.find(t => t.id === 'l6').splitDone = false; }); const a = await khung(p); A.equal(a.length, 1, a.join(' | ')); A.match(a[0], /Không đủ tiền/);
     const d = await p.evaluate(() => document.querySelector('.nmore').innerText); A.match(d, /Còn \d+ việc/); A.match(d, /hạn trả thẻ Đỏ/); A.match(d, /chia lương/); const n = Number(d.match(/Còn (\d+)/)[1]);
@@ -57,7 +60,7 @@ module.exports = {
   'chữ giải thích dài: gấp lại mà không mất chữ nào, mở rồi vẽ lại thì vẫn mở': async k => {
     const p = await k.open(); for (const s of ['recurring', 'budget', 'cards', 'net', 'funds', 'debtplan']) {
       const o = await p.run(s => { UI.tab = 'more'; UI.sub = s; const g = foldHints; foldHints = () => {}; render(); const c = () => Array.from(document.querySelectorAll('#app .hint')).map(x => x.textContent).join('').replace(/\s+/g, ''); const a = c(); foldHints = g; render(); return { a, b: c(), n: document.querySelectorAll('.hmore').length }; }, s); A.equal(o.b, o.a, s); if (s === 'recurring') A.ok(o.n > 0); }
-    await man(p, 'more', 'recurring'); await p.click('.hmore summary'); await p.waitForTimeout(50); await p.run(() => render()); A.equal(await p.evaluate(() => document.querySelector('.hmore').open), true); A.deepEqual(p.errs, []);
+    await man(p, 'more', 'recurring'); await p.click('.hmore summary'); await p.waitForTimeout(50); await p.run(() => render()); A.equal(await p.evaluate(() => document.querySelector('.hmore').open), true); A.equal(await p.innerText('.hmore summary'), 'Thu gọn'); await p.click('.hmore summary'); await p.waitForTimeout(50); A.equal(await p.innerText('.hmore summary'), 'Xem thêm'); A.deepEqual(p.errs, []);
   },
   'Báo cáo: gọi là Chênh lệch thu chi': async k => { const p = await k.open(), t = await man(p, 'reports'); A.match(t, /Chênh lệch thu chi/); A.doesNotMatch(t, /Còn lại ›/); await p.click('.k-rem'); A.match(await p.evaluate(() => document.querySelector('.drill-h').innerText), /Chênh lệch thu chi/); },
   'màn Khác: đủ 18 mục, không trùng': async k => { const p = await k.open(); await man(p, 'more'); const l = await p.evaluate(() => Array.from(document.querySelectorAll('.menu .row')).map(x => x.dataset.sub)); A.equal(l.length, 18); A.equal(new Set(l).size, 18); },
