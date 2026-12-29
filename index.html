@@ -4743,7 +4743,7 @@ function forecastIn(opt){
  /* 2.39: đã khai phần Lương hưu thì hết tháng nghỉ làm là thôi lương, tới tháng nhận thì có lương hưu. life: xem tới tuổi đã chọn */
  var PN=penPlan(0);if(PN&&!(opt&&opt.n)&&(fs.life||fs.retireY)){var pe=fs.life?PN.end:PN.A.stop;N=0;while(N<960&&payK(N).slice(0,7)<=pe)N++;N=Math.max(1,N);}
  /* Lương, chi tiêu từng kỳ. Khoản đã tới ngày mà chưa khép lại (màn Tới ngày) vẫn được tính, để dự báo không nhảy số */
- var sal=b.salary,raiseAt=fs.raisePct>0&&fs.raiseYm?ymDay(fs.raiseYm):'';var nextRaise=function(){return clampDay(Number(raiseAt.slice(0,4))+fs.raiseEvery,Number(fs.raiseYm.slice(5,7)),b.payDay);};var up=function(v){return Math.round(v*(1+fs.raisePct/100)/1000)*1000;},due=[];if(raiseAt&&raiseAt<start){var rd=raiseAt;while(raiseAt<start){sal=up(sal);raiseAt=nextRaise();}due.push({k:'raise',date:rd,from:b.salary,to:sal,next:raiseAt.slice(0,7)});}
+ var sal=b.salary,raiseAt=fs.raisePct>0&&fs.raiseYm?ymDay(fs.raiseYm):'';var nextRaise=function(){return clampDay(Number(raiseAt.slice(0,4))+fs.raiseEvery,Number(fs.raiseYm.slice(5,7)),b.payDay);};var up=function(v){return Math.round(v*(1+fs.raisePct/100)/1000)*1000;},due=[];var noPay=function(ym){return !!PN&&(PN.inB?penWage(PN,ym,sal,1)<1:ym>PN.A.stop);}; /* 2.44: tháng ym không còn ai nhận phần lương trong ngân sách */if(raiseAt&&raiseAt<start){var rd=raiseAt;while(raiseAt<start){if(!noPay(raiseAt.slice(0,7)))sal=up(sal);raiseAt=nextRaise();}if(noPay(start.slice(0,7)))sal=b.salary;else if(sal!==b.salary)due.push({k:'raise',date:rd,from:b.salary,to:sal,next:raiseAt.slice(0,7)});}
  if(opt&&opt.noRaise)raiseAt='';
  var chg=fs.changes.map(function(c){var d=ymDay(c.ym);return {c:c,d:d,past:d<start,date:''};});chg.forEach(function(x){if(x.past)due.push({k:'chg',date:x.d,c:x.c});});var raises=[],loanEnd=[];L.forEach(function(x){x.open=x.bal>0;});
  /* 2.41: khoản đã ghi với ngày sau kỳ này: vào đúng kỳ của nó. Khoản chi thường nằm trong ngân sách của kỳ đó, chỉ trừ thêm phần vượt; lương dự báo đã tính sẵn, thưởng thì chỉ cộng phần hơn mức dự báo */
@@ -4759,7 +4759,7 @@ function forecastIn(opt){
   var ov=Math.max(0,ty-needK)+Math.max(0,lh-flexK)-Math.max(0,bon-bonusHere);free-=ov;net-=ov;return f0-free;};
  for(var k=0;k<N;k++){
   var p=payK(k);var end=addDays(payK(k+1),-1);outE=0;outF=0;var free0=free,cash0=free+U,sh0=Math.max(0,-cash0),Uo=U;
-  var pm=p.slice(0,7),ret=!!PN&&pm>PN.first,off=!!PN&&pm>PN.A.stop,rw=function(v){return PN&&PN.inB?Math.round(penWage(PN,pm,v,1)):v;};if(PN&&(PN.inB?penWage(PN,pm,sal,1)<1:off))raiseAt=''; /* 2.44: anh nghỉ làm mà lương người kia nằm trong ngân sách thì phần đó vẫn tăng. rw: phần lương còn nhận trong mức lương v */
+  var pm=p.slice(0,7),ret=!!PN&&pm>PN.first,off=!!PN&&pm>PN.A.stop,rw=function(v){return PN&&PN.inB?Math.round(penWage(PN,pm,v,1)):v;};if(noPay(pm))raiseAt=''; /* 2.44: anh nghỉ làm mà lương người kia nằm trong ngân sách thì phần đó vẫn tăng. rw: phần lương còn nhận trong mức lương v */
   while(raiseAt&&raiseAt<=end){var s1=up(sal);raises.push({date:p,from:rw(sal),to:rw(s1)});sal=s1;raiseAt=nextRaise();}
   var cap=act?{need:act.TY,flex:act.LH}:{need:b.need,flex:b.flex};chg.forEach(function(x){if(x.d>end||(act&&x.past))return;if(!x.past&&!x.date)x.date=p;fcCut(cap,x.c);});
   var gr=Math.pow(1+fs.inflPct/100,k/12),wg=sal,pn=0,lump=0;if(PN){if(pm>PN.last)cap=penSpend(PN.C,cap);wg=Math.round(penWage(PN,pm,sal,gr));[PN.cA,PN.cB].forEach(function(c){pn+=Math.round(penAt(c,pm));if(c&&c.lump>0&&c.start===pm)lump+=Math.round(c.lump);});}var inK=wg+pn+lump;var needK=Math.round(cap.need*gr),flexK=Math.round(cap.flex*gr);
@@ -4937,7 +4937,7 @@ function fcDueAsk(id){
  $('#layers').appendChild(el);
  el.addEventListener('click',function(e){var bt=e.target.closest('[data-m]');if(!bt){if(e.target===el)el.remove();return;}var m=bt.getAttribute('data-m');
   if(m==='cancel')return el.remove();if(m==='move'){el.remove();return R?fcRaiseForm():fcChgForm(c.id);}if(el._busy)return;el._busy=true;
-  var old=S.settings.forecast,nf=Object.assign({},old,R?{raiseYm:x.next}:{changes:fcSettings().changes.filter(function(q){return q.id!==c.id;}),shifts:(old&&Array.isArray(old.shifts)?old.shifts:[]).concat([{ym:c.ym,before:c.before,after:c.after,cat:c.cat||''}]).slice(-20)});
+  var old=S.settings.forecast,pw=old&&old.pen,wb=R&&m==='fix'&&b.salary>0&&pw&&pw.b&&pw.b.net>0&&pw.b.inB!==false,nf=Object.assign({},old,R?Object.assign({raiseYm:x.next},wb?{pen:Object.assign({},pw,{b:Object.assign({},pw.b,{net:Math.round(pw.b.net*x.to/b.salary)})})}:{}) /* 2.44: phần lương người kia nằm trong ngân sách tăng cùng tỷ lệ */:{changes:fcSettings().changes.filter(function(q){return q.id!==c.id;}),shifts:(old&&Array.isArray(old.shifts)?old.shifts:[]).concat([{ym:c.ym,before:c.before,after:c.after,cat:c.cat||''}]).slice(-20)});
   setSetting('forecast',nf).then(function(){if(m!=='fix')return;
    var nb=JSON.parse(JSON.stringify(S.settings.budget||DEFAULT_BUDGET));if(R)nb.salary=x.to;else{nb.need=o.need;nb.flex=o.flex;if(gk){nb.groups=gFold(nb.groups);nb.groups[gk]=g1;}if(cat){nb.items=Object.assign({},nb.items||{});if(c.after>0)nb.items[c.cat]=c.after;else delete nb.items[c.cat];}}
    return setSetting('budget',nb).catch(function(er){return setSetting('forecast',old).then(function(){throw er;});}); /* ghi ngân sách hỏng: mở lại khoản này để khỏi mất */

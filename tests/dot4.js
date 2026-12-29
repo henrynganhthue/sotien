@@ -142,5 +142,19 @@ module.exports = {
     await huu(p, nguoi({ by: 1985, bm: 12, age: 60 }), nguoi({ name: 'Vợ', sex: 'nu', by: 1985, bm: 12, age: 44, net: r, inB: true }), { raisePct: 5, raiseEvery: 1, raiseYm: '2027-07', tet: 0 });
     const o = await p.run(() => { const F = forecast(fcOpt({ n: 120 })); return F.raises.map(x => [x.date, x.from, x.to]); });
     A.ok(o.length > 0, 'phải có lần tăng lương trước khi nghỉ'); A.deepEqual(o.filter(x => !(x[2] > 0)), []);
+  },
+  'tới ngày tăng lương: không còn ai nhận lương thì không đề nghị sửa ngân sách': async k => {
+    const p = await k.open(), g = { raisePct: 10, raiseEvery: 1, raiseYm: '2026-07', tet: 0 }, due = () => p.run(() => forecast({ n: 24 }).due.filter(x => x.k === 'raise').map(x => [x.from, x.to])); await p.run(() => { S.settings.budget.salary = 20e6; });
+    /* cả lương là của vợ, vợ đã nghỉ, chồng còn trong tuổi làm nhưng không có lương */
+    await huu(p, nguoi({ by: 1985, age: 60 }), nguoi({ name: 'Vợ', sex: 'nu', by: 1970, bm: 6, age: 56, net: 20 * M, inB: true }), g); A.deepEqual(await due(), []);
+    /* vợ vẫn đi làm thì vẫn đề nghị */
+    await huu(p, nguoi({ by: 1985, age: 60 }), nguoi({ name: 'Vợ', sex: 'nu', by: 1980, age: 56, net: 20 * M, inB: true }), g); A.deepEqual(await due(), [[20 * M, 22 * M]]);
+  },
+  'tới ngày tăng lương: bấm sửa ngân sách thì phần lương vợ trong đó tăng theo, dự báo không đổi': async k => {
+    const p = await k.open(); await p.run(() => { S.settings.budget.salary = 45e6; });
+    await huu(p, nguoi({ by: 1970, bm: 6, age: 58 }), nguoi({ name: 'Vợ', sex: 'nu', by: 1985, age: 55, net: 15 * M, inB: true }), { raisePct: 10, raiseEvery: 1, raiseYm: '2026-07', tet: 0 });
+    const lay = () => p.run(() => forecast({ n: 36 }).rows.map(r => r.wage)), a = await lay();
+    await p.run(async () => { fcDueAsk('raise'); document.querySelector('[data-m=fix]').click(); await new Promise(r => setTimeout(r, 400)); });
+    const o = await p.run(() => ({ s: S.settings.budget.salary, n: S.settings.forecast.pen.b.net })); A.deepEqual(o, { s: 49.5 * M, n: 16.5 * M }); const b = await lay(); A.ok(a.every((v, i) => Math.abs(v - b[i]) < 5000), a[35] + ' ' + b[35]); A.deepEqual(p.errs, []);
   }
 };
