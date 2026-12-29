@@ -2,11 +2,14 @@
 const CACHE = 'sotien-2.46.0', CHO = 3000, CHO_LAU = 20000;
 const FILES = ['./manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const APP = './index.html';
-/* Tải trọn trang app. Chỉ nhận khi máy chủ báo tốt và đúng là trang của Sổ Tiền, đủ tới dòng cuối */
+/* Số bản dạng 2.46.0 thành một số để so lớn nhỏ */
+const soBan = v => v.split('.').reduce((a, x) => a * 1000 + Number(x), 0);
+/* Tải trọn trang app. Chỉ nhận khi máy chủ báo tốt, đúng là trang của Sổ Tiền, đủ tới dòng cuối và không cũ hơn bản của file này (máy chủ có lúc phát sw.js mới kèm trang cũ) */
 async function taiApp() {
   const res = await fetch(APP, { cache: 'no-cache' });
   const text = await res.text();
-  if (!res.ok || !/var APP_VERSION='/.test(text) || !/<\/html>\s*$/.test(text)) throw new Error('Không phải trang của app');
+  const ban = /var APP_VERSION='([\d.]+)'/.exec(text);
+  if (!res.ok || !ban || soBan(ban[1]) < soBan(CACHE.slice(7)) || !/<\/html>\s*$/.test(text)) throw new Error('Không phải trang của app');
   const moi = () => new Response(text, { headers: { 'content-type': 'text/html;charset=utf-8' } });
   await (await caches.open(CACHE)).put(APP, moi());
   return moi();

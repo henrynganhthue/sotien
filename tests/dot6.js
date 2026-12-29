@@ -62,5 +62,17 @@ module.exports = {
     await matMang(moi); A.equal(await p.run(() => S.transactions.find(t => t.id === 'mat-mang').amount), 45000); A.deepEqual(p.errs, []);
     /* đủ mọi file: chuyển hẳn, dọn bộ lưu cũ */
     k.st.hong = null; await p.goto(k.url); await p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update())); let c; for (let i = 0; i < 25; i++) { await p.waitForTimeout(200); c = (await p.evaluate(() => caches.keys())).filter(x => /^sotien/.test(x)); if (c.length === 1) break; } A.deepEqual(c, ['sotien-' + moi]); await matMang(moi); A.deepEqual(p.errs, []);
+  },
+  'máy chủ phát sw.js mới mà trang còn cũ: giữ nguyên bản cũ, chờ đủ cặp mới chuyển; lùi về bản trước vẫn được': async k => {
+    const ca = (h, s) => (f, t) => doiBan(t, f === 'index.html' ? h : s), kho = async p => (await p.evaluate(() => caches.keys())).filter(x => /^sotien/.test(x)).sort(), toi = async (p, c) => { let r; for (let i = 0; i < 25; i++) { r = await kho(p); if (String(r) === c) break; await p.waitForTimeout(200); } A.equal(String(r), c); };
+    const doiSw = p => p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()).catch(() => {}));
+    k.st.thay = ca('2.9.0', '2.9.0'); const p = await k.open({ sw: true, now: null }); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(400); await p.goto(k.url); await toi(p, 'sotien-2.9.0');
+    k.st.thay = ca('2.9.0', '2.10.0'); await p.goto(k.url); await doiSw(p); await p.waitForTimeout(800); A.equal(await ban(p), '2.9.0'); A.ok((await kho(p)).includes('sotien-2.9.0'));
+    await p.context().setOffline(true); await p.goto(k.url); A.equal(await ban(p), '2.9.0'); await p.context().setOffline(false);
+    k.st.thay = ca('2.10.0', '2.10.0'); await p.goto(k.url); await doiSw(p); await toi(p, 'sotien-2.10.0'); A.equal(await ban(p), '2.10.0');
+    /* đang ở bản mới mà máy chủ trả trang cũ: mở bản đã lưu */
+    k.st.thay = ca('2.9.0', '2.10.0'); await p.goto(k.url); A.equal(await ban(p), '2.10.0');
+    /* lùi hẳn về bản trước: file này cũng lùi theo */
+    k.st.thay = ca('2.9.0', '2.9.0'); await doiSw(p); await toi(p, 'sotien-2.9.0'); await p.goto(k.url); A.equal(await ban(p), '2.9.0'); A.deepEqual(p.errs, []);
   }
 };
