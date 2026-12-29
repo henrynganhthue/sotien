@@ -1,6 +1,6 @@
 /* SỔ TIỀN: phần tính toán. Không đụng màn hình, không tạo HTML, không gọi hàm giao diện (bài thử tests/dot6.js bắt lỗi này).
    Dùng chung phạm vi với src/giao-dien.js sau khi ghep.js ghép vào index.html; chạy riêng được trong Node (tests/tinh-node.js). */
-var APP_VERSION='2.46.0';
+var APP_VERSION='2.47.0';
 
 /* ---------- Tiện ích ---------- */
 var pad=function(n){return String(n).padStart(2,'0');};
@@ -1170,8 +1170,31 @@ function penSet(){
   o.info=!!(o.sex&&by>=1930&&bm>=1&&bm<=12&&age>=30&&age<=80);o.hist=o.mode==='s'?o.segs.length>0:!!(o.st&&o.w0>0&&o.w>0);
   if(o.info){o.birth=by+'-'+pad(bm);o.stop=ymAdd(o.birth,age*12);o.reach=penReach(o.sex,o.birth);}return o;};
  var a=one(p.a,f.birthY,f.retireAge,'Anh'),b=p.b?one(p.b,p.b.by,p.b.age,'Vợ'):null,ids=function(l){return Array.isArray(l)?l:[];},lim=function(v,d,lo,hi){v=v==null?d:Number(v);return isFinite(v)?Math.max(lo,Math.min(hi,v)):d;};
- return {a:a,b:b,ok:a.info&&a.hist,spend:n(p.spend),med:n(p.med),end:Math.round(lim(p.end,85,65,110)),dw:lim(p.dw,0,-5,5),dp:lim(p.dp,-1,-5,3),acc:ids(p.acc),fund:ids(p.fund),i:n(f.inflPct)/100};
+ return {a:a,b:b,adj:penAdjOf(p.adj),ok:a.info&&a.hist,spend:n(p.spend),med:n(p.med),end:Math.round(lim(p.end,85,65,110)),dw:lim(p.dw,0,-5,5),dp:lim(p.dp,-1,-5,3),acc:ids(p.acc),fund:ids(p.fund),i:n(f.inflPct)/100};
 }
+/* 2.47: chỉnh từng khoản chi từ tháng cả nhà đã nghỉ (sau N.last), nằm trong pen.adj, khoản gốc giữ nguyên.
+   Khóa: b:mã khoản chi lớn, r:mã khoản định kỳ của quỹ, u:mã quỹ (phần chưa biết trước), p:mã quỹ (mức nạp của quỹ chưa khai khoản nào), need, flex.
+   m: off là bỏ, num là số khác; a: số tiền; e: mấy năm một lần (chỉ khoản chi lớn lặp lại). Khoản gốc đã xóa thì phần chỉnh không dùng tới */
+function penAdjOf(o){var z={};if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).forEach(function(k){var x=o[k]||{},a=Math.max(0,Number(x.a)||0),e=Math.min(50,Math.round(Math.max(0,Number(x.e)||0)));if(x.m==='off'||x.m==='num'&&!a)z[k]={m:'off',a:0,e:0};else if(x.m==='num'&&isFinite(a))z[k]={m:'num',a:a,e:e};});return z;}
+/* Mức của khoản k ở tháng ym, v là mức gốc */
+function penAmt(N,k,ym,v){var a=N&&ym>N.last?N.C.adj[k]:null;return a?a.a:v;}
+/* Tháng cần tiền thật của lần thứ n (tính theo năm) của khoản chi lớn */
+function penBigMon(c,n){return c.date?bigShift(c.date,n).slice(0,7):(Number(c.ym.slice(0,4))+n)+c.ym.slice(4);}
+/* Khoản chi lớn c có lần nào vào n năm sau lần đã khai không. Đổi nhịp: lấy lần gần nhất trước khi nghỉ cộng nhịp mới; vẫn rơi vào trước khi nghỉ thì lấy đúng tháng đó ở lần đầu từ khi nghỉ; chưa có lần nào thì giữ lần đầu đã khai */
+function penBigOn(c,n,N){
+ if(n<0)return false;var a=N?N.C.adj['b:'+c.id]:null,old=n===0||(c.every>0&&n%c.every===0);if(!a||penBigMon(c,n)<=N.last)return old;if(a.m==='off')return false;
+ var e=c.every>0?a.e||c.every:0;if(!e||e===c.every)return old;var f=Math.max(0,Number(N.last.slice(0,4))-Number(c.ym.slice(0,4))-1);while(penBigMon(c,f)<=N.last)f++;
+ var s=f>0?Math.max(f,Math.floor((f-1)/c.every)*c.every+e):0;return n>=s&&(n-s)%e===0;
+}
+/* Mức nạp quỹ sau khi cả nhà nghỉ: đổi theo tỷ lệ chi mỗi năm của các khoản lặp lại đã khai cho quỹ. Quỹ chưa khai khoản nào thì theo mức chỉnh riêng */
+function penFundBase(f,N){
+ var o=0,z=0,A=N?N.C.adj:{},add=function(k,v,d){o+=v/d;var a=A[k];z+=a?a.a/(a.e||d):v/d;};
+ recList().forEach(function(r){if(r.fundId===f.id&&!r.paused&&r.kind==='expense'&&r.amount>0&&recFund(r)){var a=A['r:'+r.id],d=recMonths(r)/12;o+=r.amount/d;z+=(a?a.a:r.amount)/d;}});
+ var u=fundUnk(f);if(u){o+=u*12;z+=(A['u:'+f.id]?A['u:'+f.id].a:u)*12;}
+ fcSettings().bigs.forEach(function(c){if(c.fundId===f.id&&c.every>0)add('b:'+c.id,c.amount,c.every);});
+ return {o:o,z:z};
+}
+function penFundPer(f,per,N){var b=penFundBase(f,N);if(b.o>0)return b.z===b.o?per:Math.round(per*b.z/b.o);var a=N?N.C.adj['p:'+f.id]:null;return a?a.a:per;}
 /* Số tháng và lương đóng theo từng năm. Phần đã đóng: nhập từng giai đoạn, hoặc nhập nhanh thì chia đều từ mức đầu tới mức hiện nay; tháng nào cao hơn mức tối đa lúc đó thì tính bằng mức tối đa. Phần từ tháng sau tới lúc nghỉ: lương hiện nay tăng mỗi năm theo g, không quá mức tối đa */
 function penHist(P,i,g){
  var now=ymNow(),y0=Number(now.slice(0,4)),to=P.stop<now?P.stop:now,Y={},n=0,cut=0,late=0,first='',add=function(ym,w,k){var y=ym.slice(0,4);if(ym<=now){var cp=penCapAt(ym);if(w>cp){w=cp;cut=1;}}if(!Y[y])Y[y]={n:0,s:0};Y[y].n+=k;Y[y].s+=w*k;if(!first)first=ym;if(ym>P.reach)late+=k;},m,j;
@@ -1198,25 +1221,28 @@ function penPlan(k,C){
 }
 /* Lương còn nhận ở tháng ym. sal: lương ở Ngân sách sau các lần tăng. Lương của vợ chồng chưa nằm trong ngân sách thì chỉ cộng từ lúc người đầu tiên nghỉ làm */
 function penWage(N,ym,sal,gr){var s0=budget().salary,nb=N.netB*(N.inB?s0>0?sal/s0:1:gr||1),a=N.inB?sal-nb:sal;return (ym<=N.A.stop?a:0)+(N.netB>0&&ym<=N.B.stop&&(N.inB||ym>N.first)?nb:0);}
-/* Khi cả nhà đã nghỉ: trọn Thiết yếu, nửa Linh hoạt, thêm y tế; hoặc mức tự nhập */
-function penSpend(C,cap){var n=cap.need,f=cap.flex*0.5,t=n+f;if(C.spend>0){var q=t>0?C.spend/t:0;n=t>0?n*q:C.spend;f=t>0?f*q:0;}return {need:n+C.med,flex:f};}
+/* Khi cả nhà đã nghỉ: trọn Thiết yếu, nửa Linh hoạt, thêm y tế; hoặc mức tự nhập. 2.47: chưa tự nhập tổng thì chỉnh được riêng từng dòng */
+function penSpend(C,cap){var n=cap.need,f=cap.flex*0.5,t=n+f;if(C.spend>0){var q=t>0?C.spend/t:0;n=t>0?n*q:C.spend;f=t>0?f*q:0;}else{if(C.adj.need)n=C.adj.need.a;if(C.adj.flex)f=C.adj.flex.a;}return {need:n+C.med,flex:f};}
 function penCap(ym){var b=budget(),c={need:b.need,flex:b.flex};fcSettings().changes.forEach(function(x){if(x.ym<=ym)fcCut(c,x);});return c;}
-/* Khoản lặp lại ngoài Thiết yếu và Linh hoạt, tính đều mỗi tháng: khoản chi lớn, khoản định kỳ trả từ quỹ, phần chưa biết trước của quỹ */
-function penRep(){var t=0;fcSettings().bigs.forEach(function(c){if(c.every>0)t+=c.amount/c.every/12;});recList().forEach(function(r){if(!r.paused&&r.kind==='expense'&&r.amount>0&&recFund(r))t+=r.amount/recMonths(r);});liveFunds().forEach(function(f){t+=fundUnk(f);});return t;}
+/* Khoản lặp lại ngoài Thiết yếu và Linh hoạt, tính đều mỗi tháng: khoản chi lớn, khoản định kỳ trả từ quỹ, phần chưa biết trước của quỹ. C: tính theo các mức đã chỉnh cho lúc cả nhà nghỉ */
+function penRep(C){
+ var A=C?C.adj:{},t=0,v=function(k,x){return A[k]?A[k].a:x;};
+ fcSettings().bigs.forEach(function(c){var a=A['b:'+c.id];if(c.every>0)t+=v('b:'+c.id,c.amount)/(a&&a.e||c.every)/12;});recList().forEach(function(r){if(!r.paused&&r.kind==='expense'&&r.amount>0&&recFund(r))t+=v('r:'+r.id,r.amount)/recMonths(r);});liveFunds().forEach(function(f){var u=fundUnk(f);t+=u?v('u:'+f.id,u):0;});return t;
+}
 /* Chạy từng tháng của cả nhà từ lúc người đầu tiên nghỉ làm, giá hôm nay. need: mức thiếu cộng dồn lớn nhất, tức là tiền cần có lúc đó */
 function penHouse(k,C){
- var N=penPlan(k,C);if(!N)return null;C=N.C;var now=ymNow(),b=budget(),rep=penRep(),i=C.i,L=loans().map(function(a){var l=a.loan||{},z=loanInfo(a);return {bal:Math.max(0,z.bal||0),r:(l.rate||0)/1200,pay:l.monthly||0};}),ones=fcSettings().bigs.filter(function(c){return !c.every;});
+ var N=penPlan(k,C);if(!N)return null;C=N.C;var now=ymNow(),b=budget(),rep0=penRep(),rep1=penRep(C),i=C.i,L=loans().map(function(a){var l=a.loan||{},z=loanInfo(a);return {bal:Math.max(0,z.bal||0),r:(l.rate||0)/1200,pay:l.monthly||0};}),ones=fcSettings().bigs.filter(function(c){return !c.every;});
  var from=ymAdd(N.first,1);if(from<now)from=now;var cum=0,low=0,ys=[],by={},lp=0,okF='',okT='',run='',rn=0;
  for(var m=ymAdd(now,1),d=1;m<=N.end;m=ymAdd(m,1),d++){
   var g=Math.pow(1+i,d/12),loan=0;L.forEach(function(x){if(x.bal>0&&x.pay>0){var it=x.bal*x.r,q=Math.min(x.pay,x.bal+it);x.bal-=q-it;loan+=q;}});
   if(m<from)continue;loan/=g;lp+=loan;
-  var c=penCap(m);if(m>N.last)c=penSpend(C,c);var w=penWage(N,m,b.salary),pa=penAt(N.cA,m)/g,pb=penAt(N.cB,m)/g,out=c.need+c.flex+rep+loan;
-  [N.cA,N.cB].forEach(function(x){if(x&&x.lump>0&&x.start===m)cum+=x.lump/g;});ones.forEach(function(x){if(x.ym===m)cum-=x.amount;});
+  var c=penCap(m);if(m>N.last)c=penSpend(C,c);var w=penWage(N,m,b.salary),pa=penAt(N.cA,m)/g,pb=penAt(N.cB,m)/g,out=c.need+c.flex+(m>N.last?rep1:rep0)+loan;
+  [N.cA,N.cB].forEach(function(x){if(x&&x.lump>0&&x.start===m)cum+=x.lump/g;});ones.forEach(function(x){if(x.ym===m)cum-=penAmt(N,'b:'+x.id,penBigMon(x,0),x.amount);});
   cum+=w+pa+pb-out;if(cum<low)low=cum;if(m>N.last){if(pa+pb>0&&pa+pb>=out-5e4){if(!rn++)run=m;if(!okF)okF=m;else if(okT&&rn>12){okF=run;okT='';}}else{rn=0;if(okF&&!okT)okT=m;}} /* okF: tháng đầu lương hưu đủ chi sau khi mọi người đã nghỉ; okT: tháng thiếu lại nếu có. Thiếu rồi đủ lại hơn 12 tháng liền (người thứ hai có lương hưu) thì lấy đợt sau; ngắn hơn chỉ là do lương hưu mỗi năm mới tăng một lần */
   var y=m.slice(0,4);if(!by[y]){by[y]={y:y,n:0,w:0,pa:0,pb:0,out:0};ys.push(by[y]);}var z=by[y];z.n++;z.w+=w;z.pa+=pa;z.pb+=pb;z.out+=out;}
  ys.forEach(function(z){['w','pa','pb','out'].forEach(function(q){z[q]/=z.n;});});
  var full=ymAdd(N.last,1);[N.cA,N.cB].forEach(function(c){if(c&&c.amt>0&&c.start>full)full=c.start;}); /* 2.44: chỉ chờ người thật sự có lương hưu */var gf=Math.pow(1+i,Math.max(0,ymDiff(now,full))/12),cf=penSpend(C,penCap(full));
- return {N:N,need:-low,ys:ys,from:from,rep:rep,full:full,okFrom:okF,okTo:okT,pen:(penAt(N.cA,full)+penAt(N.cB,full))/gf,cap:penCap(full),sp:cf,out:cf.need+cf.flex+rep,left:cum,loan:lp,mon:Math.max(0,ymDiff(now,from))};
+ return {N:N,need:-low,ys:ys,from:from,rep:rep1,full:full,okFrom:okF,okTo:okT,pen:(penAt(N.cA,full)+penAt(N.cB,full))/gf,cap:penCap(full),sp:cf,out:cf.need+cf.flex+rep1,left:cum,loan:lp,mon:Math.max(0,ymDiff(now,from))};
 }
 /* Tiền đã để dành. Tiền trong quỹ nằm sẵn trong tài khoản nên không cộng hai lần. Tài khoản đã chọn: bớt phần đang giữ cho các quỹ không chọn (cut) khi tổng tiền không đủ cho cả hai */
 function penHave(C){var bal=balances(),a=0,g=0,q=0,all=0,oth=0;S.accounts.forEach(function(x){if(x.archived)return;var v=Math.max(0,bal[x.id]||0),on=C.acc.indexOf(x.id)>=0;if(LIQUID[x.type]){all+=v;if(on)a+=v;}else if(x.type==='asset'&&on)g+=v;});liveFunds().forEach(function(f){var v=Math.max(0,fundBalance(f));if(C.fund.indexOf(f.id)>=0)q+=v;else oth+=v;});var u=Math.min(a,Math.max(0,all-oth));return {v:Math.max(u,q)+g,cut:a-u};}
@@ -1304,22 +1330,26 @@ function forecastIn(opt){
  var payCur=function(){var s=0;L.forEach(function(x){if(!(x.pay>0)||!x.day)return;var ins=loanInstallments(x.a);ins.forEach(function(o){if(o.paid||o.date>lim||x.bal<=0)return;var it=Math.round(x.bal*x.r);var p=Math.min(x.pay,x.bal+it);x.bal=Math.max(0,x.bal-(p-it));s+=p;interestPaid+=it;});x.done={};ins.forEach(function(o){if(o.paid&&o.date>lim)x.done[o.date]=1;});var nx=ins.filter(function(o){return !o.paid&&o.date>lim;})[0];x.next=nx?nx.date:(recOccs({day:x.day,every:'month'},addDays(lim,1),addDays(lim,45))[0]||''); /* kỳ đã trả sớm sau cuối kỳ không trừ lại */});return s;}; /* các kỳ chưa trả tới cuối kỳ hiện tại, như phần giữ tiền */
  var lpay=[];var payLoans=function(from,to){var s=0;lpay=[];L.forEach(function(x){if(!(x.pay>0)||!x.day||!x.next)return;while(x.next&&x.next<=to){if(x.next>=from&&x.bal>0&&!(x.done&&x.done[x.next])){var it=Math.round(x.bal*x.r);var p=Math.min(x.pay,x.bal+it);x.bal=Math.max(0,x.bal-(p-it));s+=p;interestPaid+=it;lpay.push({id:x.a.id,date:x.next,amt:p});}x.next=nextMonthDay(x.next,x.day);}});return s;};
  var em=emergencyFund();var E=em?fundBalance(em):0,Et=emTarget(em);var emAdd=function(x){var b0=Math.max(0,E);E+=x;var u=Math.max(0,E)-b0;free-=u;outE+=u;}; /* quỹ khẩn cấp đang âm: tính như quỹ khác */
- var sinks=liveFunds().filter(function(f){return f.kind!=='emergency';}).map(function(f){return {f:f,per:perOf(f),bal:fundBalance(f),md:fundMode(f),target:f.target||0,u:fundUnk(f)};});
+ var sinks=liveFunds().filter(function(f){return f.kind!=='emergency';}).map(function(f){return {f:f,per:perOf(f),bal:fundBalance(f),md:fundMode(f),target:f.target||0,u:fundUnk(f),aj:0};});
  /* khoản định kỳ chi từ quỹ: trừ vào quỹ khi đến hạn; quỹ thiếu thì lấy phần thiếu từ tiền dư */
  var recF=recList().filter(function(r){return !r.paused&&r.kind==='expense'&&r.amount>0&&recFund(r);});var sinkOf=function(id){return sinks.filter(function(x){return x.f.id===id;})[0]||null;};
  var lt0=liveTx(),used0=recUsed();var ooc={},openOcc=function(r,o){var k=r.id+'|'+o;return k in ooc?ooc[k]:ooc[k]=recOpen(r,o,lt0,used0);}; /* 2.44: nhớ kết quả của từng kỳ. recOpen đánh dấu giao dịch đã khớp, hỏi lại lần hai thì khoản đã trả sớm bị coi là chưa trả */
- var dueList=function(from,to){var out=[];recF.forEach(function(r){var sk=sinkOf(r.fundId);if(!sk)return;recOccs(r,from,to).forEach(function(o){if(openOcc(r,o))out.push({r:r,s:sk,occ:o});});});return out.sort(function(a,b){return a.occ<b.occ?-1:a.occ>b.occ?1:0;});};
+ var recAmt=function(r,o){return penAmt(PN,'r:'+r.id,o.slice(0,7),r.amount);};
+ var dueList=function(from,to){var out=[];recF.forEach(function(r){var sk=sinkOf(r.fundId);if(!sk)return;recOccs(r,from,to).forEach(function(o){if(!openOcc(r,o))return;var a=recAmt(r,o);if(a>0)out.push({r:a===r.amount?r:Object.assign({},r,{amount:a}),s:sk,occ:o});});});return out.sort(function(a,b){return a.occ<b.occ?-1:a.occ>b.occ?1:0;});};
  var payDues=function(l){var sh=0,tot=0;l.forEach(function(x){tot+=x.r.amount;var u=x.r.amount-Math.max(0,x.s.bal);x.s.bal-=x.r.amount;if(u>0){sh+=u;x.short=u;x.s.bal=Math.min(0,x.s.bal+x.r.amount);}});return {sh:sh,tot:tot};}; /* quỹ thiếu bao nhiêu lấy từ tiền dư bấy nhiêu */
  var sinkAdd=function(s,x){var b0=Math.max(0,s.bal);s.bal+=x;var u=Math.max(0,s.bal)-b0;free-=u;outF+=u;s.of=(s.of||0)+u;s.got=(s.got||0)+x;}; /* nạp vào quỹ đang âm: phần bù âm không làm giảm tiền dư (tiền đó đã chi trước rồi) */
  /* 2.12: khoản chi lớn: quỹ được chọn trả trước (không để quỹ âm), phần thiếu lấy từ tiền dư. Trừ sau khoản định kỳ gắn quỹ; cùng kỳ thì theo ngày, rồi theo thứ tự đã thêm */
+ var PN=penPlan(0); /* 2.47: khoản đã chỉnh cho lúc nghỉ hưu đổi theo tháng tới hạn thật; phần chưa biết trước và mức nạp quỹ đổi theo kỳ lương */
  var start=fcStart(cy),ymDay=function(ym){return clampDay(Number(ym.slice(0,4)),Number(ym.slice(5,7)),b.payDay);};
  var bigs=fs.bigs.map(function(c,i){var d=ymDay(c.ym);return {c:c,i:i,d:d,past:d<start,s:sinkOf(c.fundId),date:'',n:0,tot:0};});
- var bigOcc=function(x,lo,hi){var y0=Number(x.c.ym.slice(0,4)),m0=Number(x.c.ym.slice(5,7));for(var y=Math.max(y0,Number(lo.slice(0,4)));y<=Number(hi.slice(0,4));y++){if(y>y0&&(!x.c.every||(y-y0)%x.c.every))continue;var d=clampDay(y,m0,b.payDay);if(d>=lo&&d<=hi)return d;}return '';};
+ var bigOcc=function(x,lo,hi){var y0=Number(x.c.ym.slice(0,4)),m0=Number(x.c.ym.slice(5,7));for(var y=Math.max(y0,Number(lo.slice(0,4)));y<=Number(hi.slice(0,4));y++){if(!penBigOn(x.c,y-y0,PN))continue;var d=clampDay(y,m0,b.payDay);if(d>=lo&&d<=hi)return d;}return '';};
+ /* Số tiền của lần tới hạn ngày d (ngày lương của kỳ); trả ở kỳ at muộn hơn vì phải hoãn thì theo mức lúc trả */
+ var bigAmt=function(x,d,at){var m=penBigMon(x.c,Number(d.slice(0,4))-Number(x.c.ym.slice(0,4))),t=(at||'').slice(0,7);return penAmt(PN,'b:'+x.c.id,t>m?t:m,x.c.amount);};
  var bigGr=function(k){return Math.pow(1+fs.inflPct/100,k/12);};
  /* Khoản hoãn được mà quỹ của nó và tiền dư không đủ thì dời sang kỳ sau, thử lại mỗi kỳ; tới lần kế tiếp mà vẫn chưa chi thì gộp làm một.
     Quỹ đủ nhưng kỳ này đang thiếu tiền cho khoản khác (ngoài số ow đã âm từ trước, sau khi thôi nạp quỹ) thì cũng hoãn, để dành quỹ đó bù phần thiếu */
  var payBigs=function(l,g,at,ow){var o={tot:0,free:0,list:[],wait:[]},short=function(){return -(free+U-o.free)-ow>sinks.reduce(function(t,s){return t+Math.min(s.dep||0,Math.max(0,s.bal));},0);};bigs.forEach(function(x){if(x.wait&&!l.some(function(q){return q.x===x;}))l.push({x:x,d:x.wait});});l.forEach(function(q){var x=q.x;if(x.wait&&q.d!==x.wait){x.wait='';if(x.def&&!x.def.to){x.def.to=at;x.def.mg=1;}}});
-  l.sort(function(x,y){return (x.x.c.flex?1:0)-(y.x.c.flex?1:0)||(x.d<y.d?-1:x.d>y.d?1:x.x.i-y.x.i);}).forEach(function(q){var x=q.x,a=Math.round(x.c.amount*g),fb=x.s?Math.max(0,x.s.bal):0,u=Math.min(a,fb);
+  l.sort(function(x,y){return (x.x.c.flex?1:0)-(y.x.c.flex?1:0)||(x.d<y.d?-1:x.d>y.d?1:x.x.i-y.x.i);}).forEach(function(q){var x=q.x,a=Math.round(bigAmt(x,q.d,at)*g);if(!(a>0)){if(x.wait){x.wait='';if(x.def&&!x.def.to)x.def.off=at;}return;}var fb=x.s?Math.max(0,x.s.bal):0,u=Math.min(a,fb);
    if(x.c.flex&&(a-u>Math.max(0,free-o.free)||short())){if(!x.wait){x.wait=q.d;if(!x.def)x.def={date:at,to:''};}o.wait.push({name:x.c.name,amt:a,id:x.c.id,fid:x.c.fundId,fund:u,fb:fb,fn:x.s?x.s.f.name:''});return;}
    if(x.wait){if(x.def&&!x.def.to)x.def.to=at;x.wait='';}
    if(u)x.s.bal-=u;o.tot+=a;o.free+=a-u;x.n++;x.tot+=a;o.list.push({id:x.c.id,fid:x.c.fundId,name:x.c.name,amt:a,fund:u,fb:fb,free:a-u,fn:x.s?x.s.f.name:''});if(!x.date){x.date=at;x.p0=o.list[o.list.length-1];}});return o;};
@@ -1346,15 +1376,18 @@ function forecastIn(opt){
  /* Thưởng tính theo ngày lương dự kiến của tháng thưởng: mỗi năm đúng một lần, kể cả khi lương về trễ làm lệch ngày bắt đầu kỳ */
  var bonusIn=function(m,lo,hi){for(var y=parseYMD(lo).getFullYear();y<=parseYMD(hi).getFullYear();y++){var d=clampDay(y,m,b.payDay);if(d>=lo&&d<=hi)return d;}return '';};
  /* Sau kỳ k còn phải bù ngay bao nhiêu để các khoản trong n kỳ tới không thiếu, coi như kỳ nào cũng nạp đủ mức đã đặt. flex: tính cả khoản hoãn được */
- var planNeed=function(s,k,n,flex){var run=Math.max(0,s.bal),mn=0;if(n>=12)recF.forEach(function(r){if(r.fundId===s.f.id)n=Math.max(n,recMonths(r));});for(var j=k+1;j<=k+n;j++){var a=payK(j),z=addDays(payK(j+1),-1);run+=Math.max(0,s.per)-Math.round(s.u*bigGr(j));
-  recF.forEach(function(r){if(r.fundId===s.f.id)recOccs(r,a,z).forEach(function(o){if(openOcc(r,o))run-=r.amount;});});if(j<=k+12)bigs.forEach(function(x){if(x.s===s&&(flex||!x.c.flex)&&(bigOcc(x,a,z)||(x.wait&&j===k+1)))run-=Math.round(x.c.amount*bigGr(j));});if(run<mn)mn=run;}return -mn;};
+ var sPer=function(s,ym){if(!PN||ym<=PN.last)return s.per;if(s.p1==null)s.p1=penFundPer(s.f,s.per,PN);return s.p1;},sUnk=function(s,ym){return s.u?penAmt(PN,'u:'+s.f.id,ym,s.u):0;};
+ var planNeed=function(s,k,n,flex){var run=Math.max(0,s.bal),mn=0;if(n>=12)recF.forEach(function(r){if(r.fundId===s.f.id)n=Math.max(n,recMonths(r));});for(var j=k+1;j<=k+n;j++){var a=payK(j),z=addDays(payK(j+1),-1);var ja=a.slice(0,7);run+=Math.max(0,sPer(s,ja))-Math.round(sUnk(s,ja)*bigGr(j));
+  recF.forEach(function(r){if(r.fundId===s.f.id)recOccs(r,a,z).forEach(function(o){if(openOcc(r,o))run-=recAmt(r,o);});});if(j<=k+12)bigs.forEach(function(x){if(!(x.s===s&&(flex||!x.c.flex)))return;var d=bigOcc(x,a,z)||(j===k+1?x.wait:'');if(d)run-=Math.round(bigAmt(x,d,a)*bigGr(j));});if(run<mn)mn=run;}return -mn;};
  /* Tổng các khoản quỹ s phải trả trong 12 kỳ sau kỳ k (khoản xa hơn: thêm lần kế tiếp). 0: quỹ chưa gắn khoản nào */
- var sinkUse=function(s,k,hard){if(s.uk===k)return hard?s.uh:s.uv;var t=0,h=0,z=payK(k+1),e=addDays(payK(k+13),-1);recF.forEach(function(r){if(r.fundId!==s.f.id)return;var n=recOccs(r,z,e).filter(function(o){return openOcc(r,o);}).length;t+=r.amount*(n||(recMonths(r)>12?1:0));});h=t;
-  bigs.forEach(function(x){if(x.s!==s)return;var n=0;if(x.wait)n=Math.round(x.c.amount*bigGr(k+1));for(var j=k+1;j<=k+12;j++)if(bigOcc(x,payK(j),addDays(payK(j+1),-1)))n+=Math.round(x.c.amount*bigGr(j));n=n||((x.c.every||x.d>e)?Math.round(x.c.amount*bigGr(k+12)):0);t+=n;if(!x.c.flex)h+=n;});if(t>0)for(var j2=k+1;j2<=k+12;j2++)t+=Math.round(s.u*bigGr(j2));s.uk=k;s.uv=t;s.uh=h;return hard?h:t;}; /* hard: chỉ khoản không hoãn được */
+ /* Lần kế tiếp sau ngày e của khoản xa: đã chỉnh thì tìm đúng lần đó, bỏ hẳn thì 0 */
+ var bigFar=function(x,e){if(!PN||!PN.C.adj['b:'+x.c.id])return x.c.amount;for(var y=Number(e.slice(0,4)),i=0,d;i<=101;i++)if((d=bigOcc(x,addDays(e,1)>(y+i)+'-01-01'?addDays(e,1):(y+i)+'-01-01',(y+i)+'-12-31')))return bigAmt(x,d);return 0;};
+ var sinkUse=function(s,k,hard){if(s.uk===k)return hard?s.uh:s.uv;var t=0,h=0,z=payK(k+1),e=addDays(payK(k+13),-1);recF.forEach(function(r){if(r.fundId!==s.f.id)return;var l=recOccs(r,z,e).filter(function(o){return openOcc(r,o);});if(l.length)l.forEach(function(o){t+=recAmt(r,o);});else if(recMonths(r)>12)t+=recAmt(r,recOccs(r,addDays(e,1),addMonths(e,recMonths(r)+1))[0]||e);});h=t;
+  bigs.forEach(function(x){if(x.s!==s)return;var n=0,d;if(x.wait)n=Math.round(bigAmt(x,x.wait,z)*bigGr(k+1));for(var j=k+1;j<=k+12;j++)if(d=bigOcc(x,payK(j),addDays(payK(j+1),-1)))n+=Math.round(bigAmt(x,d,payK(j))*bigGr(j));n=n||((x.c.every||x.d>e)?Math.round(bigFar(x,e)*bigGr(k+12)):0);t+=n;if(!x.c.flex)h+=n;});if(t>0||s.aj)for(var j2=k+1;j2<=k+12;j2++)t+=Math.round(sUnk(s,payK(j2).slice(0,7))*bigGr(j2));s.uk=k;s.uv=t;s.uh=h;return hard?h:t;}; /* hard: chỉ khoản không hoãn được */
  var sinkHold=function(s){return s.md==='date'&&!fundLinked(s.f);}; /* quỹ có ngày cần mà chưa khai khoản nào: chưa biết thừa hay thiếu nên không lấy */
  var N=opt&&opt.n||fs.cycles;if(!(opt&&opt.n)&&fs.retireY){N=0;while(N<620&&Number(payK(N).slice(0,4))<=fs.retireY)N++;N=Math.max(1,N);}
  /* 2.39: đã khai phần Lương hưu thì hết tháng nghỉ làm là thôi lương, tới tháng nhận thì có lương hưu. life: xem tới tuổi đã chọn */
- var PN=penPlan(0);if(PN&&!(opt&&opt.n)&&(fs.life||fs.retireY)){var pe=fs.life?PN.end:PN.A.stop;N=0;while(N<960&&payK(N).slice(0,7)<=pe)N++;N=Math.max(1,N);}
+ if(PN&&!(opt&&opt.n)&&(fs.life||fs.retireY)){var pe=fs.life?PN.end:PN.A.stop;N=0;while(N<960&&payK(N).slice(0,7)<=pe)N++;N=Math.max(1,N);}
  /* Lương, chi tiêu từng kỳ. Khoản đã tới ngày mà chưa khép lại (màn Tới ngày) vẫn được tính, để dự báo không nhảy số */
  var sal=b.salary,raiseAt=fs.raisePct>0&&fs.raiseYm?ymDay(fs.raiseYm):'';var nextRaise=function(){return clampDay(Number(raiseAt.slice(0,4))+fs.raiseEvery,Number(fs.raiseYm.slice(5,7)),b.payDay);};var up=function(v){return Math.round(v*(1+fs.raisePct/100)/1000)*1000;},due=[];var noPay=function(ym){return !!PN&&(PN.inB?penWage(PN,ym,sal,1)<1:ym>PN.A.stop);}; /* 2.44: tháng ym không còn ai nhận phần lương trong ngân sách */if(raiseAt&&raiseAt<start){var rd=raiseAt;while(raiseAt<start){if(!noPay(raiseAt.slice(0,7)))sal=up(sal);raiseAt=nextRaise();}if(noPay(start.slice(0,7)))sal=b.salary;else if(sal!==b.salary)due.push({k:'raise',date:rd,from:b.salary,to:sal,next:raiseAt.slice(0,7)});}
  if(opt&&opt.noRaise)raiseAt='';
@@ -1370,6 +1403,7 @@ function forecastIn(opt){
    [t.accountId].concat(t.type==='transfer'?[t.toAccountId]:[]).forEach(function(id){var a=accById(id),v=accFlow(t,id);if(!a)return;if(LIQUID[a.type]||a.type==='credit')free+=v;if(a.type==='loan')L.forEach(function(x){if(x.a.id===id)x.bal=Math.max(0,x.bal-v);});if(a.type!=='receivable'&&!own)net+=v;});
    if(t.type==='expense'&&t.fundId)fund(t.fundId,-t.amount);}
   var ov=Math.max(0,ty-needK)+Math.max(0,lh-flexK)-Math.max(0,bon-bonusHere);free-=ov;net-=ov;return f0-free;};
+ if(PN)sinks.forEach(function(s){var b=penFundBase(s.f,PN);s.aj=b.o!==b.z?1:0;});
  for(var k=0;k<N;k++){
   var p=payK(k);var end=addDays(payK(k+1),-1);outE=0;outF=0;var free0=free,cash0=free+U,sh0=Math.max(0,-cash0),Uo=U;
   var pm=p.slice(0,7),ret=!!PN&&pm>PN.first,off=!!PN&&pm>PN.A.stop,rw=function(v){return PN&&PN.inB?Math.round(penWage(PN,pm,v,1)):v;};if(noPay(pm))raiseAt=''; /* 2.44: anh nghỉ làm mà lương người kia nằm trong ngân sách thì phần đó vẫn tăng. rw: phần lương còn nhận trong mức lương v */
@@ -1384,11 +1418,11 @@ function forecastIn(opt){
   lots=lots.concat(newL);var cardPay=cardL.reduce(function(s,x){return s+x.amt;},0),newU=newL.reduce(function(s,x){return s+x.amt;},0);U=lots.reduce(function(s,x){return s+x.amt;},0);
   var blo=k===0?start:p;var tetD=fs.tet>0?bonusIn(fs.tetMonth,blo,end):'';if(off)tetD='';var tetAmt=tetD&&!(k<2&&bonusGot(tetD,fs.tet))?fs.tet:0,othD=fs.oth>0?bonusIn(fs.othMonth,blo,end):'',othAmt=othD&&!off&&!(k<2&&bonusGot(othD,fs.oth))?fs.oth:0;var bonusHere=tetAmt+othAmt,gap=inK-needK-flexK-loanPay;free+=bonusHere;net+=bonusHere;var fut=futIn(end,needK,flexK,off&&!(wg>0),bonusHere);
   /* nạp quỹ mỗi kỳ lương (ngoài các mức ngân sách): chỉ nạp khi còn tiền. Quỹ có ngày cần trước; quỹ để dành dần sau quỹ khẩn cấp, ở cuối kỳ */
-  var want=0,gave=0,dep=function(s,w){var x=Math.min(w,Math.max(0,free)+Math.max(0,-s.bal)),u0=outF;want+=w;s.want=w;if(x>0){sinkAdd(s,x);s.dep=outF-u0;s.gave=x;gave+=x;}};sinks.forEach(function(s){s.dep=s.of=s.got=s.want=s.gave=0;});var perK=function(s){return Math.max(0,s.per-(FG[s.f.id]||0));},emK=Math.max(0,b.emergency-(em&&FG[em.id]||0));sinks.forEach(function(s){if(s.md==='date'&&s.per>0)dep(s,perK(s));});
+  var want=0,gave=0,dep=function(s,w){var x=Math.min(w,Math.max(0,free)+Math.max(0,-s.bal)),u0=outF;want+=w;s.want=w;if(x>0){sinkAdd(s,x);s.dep=outF-u0;s.gave=x;gave+=x;}};sinks.forEach(function(s){s.dep=s.of=s.got=s.want=s.gave=0;s.pk=sPer(s,pm);});var perK=function(s){return Math.max(0,s.pk-(FG[s.f.id]||0));},emK=Math.max(0,b.emergency-(em&&FG[em.id]||0));sinks.forEach(function(s){if(s.md==='date'&&s.pk>0)dep(s,perK(s));});
   var dk=dueList(p,end);var pdk=payDues(dk);free-=pdk.sh;net-=pdk.tot;if(pdk.sh>0&&!ms.short){var xk=dk.filter(function(x){return x.short;})[0];ms.short={date:xk.occ,name:xk.r.name,fund:xk.s.f.name,amt:xk.short};}
   var bg=payBigs(bigs.map(function(x){return {x:x,d:bigOcc(x,blo,end)};}).filter(function(q){return q.d;}),gr,p,k?sh0:0);free-=bg.free;net-=bg.tot;
   /* 2.34: phần chưa biết trước: chi từ quỹ sau các khoản đã khai, quỹ còn bao nhiêu dùng bấy nhiêu (vượt quỹ thì đã nằm trong ngân sách kỳ) */
-  sinks.forEach(function(s){var a=Math.min(Math.round(s.u*gr),Math.max(0,s.bal));if(!(a>0))return;bg.list.push({id:'',unk:1,fid:s.f.id,name:'Chưa biết trước',amt:a,fund:a,fb:s.bal,free:0,fn:s.f.name});s.bal-=a;net-=a;});
+  sinks.forEach(function(s){var a=Math.min(Math.round(sUnk(s,pm)*gr),Math.max(0,s.bal));if(!(a>0))return;bg.list.push({id:'',unk:1,fid:s.f.id,name:'Chưa biết trước',amt:a,fund:a,fb:s.bal,free:0,fn:s.f.name});s.bal-=a;net-=a;});
   /* 2.16: thiếu tiền thì lần lượt: thôi nạp quỹ kỳ này, lấy phần thừa của quỹ có ngày cần, phần để cho khoản hoãn được, quỹ để dành dần, quỹ khẩn cấp, sau cùng mới thành nợ thẻ. Tiền dành cho khoản không hoãn được trong 12 kỳ tới không lấy.
      Rút quỹ chỉ bù phần thiếu mới (kể cả thẻ tới hạn mà không đủ tiền trả): phần còn thiếu cuối kỳ trước vẫn trả dần bằng tiền dư */
   if(free+U<0)sinks.forEach(function(s){var x=Math.min(s.dep,Math.max(0,s.bal),-free-U);if(x>0){s.bal-=x;s.dep-=x;s.of-=x;s.got-=x;s.gave-=x;free+=x;outF-=x;gave-=x;}});
@@ -1403,7 +1437,7 @@ function forecastIn(opt){
    need(3,0);giveE(M/2);need(12,0);giveE(M);var hi=L.filter(function(x){return x.r*1200>12&&x.bal>0;}).sort(function(x,y){return y.r-x.r;})[0];if(hi)pool=Math.max(0,pool-hi.bal);giveE(Et);need(12,1);sinks.forEach(function(s){if(s.md==='slow'&&s.target)give(s,s.target*gr-s.bal);});}
   eB=outE;if(eW)eW=Et?Math.max(0,Math.min(emK,Et-E)):emK;
   if(free>0&&emK>0&&(!Et||E<Et)){var xm=Math.min(emK,free,Et?Et-E:Infinity);emAdd(xm);eG=xm;}
-  sinks.forEach(function(s){if(s.md==='slow'&&s.per>0)dep(s,s.target?Math.max(0,Math.min(perK(s),Math.round(s.target*gr)-s.bal)):perK(s));});
+  sinks.forEach(function(s){if(s.md==='slow'&&s.pk>0)dep(s,s.target?Math.max(0,Math.min(perK(s),Math.round(s.target*gr)-s.bal)):perK(s));});
   var skp=Math.max(0,want-gave);var sk2=sinks.reduce(function(t,s){return t+Math.max(0,s.want-s.got);},0); /* sk2: chỗ hiện ra màn hình, quỹ đã được thưởng bù đủ mức đặt thì không báo thiếu */hut.push({gap:ret?0:gap}); /* sau khi nghỉ làm thì tiêu vào tiền để dành là đúng kế hoạch, không báo hụt đều, cũng không tính lãi thẻ trên phần thiếu */
   /* 2.20: thử trả trước khoản vay (chỉ màn Kế hoạch trả nợ truyền vào), bằng tiền còn lại sau khi đã chi tiêu, trả vay và nạp quỹ của kỳ */
   var paid=[];if(opt&&opt.pre)opt.pre.forEach(function(q){if(q.k!==k)return;var x=L.filter(function(z){return z.a.id===q.id;})[0];if(!x||!(x.bal>0))return;var am=Math.min(q.amt,x.bal),d=preDate(x.a.loan,p,end),fee=Math.round(am*feeAt(x.a.loan,d)/100),pin=x.day?Math.round(am*x.r*preLag(x.a.loan,end,d)):0;
@@ -1419,7 +1453,7 @@ function forecastIn(opt){
  /* Hụt đều: từ 3 kỳ liền trở lên lương không đủ chi tiêu và trả vay */
  var runOf=function(fn){for(var i=0,a=0;i<=hut.length;i++)if(i===hut.length||!fn(hut[i])){if(i-a>=3)return {i:a,n:i-a,date:rows[a].date};a=i+1;}return null;},avgOf=function(r,fn){var t=0;for(var i=r.i;i<r.i+r.n;i++)t+=fn(hut[i],rows[i]);return t/r.n;};
  var hu=runOf(function(h){return h.gap<=-1e5;});if(hu){hu.amt=avgOf(hu,function(h,r){return -h.gap/r.gr;});for(var q1=hu.i;q1<rows.length;q1++)if(rows[q1].nd>=1e5){hu.out=q1-hu.i;hu.outD=rows[q1].date;break;}}
- bigs.forEach(function(x){if(x.past&&!(x.c.date>td))due.push({k:'big',date:x.c.date||x.d,c:x.c});}); /* có ngày rõ: tới đúng ngày mới hỏi */
+ bigs.forEach(function(x){if(x.past&&!(x.c.date>td)&&bigAmt(x,x.d,td)>0)due.push({k:'big',date:x.c.date||x.d,c:x.c});}); /* có ngày rõ: tới đúng ngày mới hỏi */
  return {n:N,flo:{fl:CL.fl,rs:rs0,wi:CL.wi},pre:pre,pts:[pre].concat(rows),pers:opt&&opt.pre||[],hasW:CL.w.length>0,end:addDays(payK(N),-1),bigs:bigs,big0:big0,raises:raises,due:due,chg:chg,loanEnd:loanEnd,rows:rows,ms:ms,cardInt:cardInt,rates:R.list,rateM:R.main,Et:Et,E0:em?Math.max(0,fundBalance(em)):0,card0:m.card,avail0:m.available,fs:fs,b:b,cy:cy,dues0:dues0,short0:pd0.sh,sp:sinkPerCycle(),act:act,hut:hu,PN:PN};
 }
 /* 2.29.1: các quỹ phải trả nhiều hơn số đang có ở kỳ i, mỗi quỹ một dòng (tiền năm đó). have: quỹ có trước khi trả, need: tổng các khoản quỹ phải trả trong kỳ.
@@ -1457,6 +1491,8 @@ function fcLow(F){
  return out;
 }
 function fcBigIc(n){var t=' '+stripVN(n)+' ';return /du lich|nghi mat|ve may bay/.test(t)?'✈️':/dien thoai|may tinh|laptop|iphone/.test(t)?'📱':/ nha | nha cua /.test(t)?'🏠':/ xe | o to /.test(t)?'🛵':'🛍️';}
+/* Ghi thêm phần đã chỉnh cho lúc nghỉ hưu */
+function penAdjTxt(c){var N=penPlan(0),a=N&&N.C.adj['b:'+c.id];if(!a)return '';if(!c.every)return penBigMon(c,0)<=N.last?'':a.m==='off'?', đã chọn bỏ khi nghỉ hưu':', đã chỉnh còn '+mil(a.a);return ', từ '+ymT(ymAdd(N.last,1))+(a.m==='off'?' thì bỏ':' còn '+mil(a.a)+(a.e&&a.e!==c.every&&c.every?', '+fcBigEvery(a.e).toLowerCase():''));}
 function fcBigEvery(n){return n?n>1?n+' năm một lần':'Mỗi năm':'Một lần';}
 /* Phần quỹ trả, phần tiền dư trả */
 function fcBigSrc(x){return x.fund>0?x.free>0?esc(x.fn)+' trả '+mil(x.fund)+', tiền dư trả '+mil(x.free):esc(x.fn)+' trả đủ':x.fn?esc(x.fn)+' đã hết, tiền dư trả':'Tiền dư trả';}
@@ -1474,7 +1510,7 @@ function fcEvents(F){
  F.loanEnd.forEach(function(x){add(x.date,'🏦','Trả xong '+esc(x.name),x.pay>0?'Mỗi tháng nhẹ đi':'',x.pay>0?mil(x.pay):'','inc','loan');});
  F.chg.forEach(function(x){var c=x.c,dn=c.after<c.before;if(x.date)add(x.date,dn?'✂️':'🔺',esc(c.name),mil(c.before)+' → '+mil(c.after)+' mỗi kỳ',(dn?'nhẹ đi ':'nặng thêm ')+mil(Math.abs(c.before-c.after)),dn?'inc':'exp','spend');});
  var rowOf=function(l,d,id){return (R[at(d)][l]||[]).filter(function(y){return y.id===id;})[0];}; /* số của kỳ đó, đã quy về giá hôm nay nếu đang xem kiểu đó */
- F.bigs.forEach(function(x){var w0=x.def&&rowOf('wait',x.def.date,x.c.id),p0=x.date&&rowOf('bigs',x.date,x.c.id)||x.p0;if(x.def)add(x.def.date,'⏳','Hoãn '+esc(x.c.name),'Quỹ và tiền dư không đủ. '+(x.def.mg?'Tới lần kế tiếp '+fmtMY(x.def.to)+' vẫn chưa đủ, gộp làm một':x.def.to?'Dời tới '+fmtMY(x.def.to)+' mới đủ tiền':'Chưa đủ tiền trong thời gian đang xem'),mil(w0?w0.amt:x.c.amount),'exp','big');if(!x.date)return;var c=x.c;add(x.date,fcBigIc(c.name),esc(c.name),[fcBigEvery(c.every)+(x.n>1?' ('+x.n+' lần trong thời gian đang xem)':''),fcBigSrc(p0)+(x.n>1?' lần đầu':'')].join('. '),'−'+mil(p0.amt),'exp','big');});
+ F.bigs.forEach(function(x){var w0=x.def&&rowOf('wait',x.def.date,x.c.id),p0=x.date&&rowOf('bigs',x.date,x.c.id)||x.p0;if(x.def)add(x.def.date,'⏳','Hoãn '+esc(x.c.name),'Quỹ và tiền dư không đủ. '+(x.def.mg?'Tới lần kế tiếp '+fmtMY(x.def.to)+' vẫn chưa đủ, gộp làm một':x.def.off?'Tới lúc nghỉ hưu vẫn chưa đủ, và anh đã chọn bỏ khoản này':x.def.to?'Dời tới '+fmtMY(x.def.to)+' mới đủ tiền':'Chưa đủ tiền trong thời gian đang xem'),mil(w0?w0.amt:x.c.amount),'exp','big');if(!x.date)return;var c=x.c;add(x.date,fcBigIc(c.name),esc(c.name),[fcBigEvery(c.every)+penAdjTxt(c)+(x.n>1?' ('+x.n+' lần trong thời gian đang xem)':''),fcBigSrc(p0)+(x.n>1?' lần đầu':'')].join('. '),'−'+mil(p0.amt),'exp','big');});
  if(F.raises.length){var r0=F.raises[0],rz=F.raises[F.raises.length-1];add(r0.date,'📈','Tăng lương '+fcPct(F.fs.raisePct),mil(r0.from)+' → '+mil(r0.to)+(F.raises.length>1?'. '+fcEvery(F.fs.raiseEvery)+' một lần, tới '+fmtMY(rz.date)+' là '+mil(rz.to)+(F.real?' (tiền năm đó)':''):''),'+'+mil(r0.to-r0.from),'inc','salary');}
  ['tet','oth'].forEach(function(k){var l=F.raw.filter(function(r){return r[k]>0;});if(l.length)add(l[0].date,'🎁',k==='tet'?'Thưởng Tết':'Thưởng khác',l.length>1?'Nhận lại mỗi năm':'','+'+mil(l[0][k]),'inc','salary');});
  if(ms.short&&F.gp[at(ms.short.date)].some(function(x){return x.fn===ms.short.fund;}))add(ms.short.date,'⚠️',esc(ms.short.fund)+' không đủ cho '+esc(ms.short.name),'Phần thiếu lấy từ tiền dư','thiếu '+mil(ms.short.amt/(F.real?R[at(ms.short.date)].gr:1)),'exp','short');
