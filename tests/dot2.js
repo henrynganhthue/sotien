@@ -181,7 +181,7 @@ module.exports = {
   },
   'mã khóa: đổi mã phải nhập đúng mã cũ': async k => {
     const p = await k.open(); await p.run(() => sha('1234').then(h => Promise.all([setSetting('pinHash', h), setSetting('pinLen', 4)]))); const doi = async (a) => { await p.run(() => { pinSetForm(); }); const f = p.locator('#layers input[type=password]'); A.equal(await f.count(), 3); await f.nth(0).fill(a); await f.nth(1).fill('5678'); await f.nth(2).fill('5678'); await bam(p, 'Lưu'); await p.waitForTimeout(200); };
-    const h = () => p.run(() => S.settings.pinHash), h0 = await h(); await doi('1111'); A.equal(await h(), h0); await p.evaluate(() => { document.querySelector('#layers').innerHTML = ''; }); await doi('1234'); A.notEqual(await h(), h0);
+    const h = () => p.run(() => S.settings.pinHash), h0 = await h(); await doi('1111'); A.equal(await h(), h0); await p.evaluate(() => { document.querySelector('#layers').innerHTML = ''; }); await doi('1234'); for (let i = 0; i < 40 && await h() === h0; i++) await p.waitForTimeout(100); /* máy bận thì băm mã lâu hơn */ A.notEqual(await h(), h0);
   },
   'mã khóa: sai 5 lần thì phải chờ, tắt mở lại vẫn chờ, hết giờ thì vào được': async k => {
     const p = await k.open(); await p.run(() => sha('1234').then(h => Promise.all([setSetting('pinHash', h), setSetting('pinLen', 4)]))); const go = async s => { for (const c of s) await p.click('#lock [data-k="' + c + '"]'); await p.waitForTimeout(80); };
