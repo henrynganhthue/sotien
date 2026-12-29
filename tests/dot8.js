@@ -34,7 +34,7 @@ module.exports = {
   },
   'nghỉ hưu, hạng mục: một tổng cho cả nhóm thì mức từng hạng mục tạm nghỉ, bỏ tổng thì dùng lại': async k => {
     const p = await k.open(); await nen8(p); await chinh(p, { 'c:an': { m: 'off' }, need: { m: 'num', a: 10 * M } }); gan((await nha(p)).n, 12 * M);
-    await p.run(() => { UI.tab = 'more'; UI.sub = 'pengrp'; UI.penG = 'need'; render(); }); A.match(await chu(p), /Đang dùng một tổng cho cả nhóm/); await p.click('[data-act="pen-grp-it"]');
+    await p.run(() => { UI.tab = 'more'; UI.sub = 'pengrp'; UI.penG = 'need'; render(); }); A.match(await chu(p), /Đang dùng một tổng cho cả nhóm/); await p.click('[data-act="pen-grp-it"]'); await p.waitForFunction(() => /Ăn uống/.test(document.querySelector('#app').innerText));
     gan((await nha(p)).n, 10 * M); A.match(await chu(p), /Ăn uống/); A.deepEqual(p.errs, []);
   },
   'nghỉ hưu, hạng mục: ẩn, xóa hoặc chuyển sang chi từ quỹ thì mức đã chỉnh không tính': async k => {
@@ -49,11 +49,17 @@ module.exports = {
     await p.run(() => { S.settings.forecast.changes[0].ym = '2055-01'; render(); }); await chinh(p, { 'c:dien': { m: 'off' } }); const z = await dbao(p); z.filter(r => r[0] > '2048-06').forEach(r => A.equal(r[1], r[0] < '2055-01' ? 16000 : 10000));
     await chinh(p, { 'c:an': { m: 'num', a: 5 * M } }); (await dbao(p)).filter(r => r[0] > '2055-01').forEach(r => A.equal(r[1], 5000 + 2000 + 6000 + 2000)); await p.run(() => { UI.tab = 'more'; UI.sub = 'pengrp'; UI.penG = 'need'; render(); }); A.match(await chu(p), /được dùng nguyên/);
   },
+  'nghỉ hưu, hạng mục: nhắc khoản sẽ thay đổi tự nhập đã bớt sẵn; hạng mục đang có khoản sẽ thay đổi thì chưa cho xóa': async k => {
+    const p = await k.open(); await nen8(p, { changes: [{ id: 'x', name: 'Học phí', before: 6 * M, after: 0, ym: '2040-01', cat: '' }, { id: 'y', name: 'Bớt nhậu', before: 4 * M, after: 1 * M, ym: '2040-01', cat: 'nhau' }] });
+    const xem = g => p.run(g => { UI.tab = 'more'; UI.sub = 'pengrp'; UI.penG = g; render(); return document.querySelector('#app').innerText; }, g);
+    A.match(await xem('need'), /đã bớt sẵn các khoản khai ở Dự báo: Học phí 6 tr/); A.doesNotMatch(await xem('flex'), /đã bớt sẵn/);
+    await p.run(() => { catForm(catById('nhau')); }); await p.click('#layers .btn.danger'); await p.waitForTimeout(200); A.ok(await p.run(() => !!catById('nhau'))); A.match(await p.evaluate(() => document.body.innerText), /Khoản chi sẽ thay đổi ở Dự báo/); A.deepEqual(p.errs, []);
+  },
   'nghỉ hưu, hạng mục: chỉnh trên màn hình, chữ và số đúng, trả về được': async k => {
     const p = await k.open(); await nen8(p); await p.run(() => { UI.tab = 'more'; UI.sub = 'penspend'; UI.penSpFrom = 'pension'; render(); }); await p.click('[data-act="pen-grp"][data-k="flex"]');
     let t = await chu(p); A.match(t, /Linh hoạt khi nghỉ hưu/); A.match(t, /Một nửa của 4 tr, mức ở Ngân sách/); A.match(t, /Phần chưa chia/);
-    await p.click('[data-act="pen-adj"][data-k="c:nhau"]'); await p.click('.penadj [data-v="off"]'); await p.click('#layers .btn.primary'); await p.waitForTimeout(150);
-    t = await chu(p); A.match(t, /4 tr → 2 tr/); gan((await nha(p)).f, 2 * M); await p.click('[data-act="back"]'); A.match(await chu(p), /Đã chỉnh 1 hạng mục, đang là 4 tr/);
+    await p.click('[data-act="pen-adj"][data-k="c:nhau"]'); await p.click('.penadj [data-v="off"]'); await p.click('#layers .btn.primary'); await p.waitForFunction(() => /→/.test(document.querySelector('#app').innerText));
+    t = await chu(p); A.match(t, /4 tr → 2 tr/); gan((await nha(p)).f, 2 * M); await p.click('[data-act="back"]'); A.match(await chu(p), /Đã chỉnh 1 hạng mục, mức gốc 4 tr/);
     const luu = await p.run(() => S.settings.forecast.pen.adj); A.deepEqual(Object.keys(luu), ['c:nhau']); A.deepEqual(p.errs, []);
   },
 };

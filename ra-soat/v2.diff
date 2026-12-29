@@ -1,0 +1,45 @@
+diff --git a/src/giao-dien.js b/src/giao-dien.js
+index 661756f..9c40a2d 100644
+--- a/src/giao-dien.js
++++ b/src/giao-dien.js
+@@ -2588 +2588 @@ function subPenSpend(){
+-  box('Chi hằng tháng',(C.spend>0?penRow('pen-spend-f','🛒','Thiết yếu và Linh hoạt','Tổng anh tự nhập',mil(C.spend))+penRow('pen-split','✂️','Chia thành hai dòng để chỉnh riêng','Tổng vẫn giữ nguyên'):R.M.map(function(x){var a=C.adj[x.k],n=x.P.n;return penRow('pen-grp',x.ic,x.t,a?'Một tổng anh tự nhập, đang là '+mil(x.v):n?'Đã chỉnh '+n+' hạng mục, đang là '+mil(x.v):x.o.replace(/^./,function(q){return q.toUpperCase();}),a&&a.m==='off'?'Bỏ':mil(x.P.t),' data-k="'+x.k+'"');}).join(''))+penRow('pen-med','💊','Y tế tuổi già','Cộng thêm khi đã nghỉ',C.med?mil(C.med):'Chưa có'))+
++  box('Chi hằng tháng',(C.spend>0?penRow('pen-spend-f','🛒','Thiết yếu và Linh hoạt','Tổng anh tự nhập',mil(C.spend))+penRow('pen-split','✂️','Chia thành hai dòng để chỉnh riêng','Tổng vẫn giữ nguyên'):R.M.map(function(x){var a=C.adj[x.k],n=x.P.n;return penRow('pen-grp',x.ic,x.t,a?'Một tổng anh tự nhập, mức gốc '+mil(x.v):n?'Đã chỉnh '+n+' hạng mục, mức gốc '+mil(x.v):x.o.replace(/^./,function(q){return q.toUpperCase();}),a&&a.m==='off'?'Bỏ':mil(x.P.t),' data-k="'+x.k+'"');}).join(''))+penRow('pen-med','💊','Y tế tuổi già','Cộng thêm khi đã nghỉ',C.med?mil(C.med):'Chưa có'))+
+@@ -2597,2 +2597,2 @@ function subPenGrp(){
+- var O=penHouse(0,Object.assign({},C,{adj:A0})),ch=function(a,b,f){a=f(a);b=f(b);return a===b?b:a+' → '+b;};
+- var row=function(y){var a=C.adj[y.k],off=a&&a.m==='off';return penRow('pen-adj',y.ic,off?'<s class="muted">'+esc(y.t)+'</s>':esc(y.t),(a?'Đang là '+y.o:(g==='flex'?'Một nửa của '+mil(y.b)+', ':'')+y.w).replace(/^./,function(q){return q.toUpperCase();}),off?'Bỏ':mil(a?a.a:y.v),' data-k="'+esc(y.k)+'"');};
++ var tr=tot?[]:fcSettings().changes.filter(function(c){return c.ym<=S0&&c.before>c.after&&!(c.cat&&P.l.some(function(y){return y.id===c.cat;}))&&(!c.cat&&g==='need'||c.cat&&(catAttr(catById(c.cat)).need==='LH')===(g==='flex'));}).map(function(c){return esc(c.name)+' '+mil(c.before-c.after);}),O=penHouse(0,Object.assign({},C,{adj:A0})),ch=function(a,b,f){a=f(a);b=f(b);return a===b?b:a+' → '+b;};
++ var row=function(y){var a=C.adj[y.k],off=a&&a.m==='off';return penRow('pen-adj',y.ic,off?'<s class="muted">'+esc(y.t)+'</s>':esc(y.t),(a?'Mức gốc '+y.o:(g==='flex'?'Một nửa của '+mil(y.b)+', ':'')+y.w).replace(/^./,function(q){return q.toUpperCase();}),off?'Bỏ':mil(a?a.a:y.v),' data-k="'+esc(y.k)+'"');};
+@@ -2601 +2601 @@ function subPenGrp(){
+-  (tot?'<div class="card menu">'+penRow('pen-adj',x.ic,'Tổng cho cả nhóm','Đang là '+mil(x.v),tot.m==='off'?'Bỏ':mil(tot.a),' data-k="'+g+'"')+'</div><p class="hint keep">Đang dùng một tổng cho cả nhóm nên các hạng mục không tính riêng.'+(P.n?' Mức anh đã chỉnh cho '+P.n+' hạng mục vẫn còn, khi chuyển lại sẽ dùng tiếp.':'')+'</p><div class="btnrow"><button class="btn" data-act="pen-grp-it" data-k="'+g+'">Chỉnh từng hạng mục</button></div>'
++  (tot?'<div class="card menu">'+penRow('pen-adj',x.ic,'Tổng cho cả nhóm','Mức gốc '+mil(x.v),tot.m==='off'?'Bỏ':mil(tot.a),' data-k="'+g+'"')+'</div><p class="hint keep">Đang dùng một tổng cho cả nhóm nên các hạng mục không tính riêng.'+(P.n?' Mức anh đã chỉnh cho '+P.n+' hạng mục vẫn còn, khi chuyển lại sẽ dùng tiếp.':'')+'</p><div class="btnrow"><button class="btn" data-act="pen-grp-it" data-k="'+g+'">Chỉnh từng hạng mục</button></div>'
+@@ -2603 +2603 @@ function subPenGrp(){
+-   '<h2>Cách khác</h2><div class="card menu">'+penRow('pen-adj','✏️','Nhập một tổng cho cả nhóm','Khi không cần chỉnh từng hạng mục','',' data-k="'+g+'"')+'</div>');
++   '<h2>Cách khác</h2><div class="card menu">'+penRow('pen-adj','✏️','Nhập một tổng cho cả nhóm','Khi không cần chỉnh từng hạng mục','',' data-k="'+g+'"')+'</div>')+(tr.length?'<p class="hint keep">Mức của nhóm đã bớt sẵn các khoản khai ở Dự báo: '+tr.join(', ')+'. Hạng mục có khoản này thì đừng bớt thêm lần nữa.</p>':'')+((tot||P.n)&&fcSettings().changes.length?'<p class="hint keep">Số anh tự nhập được dùng nguyên. App không trừ thêm các khoản chi sẽ thay đổi đã khai ở Dự báo.</p>':'');
+@@ -2609 +2609 @@ function penAdjForm(k){
+- openForm({title:esc(x.t)+' khi nghỉ hưu',text:'Đang là '+esc(x.o)+(x.f?', '+esc(x.f):'')+'. Chỉ đổi từ tháng '+ymT(S0)+'.'+(x.per?' Đây là tiền để vào quỹ, không tính là tiền chi.':''),focus:false,
++ openForm({title:esc(x.t)+' khi nghỉ hưu',text:(x.u.indexOf('mỗi tháng, giá')>0&&x.sh?'Mức gốc ':'Đang là ')+esc(x.o)+(x.f?', '+esc(x.f):'')+'. Chỉ đổi từ tháng '+ymT(S0)+'.'+(x.per?' Đây là tiền để vào quỹ, không tính là tiền chi.':''),focus:false,
+@@ -3543,0 +3544 @@ function catForm(c,kind,parentId){
++  if(fcSettings().changes.some(function(x){return x.cat===c.id;})){toast('Hạng mục đang nằm trong Khoản chi sẽ thay đổi ở Dự báo. Sửa ở đó trước.',true);return false;}
+diff --git a/tests/dot8.js b/tests/dot8.js
+index e0dc933..ce678b9 100644
+--- a/tests/dot8.js
++++ b/tests/dot8.js
+@@ -37 +37 @@ module.exports = {
+-    await p.run(() => { UI.tab = 'more'; UI.sub = 'pengrp'; UI.penG = 'need'; render(); }); A.match(await chu(p), /Đang dùng một tổng cho cả nhóm/); await p.click('[data-act="pen-grp-it"]');
++    await p.run(() => { UI.tab = 'more'; UI.sub = 'pengrp'; UI.penG = 'need'; render(); }); A.match(await chu(p), /Đang dùng một tổng cho cả nhóm/); await p.click('[data-act="pen-grp-it"]'); await p.waitForFunction(() => /Ăn uống/.test(document.querySelector('#app').innerText));
+@@ -47,0 +48,9 @@ module.exports = {
++    /* khoản hết sau khi đã nghỉ: chỉ bớt từ đúng tháng đó; số tự nhập dùng nguyên, có chữ báo */
++    await p.run(() => { S.settings.forecast.changes[0].ym = '2055-01'; render(); }); await chinh(p, { 'c:dien': { m: 'off' } }); const z = await dbao(p); z.filter(r => r[0] > '2048-06').forEach(r => A.equal(r[1], r[0] < '2055-01' ? 16000 : 10000));
++    await chinh(p, { 'c:an': { m: 'num', a: 5 * M } }); (await dbao(p)).filter(r => r[0] > '2055-01').forEach(r => A.equal(r[1], 5000 + 2000 + 6000 + 2000)); await p.run(() => { UI.tab = 'more'; UI.sub = 'pengrp'; UI.penG = 'need'; render(); }); A.match(await chu(p), /được dùng nguyên/);
++  },
++  'nghỉ hưu, hạng mục: nhắc khoản sẽ thay đổi tự nhập đã bớt sẵn; hạng mục đang có khoản sẽ thay đổi thì chưa cho xóa': async k => {
++    const p = await k.open(); await nen8(p, { changes: [{ id: 'x', name: 'Học phí', before: 6 * M, after: 0, ym: '2040-01', cat: '' }, { id: 'y', name: 'Bớt nhậu', before: 4 * M, after: 1 * M, ym: '2040-01', cat: 'nhau' }] });
++    const xem = g => p.run(g => { UI.tab = 'more'; UI.sub = 'pengrp'; UI.penG = g; render(); return document.querySelector('#app').innerText; }, g);
++    A.match(await xem('need'), /đã bớt sẵn các khoản khai ở Dự báo: Học phí 6 tr/); A.doesNotMatch(await xem('flex'), /đã bớt sẵn/);
++    await p.run(() => { catForm(catById('nhau')); }); await p.click('#layers .btn.danger'); await p.waitForTimeout(200); A.ok(await p.run(() => !!catById('nhau'))); A.match(await p.evaluate(() => document.body.innerText), /Khoản chi sẽ thay đổi ở Dự báo/); A.deepEqual(p.errs, []);
+@@ -52,2 +61,2 @@ module.exports = {
+-    await p.click('[data-act="pen-adj"][data-k="c:nhau"]'); await p.click('.penadj [data-v="off"]'); await p.click('#layers .btn.primary'); await p.waitForTimeout(150);
+-    t = await chu(p); A.match(t, /4 tr → 2 tr/); gan((await nha(p)).f, 2 * M); await p.click('[data-act="back"]'); A.match(await chu(p), /Đã chỉnh 1 hạng mục, đang là 4 tr/);
++    await p.click('[data-act="pen-adj"][data-k="c:nhau"]'); await p.click('.penadj [data-v="off"]'); await p.click('#layers .btn.primary'); await p.waitForFunction(() => /→/.test(document.querySelector('#app').innerText));
++    t = await chu(p); A.match(t, /4 tr → 2 tr/); gan((await nha(p)).f, 2 * M); await p.click('[data-act="back"]'); A.match(await chu(p), /Đã chỉnh 1 hạng mục, mức gốc 4 tr/);
