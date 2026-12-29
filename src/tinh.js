@@ -410,6 +410,9 @@ function catAttr(c){
  return {need:c.need||(p&&p.need)||'LH',freq:c.freq||(p&&p.freq)||'TX',group:c.group==='vo'?'':c.group||'',forWho:c.forWho||(p&&p.forWho)||'Cả nhà'};
 }
 function txNeed(t){return t.need||catAttr(catById(t.categoryId)).need;}
+/* 2.48: nhóm luôn theo hạng mục. Khoản cũ từng bị đổi nhóm bằng tay thì giữ nguyên tới khi người dùng xem lại */
+function needOff(t){return t.type==='expense'&&!!t.need&&t.need!==catAttr(catById(t.categoryId)).need;}
+function needOld(){return liveTx().filter(needOff);}
 function txFreq(t){return t.freq||catAttr(catById(t.categoryId)).freq;}
 function txGroup(t){var g=catAttr(catById(t.categoryId)).group;return g||'khac';}
 function catByRole(role){return S.categories.filter(function(c){return c.role===role&&!c.archived;})[0]||null;}
@@ -1317,10 +1320,15 @@ function rareKinds(ps){
  if(ps.length>=4){liveTx().forEach(function(t){if(t.type!=='expense'||t.fundId||t.overFund||txNeed(t)==='NO')return;var d=bd(t);for(var i=0;i<ps.length;i++)if(d>=ps[i].from&&d<=ps[i].to){var c=t.categoryId||'none',a=by[c]||(by[c]=ps.map(function(){return 0;}));a[i]+=t.amount;if(t.amount>=RARE_MIN)big.push({t:t,c:c,i:i});return;}});
   var hits={};big=big.filter(function(x){return x.t.amount>=2*quant(by[x.c].filter(function(v,k){return k!==x.i;}),0.5);});
   big.forEach(function(x){(hits[x.c]||(hits[x.c]={}))[x.i]=1;});big.forEach(function(x){if(Object.keys(hits[x.c]).length<3)auto[x.t.id]=fcCounted(x.t)?'d':'r';});}
+ /* 2.48: dấu Không thường xuyên (của khoản, hoặc của hạng mục) cũng là lâu lâu mới có; khoản tự tắt dấu thì tính mỗi kỳ. Hạng mục đang có khoản chi sẽ thay đổi là chi đều mỗi kỳ, dấu của hạng mục không tính, để khỏi trừ hai lần */
+ var ch={};(Array.isArray(f.shifts)?f.shifts:[]).concat(fcSettings().changes).forEach(function(c){if(c.cat)ch[c.cat]=1;});
+ if(ps.length)liveTx().forEach(function(t){if(t.type!=='expense'||t.fundId||t.overFund||txNeed(t)==='NO')return;if(t.freq==='TX'){if(auto[t.id]==='r')delete auto[t.id];return;}
+  if(txFreq(t)!=='KTX'||(!t.freq&&ch[t.categoryId]))return;var d=bd(t);if(ps.some(function(p){return d>=p.from&&d<=p.to;}))auto[t.id]=fcCounted(t)?'d':'r';});
  Object.keys(auto).forEach(function(id){kind[id]=auto[id];});[['rareTx','r'],['keepTx','k'],['skipTx','x']].forEach(function(q){(Array.isArray(f[q[0]])?f[q[0]]:[]).forEach(function(id){kind[id]=q[1];});});return {auto:auto,kind:kind};
 }
 function realSpend(){
- var f=S.settings.forecast||{},cy=cycleAt(),ps=fullPrev(cy,12).slice(0,6),K=rareKinds(ps),skip={},o={ok:ps.length>=3,n:ps.length,ps:ps,kind:K.kind,auto:K.auto,rare:0,rareN:0,rareOn:!!f.rareOn,cut:0,cutN:0};if(!ps.length)return o;
+ var f=S.settings.forecast||{},cy=cycleAt(),pa=fullPrev(cy,12),ps=pa.slice(0,6),pb=pa.slice(6),K=rareKinds(ps),skip={},o={ok:ps.length>=3,n:ps.length,ps:ps,kind:K.kind,auto:K.auto,rare:0,rareN:0,rareOn:!!f.rareOn,cut:0,cutN:0,pa:pa};if(!ps.length)return o;
+ if(pb.length){var K2=rareKinds(pb);Object.keys(K2.kind).forEach(function(id){if(!(id in K.kind)){K.kind[id]=K2.kind[id];}});Object.keys(K2.auto).forEach(function(id){K.auto[id]=K2.auto[id];});} /* 2.48: khoản lâu lâu mới có chia đều tới 12 kỳ, để khoản đóng một năm một lần không bị tính gấp đôi hay sót */
  Object.keys(K.kind).forEach(function(id){if(K.kind[id]!=='k')skip[id]=1;});
  var sk2=Object.assign({},skip);liveTx().forEach(function(t){if(t.overFund)sk2[t.id]=1;}); /* phần chi vượt quỹ là khoản bất thường, không tính vào mức chi thường */
  var cs=cycleSums(ps,0,sk2),day=function(c){return clampDay(Number(c.ym.slice(0,4)),Number(c.ym.slice(5,7)),budget().payDay);},st=fcStart(cy);
@@ -1329,8 +1337,8 @@ function realSpend(){
  var mid=function(fn){return quant(o.rows.map(fn),0.5);},rd=function(v){return Math.round(v/1000)*1000;};
  var mt=mid(function(x){return x.TY;}),ml=mid(function(x){return x.LH;}),all=mid(function(x){return x.TY+x.LH;});o.base=rd(all);o.TY=mt+ml>0?rd(all*mt/(mt+ml)):0;o.LH=o.base-o.TY;
  var bd=bDater(),rt={TY:0,LH:0};liveTx().forEach(function(t){var k=t.type==='expense'&&!t.fundId&&!t.overFund&&skip[t.id]?K.kind[t.id]:'',n=k?txNeed(t):'NO';if(n==='NO')return;var d=bd(t);
-  for(var i=0;i<ps.length;i++)if(d>=ps[i].from&&d<=ps[i].to){if(k==='r'){o.rows[i].rare+=t.amount;rt[n==='TY'?'TY':'LH']+=t.amount;o.rareN++;}else{o.cut+=t.amount;o.cutN++;}return;}});
- var ra=rd(rt.TY/ps.length),rb=rd(rt.LH/ps.length);o.rare=ra+rb;if(o.rareOn){o.TY+=ra;o.LH+=rb;}return o;
+  for(var i=0;i<pa.length;i++)if(d>=pa[i].from&&d<=pa[i].to){if(k==='r'){if(o.rows[i])o.rows[i].rare+=t.amount;rt[n==='TY'?'TY':'LH']+=t.amount;o.rareN++;}else if(i<ps.length){o.cut+=t.amount;o.cutN++;}return;}});
+ var ra=rd(rt.TY/pa.length),rb=rd(rt.LH/pa.length);o.rare=ra+rb;if(o.rareOn){o.TY+=ra;o.LH+=rb;}return o;
 }
 function forecast(opt){return withHz(planLim(),function(){return forecastIn(opt);});}
 function forecastIn(opt){
