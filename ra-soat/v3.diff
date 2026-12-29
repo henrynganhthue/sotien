@@ -1,0 +1,26 @@
+diff --git a/src/giao-dien.js b/src/giao-dien.js
+index 5c419d2..56ecd16 100644
+--- a/src/giao-dien.js
++++ b/src/giao-dien.js
+@@ -1483,6 +1483,7 @@ function openCollect(){
+   fields:fs.map(function(f){return {key:'c_'+f.id,label:'Nạp '+esc(f.name)+splitWhy(p,f),type:'money',value:p.out[f.id]||0};}).concat(mv.length?[{key:'from',label:'Chuyển tiền từ',type:'select',value:from,options:S.accounts.filter(function(a){return LIQUID[a.type]&&(!a.archived||a.id===from);}).map(function(a){return [a.id,a.name];})}]:[]),saveLabel:'Nạp quỹ',
+   onSave:function save(v){var up=0,tot=0;fs.forEach(function(f){var x=v['c_'+f.id]||0;tot+=x;up+=fundUp(f,x);});if(!tot)return toast('Nhập số tiền, hoặc bấm Hủy rồi chọn Đã xem',true),false;
+    if(tot>c.amt)return toast('Tổng '+grp(tot)+' vượt số nợ vừa thu '+grp(c.amt)+'. Muốn nạp hơn thì vào màn Quỹ',true),false;
++   var src=v.from||from,out=fs.reduce(function(n,f){return n+(f.accountId&&f.accountId!==src&&accById(f.accountId)?v['c_'+f.id]||0:0);},0),has=balances()[src]||0;if(out>has)return toast(accName(src)+' chỉ còn '+sgrp(has)+', không đủ chuyển '+grp(out)+'. Chọn tài khoản khác',true),false;
+    var rc=roomCheck(up,v,save,splitFree(p,v,'c_'));if(rc!==null)return rc;
+    return addFundMoves(fs.map(function(f){return {fundId:f.id,amount:v['c_'+f.id]||0,date:todayStr(),source:'manual',note:'Từ thu nợ '+fmtDM(last.date),from:v.from||from};}),null,{key:'collectSeen',value:collectDone(cy,got)}).then(function(){toast('Đã nạp '+fmtMoney(tot)+' vào quỹ');render();scheduleAutoSync();});}});
+ }
+diff --git a/tests/dot10.js b/tests/dot10.js
+index 7e9eca6..770cf98 100644
+--- a/tests/dot10.js
++++ b/tests/dot10.js
+@@ -52,7 +52,8 @@ module.exports = {
+   },
+   'thu nợ: nhiều tài khoản nhận tiền, quỹ gắn tài khoản khác thì cho chọn chuyển từ đâu': async k => {
+     const p = await k.open(); await nen10(p, 120); await p.run(() => { const a = S.accounts.find(x => x.id === 'nh'); ['nb', 'nc'].forEach(id => S.accounts.push(Object.assign({}, a, { id, name: 'Ngân hàng ' + id, openingBalance: 0 }))); S.funds[1].accountId = 'nc'; });
+-    await thu(p, 'a', 3, { accountId: 'nb' }); await thu(p, 'b', 3, { accountId: 'nb' }); await thu(p, 'c', 5); await bam(p, 'collect-open'); await cho(p); const s = p.locator('.modal select'); A.equal(await s.inputValue(), 'nb'); await s.selectOption('nh');
++    await thu(p, 'a', 3, { accountId: 'nb' }); await thu(p, 'b', 3, { accountId: 'nb' }); await thu(p, 'c', 5); await bam(p, 'collect-open'); await cho(p); const s = p.locator('.modal select'); A.equal(await s.inputValue(), 'nb'); /* tài khoản đã chọn không đủ tiền thì không ghi */
++    await p.run(() => { S.accounts.find(x => x.id === 'nb').openingBalance = -5e6; }); await p.locator('.modal button', { hasText: 'Nạp quỹ' }).click(); await cho(p); A.equal(await p.run(() => S.fundMoves.length), 0); await p.run(() => { S.accounts.find(x => x.id === 'nb').openingBalance = 0; }); await s.selectOption('nh');
+     await p.locator('.modal button', { hasText: 'Nạp quỹ' }).click(); await cho(p); A.deepEqual(await p.run(() => S.transactions.filter(t => t.type === 'transfer' && !t.deletedAt).map(t => [t.accountId, t.toAccountId, t.amount])), [['nh', 'nc', 2 * M]]); A.equal(await top(p), null); A.deepEqual(p.errs, []);
+   }
+ };

@@ -1483,6 +1483,7 @@ function openCollect(){
   fields:fs.map(function(f){return {key:'c_'+f.id,label:'Nạp '+esc(f.name)+splitWhy(p,f),type:'money',value:p.out[f.id]||0};}).concat(mv.length?[{key:'from',label:'Chuyển tiền từ',type:'select',value:from,options:S.accounts.filter(function(a){return LIQUID[a.type]&&(!a.archived||a.id===from);}).map(function(a){return [a.id,a.name];})}]:[]),saveLabel:'Nạp quỹ',
   onSave:function save(v){var up=0,tot=0;fs.forEach(function(f){var x=v['c_'+f.id]||0;tot+=x;up+=fundUp(f,x);});if(!tot)return toast('Nhập số tiền, hoặc bấm Hủy rồi chọn Đã xem',true),false;
    if(tot>c.amt)return toast('Tổng '+grp(tot)+' vượt số nợ vừa thu '+grp(c.amt)+'. Muốn nạp hơn thì vào màn Quỹ',true),false;
+   var src=v.from||from,out=fs.reduce(function(n,f){return n+(f.accountId&&f.accountId!==src&&accById(f.accountId)?v['c_'+f.id]||0:0);},0),has=balances()[src]||0;if(out>has)return toast(accName(src)+' chỉ còn '+sgrp(has)+', không đủ chuyển '+grp(out)+'. Chọn tài khoản khác',true),false;
    var rc=roomCheck(up,v,save,splitFree(p,v,'c_'));if(rc!==null)return rc;
    return addFundMoves(fs.map(function(f){return {fundId:f.id,amount:v['c_'+f.id]||0,date:todayStr(),source:'manual',note:'Từ thu nợ '+fmtDM(last.date),from:v.from||from};}),null,{key:'collectSeen',value:collectDone(cy,got)}).then(function(){toast('Đã nạp '+fmtMoney(tot)+' vào quỹ');render();scheduleAutoSync();});}});
 }

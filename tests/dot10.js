@@ -52,7 +52,8 @@ module.exports = {
   },
   'thu nợ: nhiều tài khoản nhận tiền, quỹ gắn tài khoản khác thì cho chọn chuyển từ đâu': async k => {
     const p = await k.open(); await nen10(p, 120); await p.run(() => { const a = S.accounts.find(x => x.id === 'nh'); ['nb', 'nc'].forEach(id => S.accounts.push(Object.assign({}, a, { id, name: 'Ngân hàng ' + id, openingBalance: 0 }))); S.funds[1].accountId = 'nc'; });
-    await thu(p, 'a', 3, { accountId: 'nb' }); await thu(p, 'b', 3, { accountId: 'nb' }); await thu(p, 'c', 5); await bam(p, 'collect-open'); await cho(p); const s = p.locator('.modal select'); A.equal(await s.inputValue(), 'nb'); await s.selectOption('nh');
+    await thu(p, 'a', 3, { accountId: 'nb' }); await thu(p, 'b', 3, { accountId: 'nb' }); await thu(p, 'c', 5); await bam(p, 'collect-open'); await cho(p); const s = p.locator('.modal select'); A.equal(await s.inputValue(), 'nb'); /* tài khoản đã chọn không đủ tiền thì không ghi */
+    await p.run(() => { S.accounts.find(x => x.id === 'nb').openingBalance = -5e6; }); await p.locator('.modal button', { hasText: 'Nạp quỹ' }).click(); await cho(p); A.equal(await p.run(() => S.fundMoves.length), 0); await p.run(() => { S.accounts.find(x => x.id === 'nb').openingBalance = 0; }); await s.selectOption('nh');
     await p.locator('.modal button', { hasText: 'Nạp quỹ' }).click(); await cho(p); A.deepEqual(await p.run(() => S.transactions.filter(t => t.type === 'transfer' && !t.deletedAt).map(t => [t.accountId, t.toAccountId, t.amount])), [['nh', 'nc', 2 * M]]); A.equal(await top(p), null); A.deepEqual(p.errs, []);
   }
 };
