@@ -1,5 +1,5 @@
 diff --git a/src/tinh.js b/src/tinh.js
-index 7ee9dcf..7906230 100644
+index 7ee9dcf..e1aef8a 100644
 --- a/src/tinh.js
 +++ b/src/tinh.js
 @@ -2,3 +2,3 @@
@@ -24,7 +24,7 @@ index 7ee9dcf..7906230 100644
 +/* Khoản chi lớn c có lần nào vào n năm sau lần đã khai không. Đổi nhịp: lấy lần gần nhất trước khi nghỉ cộng nhịp mới; vẫn rơi vào trước khi nghỉ thì lấy đúng tháng đó ở lần đầu từ khi nghỉ; chưa có lần nào thì giữ lần đầu đã khai */
 +function penBigOn(c,n,N){
 + if(n<0)return false;var a=N?N.C.adj['b:'+c.id]:null,old=n===0||(c.every>0&&n%c.every===0);if(!a||penBigMon(c,n)<=N.last)return old;if(a.m==='off')return false;
-+ var e=c.every>0?a.e||c.every:0;if(!e||e===c.every)return old;var f=Math.max(0,Number(N.last.slice(0,4))-Number(c.ym.slice(0,4))-1);while(penBigMon(c,f)<=N.last)f++;
++ var e=c.every>0?a.e||c.every:0;if(!e||e===c.every)return old;var f=Math.max(0,Number(N.last.slice(0,4))-Number(penBigMon(c,0).slice(0,4))-1);while(penBigMon(c,f)<=N.last)f++;
 + var s=f>0?Math.max(f,Math.floor((f-1)/c.every)*c.every+e):0;return n>=s&&(n-s)%e===0;
 +}
 +/* Mức nạp quỹ sau khi cả nhà nghỉ: đổi theo tỷ lệ chi mỗi năm của các khoản lặp lại đã khai cho quỹ. Quỹ chưa khai khoản nào thì theo mức chỉnh riêng */
@@ -86,8 +86,8 @@ index 7ee9dcf..7906230 100644
   var bigs=fs.bigs.map(function(c,i){var d=ymDay(c.ym);return {c:c,i:i,d:d,past:d<start,s:sinkOf(c.fundId),date:'',n:0,tot:0};});
 - var bigOcc=function(x,lo,hi){var y0=Number(x.c.ym.slice(0,4)),m0=Number(x.c.ym.slice(5,7));for(var y=Math.max(y0,Number(lo.slice(0,4)));y<=Number(hi.slice(0,4));y++){if(y>y0&&(!x.c.every||(y-y0)%x.c.every))continue;var d=clampDay(y,m0,b.payDay);if(d>=lo&&d<=hi)return d;}return '';};
 + var bigOcc=function(x,lo,hi){var y0=Number(x.c.ym.slice(0,4)),m0=Number(x.c.ym.slice(5,7));for(var y=Math.max(y0,Number(lo.slice(0,4)));y<=Number(hi.slice(0,4));y++){if(!penBigOn(x.c,y-y0,PN))continue;var d=clampDay(y,m0,b.payDay);if(d>=lo&&d<=hi)return d;}return '';};
-+ /* Số tiền của lần tới hạn ngày d (ngày lương của kỳ); trả ở kỳ at muộn hơn vì phải hoãn thì theo mức lúc trả */
-+ var bigAmt=function(x,d,at){var m=penBigMon(x.c,Number(d.slice(0,4))-Number(x.c.ym.slice(0,4))),t=(at||'').slice(0,7);return penAmt(PN,'b:'+x.c.id,t>m?t:m,x.c.amount);};
++ /* Số tiền của lần tới hạn ngày d (ngày lương của kỳ); khoản lặp lại phải hoãn tới kỳ at mới trả thì theo mức lúc trả. Khoản một lần có ngày trước khi nghỉ thì không thuộc phần chỉnh, giống ở penHouse và màn Chi khi nghỉ hưu */
++ var bigAmt=function(x,d,at){var m=penBigMon(x.c,Number(d.slice(0,4))-Number(x.c.ym.slice(0,4))),t=x.c.every?(at||'').slice(0,7):'';return penAmt(PN,'b:'+x.c.id,t>m?t:m,x.c.amount);};
   var bigGr=function(k){return Math.pow(1+fs.inflPct/100,k/12);};
 @@ -1321,3 +1351,3 @@ function forecastIn(opt){
   var payBigs=function(l,g,at,ow){var o={tot:0,free:0,list:[],wait:[]},short=function(){return -(free+U-o.free)-ow>sinks.reduce(function(t,s){return t+Math.min(s.dep||0,Math.max(0,s.bal));},0);};bigs.forEach(function(x){if(x.wait&&!l.some(function(q){return q.x===x;}))l.push({x:x,d:x.wait});});l.forEach(function(q){var x=q.x;if(x.wait&&q.d!==x.wait){x.wait='';if(x.def&&!x.def.to){x.def.to=at;x.def.mg=1;}}});

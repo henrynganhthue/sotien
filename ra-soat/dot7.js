@@ -39,6 +39,7 @@ module.exports = {
     A.deepEqual(await hoi(c, 2, '2045-09'), ['2046-09', '2048-09', '2050-09']);
     A.deepEqual(await hoi(c, 10, '2045-02'), ['2050-09', '2060-09']); /* giữ nhịp thì lịch y như cũ */
     A.deepEqual(await hoi(c, 3, '2029-12'), ['2030-09', '2033-09', '2036-09']); /* chưa có lần nào trước khi nghỉ */
+    A.deepEqual(await hoi({ id: 'x', every: 5, amount: 1, ym: '2039-12', date: '2040-01-10' }, 2, '2048-01'), ['2049-01', '2051-01', '2053-01']); /* kỳ lương tháng 12, ngày cần tiền sang năm sau */
     A.deepEqual(await hoi(Object.assign({}, c, { date: '' }), 2, '2045-02'), ['2045-08', '2047-08', '2049-08']);
   },
   'nghỉ hưu: khoản chỉ một lần không bị biến thành lặp lại': async k => {
@@ -72,8 +73,14 @@ module.exports = {
     A.deepEqual(await p.run(() => [penPlan(0).first, penPlan(0).last]), ['2034-06', '2038-06']); const l0 = await lan(p, 'l'); await chinh(p, { 'b:l': { m: 'off' } }); A.deepEqual(await lan(p, 'l'), l0.filter(x => x[0] < '2038-06')); A.ok(l0.some(x => x[0] > '2034-07' && x[0] < '2038-06'));
     await mo(p, 'penspend'); A.match(await chu(p), /từ tháng 7\/2038, khi cả nhà đã nghỉ làm/);
   },
-  'nghỉ hưu: khoản đang hoãn mà đã chọn bỏ thì thôi, không treo mãi': async k => {
-    const p = await k.open(); await nen7(p, { bigs: [{ id: 'h', name: 'Đổi xe', amount: 90000 * M, ym: '2047-03', every: 0, date: '', flex: true, fundId: '' }] });
+  'nghỉ hưu: khoản một lần có ngày trước khi nghỉ thì không thuộc phần chỉnh, cả ở Dự báo, tiền cần để dành và màn chỉnh': async k => {
+    const p = await k.open(), ng = { sex: 'nam', bm: 6, w: 20 * M, mode: 's', segs: [{ f: '2010-01', t: '', w: 10 * M }] };
+    /* chồng nghỉ 6/2034, vợ nghỉ 6/2038, mua xe 3/2036 nhưng không đủ tiền nên hoãn qua cả 2038 */
+    await nen7(p, { birthY: 1974, retireAge: 60, bigs: [{ id: 'h', name: 'Đổi xe', amount: 90000 * M, ym: '2036-03', every: 0, date: '', flex: true, fundId: '' }], pen: { a: ng, b: Object.assign({}, ng, { name: 'Vợ', sex: 'nu', by: 1980, age: 58, net: 15 * M, inB: true }) } });
+    const hoi = () => p.run(() => JSON.stringify([forecast().rows.map(r => [r.cash, r.wait.length]), penHouse(0).need])); const a = await hoi(); await chinh(p, { 'b:h': { m: 'off' } }); A.equal(await hoi(), a); await mo(p, 'penspend'); A.doesNotMatch(await chu(p), /Đổi xe/);
+  },
+  'nghỉ hưu: khoản lặp lại đang hoãn mà đã chọn bỏ thì thôi, không treo mãi': async k => {
+    const p = await k.open(); await nen7(p, { bigs: [{ id: 'h', name: 'Đổi xe', amount: 90000 * M, ym: '2047-03', every: 10, date: '', flex: true, fundId: '' }] });
     const cho = () => p.run(() => forecast().rows.filter(r => r.wait.length).map(r => r.date.slice(0, 7))); const a = await cho(); A.ok(a[a.length - 1] > '2060'); await chinh(p, { 'b:h': { m: 'off' } }); const b = await cho(); A.equal(b[b.length - 1], '2048-06');
     const t = await p.run(() => { UI.tab = 'more'; UI.sub = 'forecast'; render(); return FCV.ev.filter(e => /Hoãn/.test(e.t)).map(e => e.s).join(); }); A.match(t, /đã chọn bỏ/); A.deepEqual(p.errs, []);
   },
