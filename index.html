@@ -404,7 +404,7 @@ button.hcard:active{opacity:1;transform:scale(.985)}
 /* ===== src/tinh.js ===== */
 /* SỔ TIỀN: phần tính toán. Không đụng màn hình, không tạo HTML, không gọi hàm giao diện (bài thử tests/dot6.js bắt lỗi này).
    Dùng chung phạm vi với src/giao-dien.js sau khi ghep.js ghép vào index.html; chạy riêng được trong Node (tests/tinh-node.js). */
-var APP_VERSION='2.47.0';
+var APP_VERSION='2.48.0';
 
 /* ---------- Tiện ích ---------- */
 var pad=function(n){return String(n).padStart(2,'0');};
@@ -1577,7 +1577,7 @@ function penSet(){
  return {a:a,b:b,adj:penAdjOf(p.adj),ok:a.info&&a.hist,spend:n(p.spend),med:n(p.med),end:Math.round(lim(p.end,85,65,110)),dw:lim(p.dw,0,-5,5),dp:lim(p.dp,-1,-5,3),acc:ids(p.acc),fund:ids(p.fund),i:n(f.inflPct)/100};
 }
 /* 2.47: chỉnh từng khoản chi từ tháng cả nhà đã nghỉ (sau N.last), nằm trong pen.adj, khoản gốc giữ nguyên.
-   Khóa: b:mã khoản chi lớn, r:mã khoản định kỳ của quỹ, u:mã quỹ (phần chưa biết trước), p:mã quỹ (mức nạp của quỹ chưa khai khoản nào), need, flex.
+   Khóa: b:mã khoản chi lớn, r:mã khoản định kỳ của quỹ, u:mã quỹ (phần chưa biết trước), p:mã quỹ (mức nạp của quỹ chưa khai khoản nào), need, flex (một tổng cho cả nhóm), c:mã hạng mục, l:need và l:flex (phần chưa chia của nhóm).
    m: off là bỏ, num là số khác; a: số tiền; e: mấy năm một lần (chỉ khoản chi lớn lặp lại). Khoản gốc đã xóa thì phần chỉnh không dùng tới */
 function penAdjOf(o){var z={};if(o&&typeof o==='object'&&!Array.isArray(o))Object.keys(o).forEach(function(k){var x=o[k]||{},a=Math.max(0,Number(x.a)||0),e=Math.min(50,Math.round(Math.max(0,Number(x.e)||0)));if(x.m==='off'||x.m==='num'&&!a)z[k]={m:'off',a:0,e:0};else if(x.m==='num'&&isFinite(a))z[k]={m:'num',a:a,e:e};});return z;}
 /* Mức của khoản k ở tháng ym, v là mức gốc */
@@ -1626,8 +1626,21 @@ function penPlan(k,C){
 /* Lương còn nhận ở tháng ym. sal: lương ở Ngân sách sau các lần tăng. Lương của vợ chồng chưa nằm trong ngân sách thì chỉ cộng từ lúc người đầu tiên nghỉ làm */
 function penWage(N,ym,sal,gr){var s0=budget().salary,nb=N.netB*(N.inB?s0>0?sal/s0:1:gr||1),a=N.inB?sal-nb:sal;return (ym<=N.A.stop?a:0)+(N.netB>0&&ym<=N.B.stop&&(N.inB||ym>N.first)?nb:0);}
 /* Khi cả nhà đã nghỉ: trọn Thiết yếu, nửa Linh hoạt, thêm y tế; hoặc mức tự nhập. 2.47: chưa tự nhập tổng thì chỉnh được riêng từng dòng */
-function penSpend(C,cap){var n=cap.need,f=cap.flex*0.5,t=n+f;if(C.spend>0){var q=t>0?C.spend/t:0;n=t>0?n*q:C.spend;f=t>0?f*q:0;}else{if(C.adj.need)n=C.adj.need.a;if(C.adj.flex)f=C.adj.flex.a;}return {need:n+C.med,flex:f};}
-function penCap(ym){var b=budget(),c={need:b.need,flex:b.flex};fcSettings().changes.forEach(function(x){if(x.ym<=ym)fcCut(c,x);});return c;}
+/* 2.48: Thiết yếu, Linh hoạt chỉnh tới từng hạng mục. Mức gốc của hạng mục là mức đặt ở Ngân sách, chưa đặt thì lấy số thường chi; hạng mục chi từ quỹ đã tính ở quỹ nên không có ở đây. Danh sách được giữ trên C để khỏi tính lại từng tháng */
+var PEN_S={need:1,flex:0.5};
+function penCats(C){
+ if(C.cats)return C.cats;var o={need:[],flex:[]},it=budget().items,u=usualSpend().v;
+ S.categories.forEach(function(c){if(c.kind!=='expense'||c.archived||catFund(c))return;var n=catAttr(c).need;if(n!=='NO')o[n==='TY'?'need':'flex'].push({id:c.id,v:it[c.id]||u[c.id]||0,plan:it[c.id]>0});});return C.cats=o;
+}
+/* Một nhóm sau khi nghỉ. Các hạng mục cộng lại quá mức của nhóm thì bớt đều cho vừa, còn thiếu thì là phần chưa chia. Khoản chi sẽ thay đổi (cap.by) trừ thẳng vào hạng mục của nó. v: mức khi Giữ (Linh hoạt đã lấy một nửa); số tự nhập dùng nguyên */
+function penGrp(C,g,cap){
+ var s=PEN_S[g],G=cap[g],by=cap.by||{},A=C.adj,sum=0,n=0,t=0,l=penCats(C)[g].map(function(x){var v=Math.max(0,x.v-(by[x.id]||0));sum+=v;return {k:'c:'+x.id,id:x.id,v:v,plan:x.plan};}),q=sum>G?G/sum:1;
+ l.forEach(function(x){x.b=x.v*q;x.v=x.b*s;});var lb=q<1?0:Math.max(0,G-sum);l.push({k:'l:'+g,id:'',b:lb,v:lb*s});
+ l.forEach(function(x){var a=A[x.k];if(a)n++;t+=a?a.a:x.v;});return {l:l,n:n,q:q,sum:sum,t:A[g]?A[g].a:n?t:G*s};
+}
+function penItem(C){return Object.keys(C.adj).some(function(k){return /^[cl]:/.test(k);});}
+function penSpend(C,cap){var n=cap.need,f=cap.flex*0.5,t=n+f;if(C.spend>0){var q=t>0?C.spend/t:0;n=t>0?n*q:C.spend;f=t>0?f*q:0;}else{var it=penItem(C);if(C.adj.need)n=C.adj.need.a;else if(it)n=penGrp(C,'need',cap).t;if(C.adj.flex)f=C.adj.flex.a;else if(it)f=penGrp(C,'flex',cap).t;}return {need:n+C.med,flex:f};}
+function penCap(ym){var b=budget(),c={need:b.need,flex:b.flex,by:{}};fcSettings().changes.forEach(function(x){if(x.ym<=ym)fcCut(c,x);});return c;}
 /* Khoản lặp lại ngoài Thiết yếu và Linh hoạt, tính đều mỗi tháng: khoản chi lớn, khoản định kỳ trả từ quỹ, phần chưa biết trước của quỹ. C: tính theo các mức đã chỉnh cho lúc cả nhà nghỉ */
 function penRep(C){
  var A=C?C.adj:{},t=0,v=function(k,x){return A[k]?A[k].a:x;};
@@ -1691,7 +1704,9 @@ function mainCard(){var td=todayStr(),lo=addDays(td,-180),w={};liveTx().forEach(
  var l=cards().map(function(a){var r=Number(a.card&&a.card.apr)||0;return {name:a.name,apr:r||CARD_APR_DEFAULT,est:!r,use:w[a.id]||0};}).sort(function(x,y){return y.use-x.use||y.apr-x.apr;});return l[0]||null;}
 function cardInterest(R,owe,days){var rem=owe,s=0;R.list.forEach(function(x){var u=Math.min(rem,x.debt);s+=u*x.apr;rem-=u;});s+=rem*(R.main?R.main.apr:R.avg);return Math.round(s/1200*days/30);}
 /* Trừ (cut > 0) hoặc cộng thêm (cut < 0) một khoản chi đổi mức vào ngân sách: đúng nhóm của hạng mục trước, hết mới sang nhóm kia */
-function fcCut(o,c){var cut=c.before-c.after,lh=c.cat&&catById(c.cat)&&catAttr(catById(c.cat)).need==='LH',a=lh?'flex':'need',z=lh?'need':'flex';var over=Math.max(0,cut-o[a]);o[a]=Math.max(0,o[a]-cut);o[z]=Math.max(0,o[z]-over);return o;}
+/* o.by (nếu có) nhớ mỗi hạng mục đã đổi bao nhiêu, cho phần chỉnh khi nghỉ hưu */
+function fcBy(o,c){if(o.by&&c.cat)o.by[c.cat]=(o.by[c.cat]||0)+c.before-c.after;}
+function fcCut(o,c){fcBy(o,c);var cut=c.before-c.after,lh=c.cat&&catById(c.cat)&&catAttr(catById(c.cat)).need==='LH',a=lh?'flex':'need',z=lh?'need':'flex';var over=Math.max(0,cut-o[a]);o[a]=Math.max(0,o[a]-cut);o[z]=Math.max(0,o[z]-over);return o;}
 /* 2.16: mức chi thật mỗi kỳ, tính từ tối đa 6 kỳ đã xong gần nhất, không gồm chi từ quỹ. Chưa đủ 3 kỳ thì ok = false, dự báo dùng ngân sách.
    2.19: lấy mức ở giữa (trung vị) của TỔNG từng kỳ rồi chia về Thiết yếu, Linh hoạt theo tỷ lệ hai mức ở giữa riêng; cộng hai mức riêng thường ra số cao hơn thật.
    Khoản lớn, lâu lâu mới có (RARE_MIN trở lên và từ 2 lần mức ở giữa của hạng mục đó ở các kỳ khác, gặp ở dưới 3 kỳ) không lặp lại mỗi kỳ mà gom thành số trung bình (rare), chỉ cộng vào khi bật forecast.rareOn.
@@ -1812,7 +1827,7 @@ function forecastIn(opt){
   var p=payK(k);var end=addDays(payK(k+1),-1);outE=0;outF=0;var free0=free,cash0=free+U,sh0=Math.max(0,-cash0),Uo=U;
   var pm=p.slice(0,7),ret=!!PN&&pm>PN.first,off=!!PN&&pm>PN.A.stop,rw=function(v){return PN&&PN.inB?Math.round(penWage(PN,pm,v,1)):v;};if(noPay(pm))raiseAt=''; /* 2.44: anh nghỉ làm mà lương người kia nằm trong ngân sách thì phần đó vẫn tăng. rw: phần lương còn nhận trong mức lương v */
   while(raiseAt&&raiseAt<=end){var s1=up(sal);raises.push({date:p,from:rw(sal),to:rw(s1)});sal=s1;raiseAt=nextRaise();}
-  var cap=act?{need:act.TY,flex:act.LH}:{need:b.need,flex:b.flex};chg.forEach(function(x){if(x.d>end||(act&&x.past))return;if(!x.past&&!x.date)x.date=p;fcCut(cap,x.c);});
+  var cap=act?{need:act.TY,flex:act.LH,by:{}}:{need:b.need,flex:b.flex,by:{}};chg.forEach(function(x){if(x.d>end)return;if(act&&x.past)return fcBy(cap,x.c);if(!x.past&&!x.date)x.date=p;fcCut(cap,x.c);});
   var gr=Math.pow(1+fs.inflPct/100,k/12),wg=sal,pn=0,lump=0;if(PN){if(pm>PN.last)cap=penSpend(PN.C,cap);wg=Math.round(penWage(PN,pm,sal,gr));[PN.cA,PN.cB].forEach(function(c){pn+=Math.round(penAt(c,pm));if(c&&c.lump>0&&c.start===pm)lump+=Math.round(c.lump);});}var inK=wg+pn+lump;var needK=Math.round(cap.need*gr),flexK=Math.round(cap.flex*gr);
   interestPaid=0;var loanPay=payLoans(p,end);free+=inK-needK-flexK-loanPay;net+=inK-needK-flexK-interestPaid;
   L.forEach(function(x){if(x.open&&x.bal<=0){x.open=false;loanEnd.push({name:x.a.name,id:x.a.id,date:p,pay:x.pay});}});
@@ -3262,7 +3277,7 @@ function viewReports(){
   repGroups(txns)+repEvents()+'<h2>Thu và chi tiêu năm '+cy+'</h2><div class="card" style="padding:12px 10px 6px">'+barsChart(months)+'<div class="lg"><span><i style="background:var(--inc)"></i>Thu</span><span><i style="background:var(--exp)"></i>Chi tiêu</span><span style="margin-left:auto">Bấm cột tháng để xem</span></div></div><p class="hint">Chi tiêu không gồm trả nợ vay. Vuốt sang phải để xem kỳ trước, sang trái để xem kỳ sau.</p>';
 }
 function subHeader(title,backLabel,backSub){return '<header class="top"><button class="back" data-act="back"'+(backSub?' data-sub="'+backSub+'"':'')+'>‹ '+(backLabel||({home:'Tổng quan',reports:'Báo cáo',history:'Lịch sử'}[UI.tab]||'Khác'))+'</button><span class="ov-top ttl" style="position:static;padding:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+title+'</span><span style="min-width:48px"></span></header>';}
-function renderSub(sub){return ({daycal:subDayCal,plans:subPlans,accounts:subAccounts,categories:subCategories,sync:subSync,export:subExport,pin:subPin,guide:subGuide,debts:subDebts,'debt-person':subDebtPerson,cards:subCards,card:subCard,budget:subBudget,close:subClose,funds:subFunds,fund:subFund,net:subNet,netmonths:subNetMonths,forecast:subForecast,pension:subPension,penhist:subPenHist,penspend:subPenSpend,recurring:subRecurring,debtplan:subDebtPlan,loan:subLoan,recon:subRecon,quick:subQuick,events:subEvents,event:subEvent})[sub]();}
+function renderSub(sub){return ({daycal:subDayCal,plans:subPlans,accounts:subAccounts,categories:subCategories,sync:subSync,export:subExport,pin:subPin,guide:subGuide,debts:subDebts,'debt-person':subDebtPerson,cards:subCards,card:subCard,budget:subBudget,close:subClose,funds:subFunds,fund:subFund,net:subNet,netmonths:subNetMonths,forecast:subForecast,pension:subPension,penhist:subPenHist,penspend:subPenSpend,pengrp:subPenGrp,recurring:subRecurring,debtplan:subDebtPlan,loan:subLoan,recon:subRecon,quick:subQuick,events:subEvents,event:subEvent})[sub]();}
 function personRow(p){
  var sub=[];if(p.recv>0)sub.push('Còn phải thu '+grp(p.recv));if(p.recv<0)sub.push('Thu dư '+grp(-p.recv));if(p.pay>0)sub.push('Còn phải trả '+grp(p.pay));if(p.pay<0)sub.push('Trả dư '+grp(-p.pay));if(!sub.length)sub.push('Đã tất toán');
  var amt=p.recv>0?'<span class="tx-amt inc">+'+grp(p.recv)+'</span>':p.pay>0?'<span class="tx-amt exp">−'+grp(p.pay)+'</span>':'';
@@ -3379,6 +3394,7 @@ function subGuide(){
   '<h3>5zw. Bản 2.45</h3><p><b>Trang chủ</b> chỉ mở việc gấp nhất, các việc còn lại gom vào một dòng, chạm Xem để mở. App không bảo bớt nhiều hơn số Thiết yếu còn lại, và nói rõ từ nay không chi gì thì còn thiếu bao nhiêu. <b>Thẻ tín dụng</b>: có tổng nợ và số phải trả kỳ này; mọi nơi ghi cả ngày nên trả và hạn ngân hàng. <b>Dự báo</b>: phần trả nợ vay và thẻ nằm riêng, chạm mới mở. <b>Báo cáo</b>: Còn lại đổi tên thành Chênh lệch thu chi. Màn <b>Khác</b> xếp lại nhóm; chữ xám đậm hơn, nút nhỏ to hơn; chữ giải thích dài thì chạm Xem thêm để đọc hết.</p>'+
   '<h3>5zx. Bản 2.46</h3><p>Cách dùng và các con số không có gì thay đổi. Bên trong app, phần tính toán được để riêng khỏi phần màn hình, để các lần sửa sau ít lỗi hơn.</p>'+
   '<h3>5zy. Bản 2.47</h3><p>Màn <b>Chi khi nghỉ hưu</b> (mở từ Lương hưu hoặc Dự báo) cho chỉnh từng khoản từ lúc cả nhà đã nghỉ làm: bỏ hẳn, đổi số tiền, hoặc đổi mấy năm một lần. Ví dụ bỏ mua điện thoại, bớt du lịch. App tính lại số tiền chi mỗi tháng, tiền cần để dành và Dự báo. Các khoản đang khai không bị đổi, trước lúc nghỉ vẫn chi như cũ.</p>'+
+  '<h3>5zz. Bản 2.48</h3><p>Trong màn <b>Chi khi nghỉ hưu</b>, chạm vào Thiết yếu hoặc Linh hoạt để chỉnh từng hạng mục bên trong, như ăn uống, xăng xe, cà phê: giữ, bỏ, hoặc nhập số khác. Mức ban đầu lấy ở Ngân sách, hạng mục chưa đặt mức thì lấy số thường chi. Vẫn nhập được một tổng cho cả nhóm.</p>'+
   '<h3>5zu. Bản 2.42</h3><p><b>Sao lưu và khôi phục an toàn hơn</b>: file được kiểm tra hết trước khi thay dữ liệu, hỏng chỗ nào thì dữ liệu cũ vẫn còn nguyên, và khôi phục nhầm thì bấm Hoàn tác ở màn Xuất dữ liệu. Quá 30 ngày chưa sao lưu thì Trang chủ nhắc.</p><p><b>Khoản ghi ngày sau</b> chưa tính vào số dư, quỹ và tài sản hôm nay, tới ngày mới tính. Dự báo và kế hoạch trả thẻ vẫn trừ trước.</p><p><b>Đối chiếu</b> có ô đánh dấu thẻ đang dư tiền hoặc tài khoản đang âm. <b>Mạng yếu</b>: app chờ tối đa 3 giây rồi mở bản đã lưu.</p>'+
   '<h3>5zt. Bản 2.40</h3><p><b>Lịch chi tiêu</b>: nửa trên mỗi ô luôn là Linh hoạt, nửa dưới luôn là Thiết yếu, không chi thì ghi dấu –. Mỗi mục có thanh tiến độ: vạch xanh là mức nếu chi đều, bên phải ghi đang nhanh hơn hay chậm hơn và mỗi ngày còn lại nên chi bao nhiêu. Với Thiết yếu, khoản từ 15% mức của kỳ trở lên (như học phí) để riêng khi so nhanh chậm. Cột Tuần ghi đã chi bao nhiêu phần trăm mức cả kỳ; tuần này ghi số còn lại nên chi từ giờ tới hết tuần, tuần chưa tới ghi số tiền nên chi. Chạm vào ô tuần để xem chi tiết.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
@@ -5441,7 +5457,7 @@ function penHow(k){
 }
 function penSpendHow(){
  var C=penSet(),H=penHouse(0,C);if(!H)return;var b=budget(),k=function(l,v,s,c){return penKv(l,grp(Math.round(v)),s,c);},cut=b.need+b.flex-H.cap.need-H.cap.flex;
- penModal('<h3>Cả nhà chi mỗi tháng</h3><p>Khi mọi người đã nghỉ làm, theo giá hôm nay.</p><div class="card">'+(C.spend>0?k('Thiết yếu và Linh hoạt',C.spend,'Mức anh tự nhập'):k('Thiết yếu',H.sp.need-C.med,C.adj.need?'Mức anh đã chỉnh':'Trọn mức ngân sách')+k('Linh hoạt',H.sp.flex,C.adj.flex?'Mức anh đã chỉnh':'Một nửa của '+mil(H.cap.flex)))+k('Y tế tuổi già',C.med,C.med?'':'Chưa nhập')+k('Khoản lặp lại, tính đều mỗi tháng',H.rep,'Khoản chi lớn, khoản định kỳ trả từ quỹ, phần chưa biết trước của quỹ')+k('= Cộng',H.out,'',' fsum')+'</div>'+(!C.spend&&Math.abs(cut)>=1e3?'<p class="hint">Đã tính '+mil(Math.abs(cut))+(cut>0?' giảm đi':' tăng thêm')+' theo các khoản chi sẽ thay đổi đã khai ở Dự báo.</p>':'')+(C.spend>0?'':'<p class="hint">Các khoản sẽ hết trước lúc nghỉ, như học phí của con, cần khai ở Dự báo, mục Khoản chi sẽ thay đổi, thì app mới bỏ ra.</p>')+'<button class="btn" data-act="pen-sp">Chỉnh từng khoản</button>'+(H.loan>0?'<p class="hint">Lúc bắt đầu nghỉ vẫn còn khoản vay chưa trả xong, phải trả thêm '+milT(H.loan)+'. Phần này đã tính vào Tiền cần để dành.</p>':''));
+ penModal('<h3>Cả nhà chi mỗi tháng</h3><p>Khi mọi người đã nghỉ làm, theo giá hôm nay.</p><div class="card">'+(C.spend>0?k('Thiết yếu và Linh hoạt',C.spend,'Mức anh tự nhập'):k('Thiết yếu',H.sp.need-C.med,penGrpOn(C,H.cap,'need')?'Mức anh đã chỉnh':'Trọn mức ngân sách')+k('Linh hoạt',H.sp.flex,penGrpOn(C,H.cap,'flex')?'Mức anh đã chỉnh':'Một nửa của '+mil(H.cap.flex)))+k('Y tế tuổi già',C.med,C.med?'':'Chưa nhập')+k('Khoản lặp lại, tính đều mỗi tháng',H.rep,'Khoản chi lớn, khoản định kỳ trả từ quỹ, phần chưa biết trước của quỹ')+k('= Cộng',H.out,'',' fsum')+'</div>'+(!C.spend&&Math.abs(cut)>=1e3?'<p class="hint">Đã tính '+mil(Math.abs(cut))+(cut>0?' giảm đi':' tăng thêm')+' theo các khoản chi sẽ thay đổi đã khai ở Dự báo.</p>':'')+(C.spend>0?'':'<p class="hint">Các khoản sẽ hết trước lúc nghỉ, như học phí của con, cần khai ở Dự báo, mục Khoản chi sẽ thay đổi, thì app mới bỏ ra.</p>')+'<button class="btn" data-act="pen-sp">Chỉnh từng khoản</button>'+(H.loan>0?'<p class="hint">Lúc bắt đầu nghỉ vẫn còn khoản vay chưa trả xong, phải trả thêm '+milT(H.loan)+'. Phần này đã tính vào Tiền cần để dành.</p>':''));
 }
 function penNeedHow(){
  var C=penSet(),H=penHouse(0,C);if(!H)return;var s={w:0,pa:0,pb:0,out:0},N=H.N;H.ys.forEach(function(z){['w','pa','pb','out'].forEach(function(q){s[q]+=z[q]*z.n;});});var n=H.ys.reduce(function(t,z){return t+z.n;},0),lp=(N.cA.lump/N.cA.gr||0)+(N.cB?N.cB.lump/N.cB.gr||0:0),k=function(l,v,m,c){return Math.abs(v)<5e4&&!c?'':penKv(l,(v<0?'−':'')+milT(Math.abs(v)),m,c);};
@@ -5503,9 +5519,14 @@ function penAdjRows(C,N){
   recList().forEach(function(r){if(r.fundId===f.id&&!r.paused&&r.kind==='expense'&&r.amount>0&&recFund(r))Q.push({k:'r:'+r.id,ic:'🔁',t:r.name,v:r.amount,f:f.name,o:mil(r.amount)+' '+evT(r),u:'Số tiền mỗi lần, giá hôm nay'});});
   var u=fundUnk(f);if(u)Q.push({k:'u:'+f.id,ic:'🎁',t:'Chưa biết trước',v:u,f:f.name,o:mil(u)+' mỗi tháng',u:'Số tiền mỗi tháng, giá hôm nay'});
   if(f.perCycle>0&&!(penFundBase(f,null).o>0))Q.push({k:'p:'+f.id,ic:'🫙',t:'Tiền nạp mỗi tháng',v:f.perCycle,f:f.name,o:mil(f.perCycle)+', quỹ chưa khai khoản lặp lại nào',u:'Số tiền nạp mỗi tháng',per:1});});
- cap=penCap(full);if(!(C.spend>0)){M.push({k:'need',ic:'🛒',t:'Thiết yếu',v:cap.need,o:'trọn mức ngân sách',u:'Số tiền mỗi tháng, giá hôm nay',sh:1});M.push({k:'flex',ic:'🎈',t:'Linh hoạt',v:cap.flex*0.5,o:'một nửa của '+mil(cap.flex),u:'Số tiền mỗi tháng, giá hôm nay',sh:1});}
- return {B:B,Q:Q,M:M,all:B.concat(Q,M)};
+ cap=penCap(full);var I=[],mo='Số tiền mỗi tháng, giá hôm nay';
+ if(!(C.spend>0))[['need','🛒','Thiết yếu',cap.need,'trọn mức ngân sách'],['flex','🎈','Linh hoạt',cap.flex*0.5,'một nửa của '+mil(cap.flex)]].forEach(function(z){
+  var g=z[0],P=penGrp(C,g,cap),x={k:g,ic:z[1],t:z[2],v:z[3],o:z[4],u:mo,P:P,L:[]};M.push(x);
+  P.l.forEach(function(y){if(!(y.v>=500)&&!C.adj[y.k])return;var c=y.id?catById(y.id):null;x.L.push({k:y.k,ic:c?catIcon(y.id):'🧺',t:c?(c.parentId?c.name:catPath(y.id)):'Phần chưa chia',v:y.v,b:y.b,o:mil(y.v)+(g==='flex'?', một nửa của '+mil(y.b):''),u:mo,sh:1,w:!c?'phần của nhóm chưa chia cho hạng mục nào':y.plan?'mức ở Ngân sách':'mức thường chi'});});
+  x.L.sort(function(p,q){return (p.k.charAt(0)==='l')-(q.k.charAt(0)==='l')||q.v-p.v;});if(!C.adj[g])I=I.concat(x.L);});
+ return {B:B,Q:Q,M:M,all:B.concat(Q,M,I)};
 }
+function penGrpOn(C,cap,g){return !!C.adj[g]||penGrp(C,g,cap).n>0;}
 function penAdjN(C,N){return penAdjRows(C,N).all.filter(function(x){return C.adj[x.k];}).length;}
 function penWho0(N){return N.B&&N.netB>0?'cả nhà':'anh';}
 function subPenSpend(){
@@ -5519,9 +5540,22 @@ function subPenSpend(){
   '<div class="card penk">'+penKv('Chi mỗi tháng',ch(O.out,H.out),'Khoản lâu lâu mới chi được chia đều ra từng tháng')+penKv('Tiền cần để dành',ch(O.need,H.need))+(n?Math.abs(df)>=5e4?'<div class="kv fsum"><span>'+(df>0?'Giảm được':'Tăng thêm')+'</span><b class="'+(df>0?'inc':'exp')+'">'+milT(Math.abs(df))+'</b></div>':'':'')+'</div>'+
   (n?'':'<p class="hint">Chưa chỉnh khoản nào. Chạm vào một khoản để bỏ hoặc đổi số tiền.</p>')+
   box('Khoản chi lớn',R.B.map(row).join(''))+box('Các quỹ',R.Q.map(row).join(''))+
-  box('Chi hằng tháng',(C.spend>0?penRow('pen-spend-f','🛒','Thiết yếu và Linh hoạt','Tổng anh tự nhập',mil(C.spend))+penRow('pen-split','✂️','Chia thành hai dòng để chỉnh riêng','Tổng vẫn giữ nguyên'):R.M.map(row).join(''))+penRow('pen-med','💊','Y tế tuổi già','Cộng thêm khi đã nghỉ',C.med?mil(C.med):'Chưa có'))+
+  box('Chi hằng tháng',(C.spend>0?penRow('pen-spend-f','🛒','Thiết yếu và Linh hoạt','Tổng anh tự nhập',mil(C.spend))+penRow('pen-split','✂️','Chia thành hai dòng để chỉnh riêng','Tổng vẫn giữ nguyên'):R.M.map(function(x){var a=C.adj[x.k],n=x.P.n;return penRow('pen-grp',x.ic,x.t,a?'Một tổng anh tự nhập, đang là '+mil(x.v):n?'Đã chỉnh '+n+' hạng mục, đang là '+mil(x.v):x.o.replace(/^./,function(q){return q.toUpperCase();}),a&&a.m==='off'?'Bỏ':mil(x.P.t),' data-k="'+x.k+'"');}).join(''))+penRow('pen-med','💊','Y tế tuổi già','Cộng thêm khi đã nghỉ',C.med?mil(C.med):'Chưa có'))+
   (n?'<div class="btnrow"><button class="btn" data-act="pen-reset">Trả tất cả về như cũ</button></div>':'')+
   (R.Q.length?'<p class="hint keep">Bỏ hoặc bớt khoản của một quỹ thì từ lúc đó tiền nạp vào quỹ cũng bớt theo. Tiền còn dư trong quỹ để yên.</p>':'');
+}
+/* Từng hạng mục trong Thiết yếu hoặc Linh hoạt */
+function subPenGrp(){
+ var C=penSet(),g=UI.penG==='flex'?'flex':'need',nm=g==='flex'?'Linh hoạt':'Thiết yếu',hd=subHeader(nm+' khi nghỉ hưu','Quay lại','penspend'),H=C.ok&&budget().salary>0&&!(C.spend>0)?penHouse(0,C):null;
+ if(!H)return hd+'<p class="empty">'+(C.spend>0?'Anh đang nhập một tổng cho cả Thiết yếu và Linh hoạt. Chia thành hai dòng ở màn trước rồi mới chỉnh từng hạng mục được.':'Cần khai phần Lương hưu trước.')+'</p>';
+ var N=H.N,x=penAdjRows(C,N).M.filter(function(q){return q.k===g;})[0],tot=C.adj[g],S0=ymAdd(N.last,1),A0=Object.assign({},C.adj),P=x.P;delete A0[g];Object.keys(A0).forEach(function(k){if(k==='l:'+g||P.l.some(function(y){return y.k===k;}))delete A0[k];});
+ var O=penHouse(0,Object.assign({},C,{adj:A0})),ch=function(a,b,f){a=f(a);b=f(b);return a===b?b:a+' → '+b;};
+ var row=function(y){var a=C.adj[y.k],off=a&&a.m==='off';return penRow('pen-adj',y.ic,off?'<s class="muted">'+esc(y.t)+'</s>':esc(y.t),(a?'Đang là '+y.o:(g==='flex'?'Một nửa của '+mil(y.b)+', ':'')+y.w).replace(/^./,function(q){return q.toUpperCase();}),off?'Bỏ':mil(a?a.a:y.v),' data-k="'+esc(y.k)+'"');};
+ return hd+'<p class="hint keep pensp">'+(S0<=ymNow()?'Đang áp dụng, từ tháng ':'Áp dụng từ tháng ')+ymT(S0)+'. Tiền mỗi tháng, theo giá hôm nay.'+(g==='flex'?' App tự lấy một nửa mức hiện nay; nhập số khác thì dùng đúng số đó.':'')+'</p>'+
+  '<div class="card penk">'+penKv(nm+' mỗi tháng',ch(x.v,P.t,milT))+penKv('Tiền cần để dành',ch(O.need,H.need,milT))+'</div>'+
+  (tot?'<div class="card menu">'+penRow('pen-adj',x.ic,'Tổng cho cả nhóm','Đang là '+mil(x.v),tot.m==='off'?'Bỏ':mil(tot.a),' data-k="'+g+'"')+'</div><p class="hint keep">Đang dùng một tổng cho cả nhóm nên các hạng mục không tính riêng.'+(P.n?' Mức anh đã chỉnh cho '+P.n+' hạng mục vẫn còn, khi chuyển lại sẽ dùng tiếp.':'')+'</p><div class="btnrow"><button class="btn" data-act="pen-grp-it" data-k="'+g+'">Chỉnh từng hạng mục</button></div>'
+  :(x.L.length?'<h2>Hạng mục</h2><div class="card menu">'+x.L.map(row).join('')+'</div>':'<p class="empty">Nhóm này chưa có mức nào ở Ngân sách.</p>')+(P.q<1?'<p class="hint keep">Các hạng mục cộng lại nhiều hơn mức của nhóm, nên app bớt đều từng hạng mục cho vừa.</p>':'')+
+   '<h2>Cách khác</h2><div class="card menu">'+penRow('pen-adj','✏️','Nhập một tổng cho cả nhóm','Khi không cần chỉnh từng hạng mục','',' data-k="'+g+'"')+'</div>');
 }
 function penAdjSet(k,x){var C=penSet(),o=Object.assign({},C.adj);if(x)o[k]=x;else delete o[k];return penSave({adj:o});}
 function penAdjForm(k){
@@ -6276,6 +6310,8 @@ var ACT2={
  'pen-spend':function(){penSpendHow();},
  'pen-sp':function(el){var m=el.closest('.modal');if(m)m.remove();if(UI.sub!=='penspend')UI.penSpFrom=UI.sub;UI.sub='penspend';render();window.scrollTo(0,0);},
  'pen-adj':function(el){penAdjForm(el.getAttribute('data-k'));},
+ 'pen-grp':function(el){UI.penG=el.getAttribute('data-k');UI.sub='pengrp';render();window.scrollTo(0,0);},
+ 'pen-grp-it':function(el){penAdjSet(el.getAttribute('data-k'),null);},
  'pen-med':function(){penMedForm();},
  'pen-split':function(){penSplit();},
  'pen-reset':function(){confirmBox('Trả tất cả về như cũ?','Bỏ hết các mức đã chỉnh cho lúc nghỉ hưu. Y tế tuổi già và các khoản đang khai vẫn giữ nguyên.','Trả về như cũ').then(function(y){if(y)penSave({adj:null});});},
