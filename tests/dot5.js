@@ -21,6 +21,8 @@ module.exports = {
     const p = await thieu(k); /* có 6, thẻ 17, vay 4 (quá hạn 05/12 và kỳ 05/01): thiếu 15 */ const a = (await khung(p))[0]; A.match(a, /không chi gì thì vẫn thiếu 15 tr/); A.match(a, /không quỹ nào có phần thừa/i);
     await p.run(() => { S.funds.push({ id: 'kc', name: 'Quỹ khẩn cấp', kind: 'emergency', target: 0, sortOrder: 0, archived: false, accountId: null }); S.fundMoves.push({ id: 'm1', fundId: 'kc', amount: 3e6, date: '2026-12-01', source: 'manual', note: '', createdAt: '2026-12-01T00:00:00.000Z', deletedAt: null }); }); await tien(p, 9);
     const b = (await khung(p))[0]; A.match(b, /quỹ khẩn cấp \(đang có 3 tr, lấy hết vẫn thiếu 12 tr\)/);
+    await tien(p, 20.96); A.match((await khung(p))[0], /đang có 3 tr, lấy hết vẫn thiếu một ít\)/);
+    await p.run(() => { S.funds.push({ id: 'du', name: 'Quỹ dư', kind: 'sinking', target: 1, sortOrder: 1, archived: false, accountId: null }); const g = fundNeeds; fundNeeds = f => f.id === 'du' ? { extra: Math.round(payGap().rest) - 40000 } : g(f); }); const c = (await khung(p))[0]; A.match(c, /Quỹ dư đang thừa 3 tr, có thể rút phần này trước\. Rút hết vẫn thiếu một ít, dưới 100\.000 đ/); A.doesNotMatch(c, /khẩn cấp/);
   },
   'cảnh báo thiếu tiền: không chi gì thì vừa đủ thì không báo còn thiếu': async k => {
     const p = await thieu(k); await tien(p, 21.05); const a = (await khung(p))[0]; A.match(a, /gần như không chi gì thì mới vừa đủ/); A.doesNotMatch(a, /vẫn thiếu/);

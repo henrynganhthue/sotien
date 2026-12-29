@@ -3050,7 +3050,7 @@ function homePayGap(){
  var hot=dueAlerts().filter(function(x){return x.s.daysLeft<0;}),need=g.max<1e5?Math.max(0,g.rest):0,left=need,use=[];
  l.forEach(function(q){if(!use.length||left>=1e5){use.push(q);left=Math.max(0,left-q.x);}});
  var tip=use.length?' '+use.map(function(q){return esc(q.f.name)+' đang thừa '+dnTr(q.x);}).join(', ')+(need>=1e5?', có thể rút phần này trước.':', cũng có thể rút phần này để bù.'):'';
- if(left>=1e5)tip+=E>=1e5?(use.length?' Vẫn':' Giảm chi rồi vẫn')+' thiếu thì dùng quỹ khẩn cấp (đang có '+mil(E)+(left-E>=1e5?', lấy hết vẫn thiếu '+upTr(left-E):'')+'), và nạp bù ở kỳ lương sau.':use.length?' Vẫn còn thiếu '+upTr(left)+'.':' Hiện không quỹ nào có phần thừa để rút.';
+ if(left>=1e5)tip+=E>=1e5?(use.length?' Vẫn':' Giảm chi rồi vẫn')+' thiếu thì dùng quỹ khẩn cấp (đang có '+mil(E)+(left-E>=1?', lấy hết vẫn thiếu '+(left-E>=1e5?upTr(left-E):'một ít'):'')+'), và nạp bù ở kỳ lương sau.':use.length?' Vẫn còn thiếu '+upTr(left)+'.':' Hiện không quỹ nào có phần thừa để rút.';else if(need>=1e5&&left>=1)tip+=' Rút hết vẫn thiếu một ít, dưới 100.000 đ.';
  return '<div class="notice col red"><b>'+(g.cash?'Không đủ tiền tới ngày lương '+d:'Không đủ tiền trả nợ')+', thiếu '+upTr(g.short)+'</b><span>'+(g.cash?(g.fl?'Tính cả phần thường quẹt thẻ, chi':'Chi')+' hết ngân sách thì hết tiền trước ngày lương. '+(g.later>=1e5?'Kỳ sau còn thiếu thêm '+upTr(g.later)+' tiền thẻ. ':''):'')+lim+tip+(hot.length?' Có tiền thì trả đủ mức tối thiểu của các thẻ, rồi ưu tiên '+hot.map(function(x){return theNm(x.a)+' đang quá hạn '+mil(x.s.left);}).join(', ')+'.':'')+'</span>'+go+'</div>';
 }
 /* 2.45: Trang chủ chỉ mở một cảnh báo chính, các việc còn lại gom vào một dòng. Mỗi việc: p thứ tự (nhỏ là gấp hơn), n tên ngắn, h khung đầy đủ */
