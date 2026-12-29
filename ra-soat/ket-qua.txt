@@ -1,0 +1,18 @@
+số câu lệnh 947 947 trùng khít false
+ngoài mã trùng true
+tên trùng true có khai báo đôi []
+biến ngoài trùng true
+số lần dùng mỗi tên trùng true
+chú thích mất 0 thêm [
+  '===== src/tinh.js =====',
+  'SỔ TIỀN: phần tính toán. Không đụng màn hình, khôn',
+  '===== src/logo.js =====',
+  'SỔ TIỀN: hình logo ngân hàng, ví',
+  '===== src/giao-dien.js =====',
+  'SỔ TIỀN: phần giao diện, lưu dữ liệu, đồng bộ',
+  'ghep.js thay bằng nội dung Code.gs'
+]
+
+Bản đem so: 2.45.0 (main) với bản ghép 2.46.0. Trước khi đổi số bản và thêm ghi chú 2.46, tập câu lệnh TRÙNG KHÍT 947/947; nay chỉ còn hai câu khác là APP_VERSION và màn Hướng dẫn.
+chup.js: 3 bộ số giả x 3 ngày (28/12/2026, 28/02/2027 23:59:30, 29/02/2028) x 3 lượt (tính, sửa dữ liệu rồi tính lại, sau khi bộ nhớ tạm tự xóa): 1.710 mục (HTML mọi màn và kết quả các hàm tính), 28,2 triệu chữ, khác 0.
+Toàn bộ 157 bài thử đúng.

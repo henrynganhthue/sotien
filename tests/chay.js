@@ -6,7 +6,7 @@ const fs = require('fs'), path = require('path'), { start } = require('./khung')
     for (const [ten, fn] of Object.entries(require('./' + f))) {
       if (loc && !(f + ' ' + ten).includes(loc)) continue;
       if (so++ % pn !== pi - 1) continue;
-      k.st.mode = 'ok'; k.st.body = null;
+      k.st.mode = 'ok'; k.st.body = k.st.thay = k.st.hong = null;
       try { await Promise.race([fn(k), new Promise((_, r) => setTimeout(() => r(new Error('quá 60 giây')), 60000).unref())]); ok++; console.log('  đúng  ' + ten); }
       catch (e) { bad.push(ten); console.log('  SAI   ' + ten + '\n        ' + String(e.message).split('\n').slice(0, 3).join(' | ')); }
       for (const c of k.browser.contexts()) await c.close();

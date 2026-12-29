@@ -6,7 +6,7 @@ const TYPES = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript', '.
 /* Mở lối gọi hàm bên trong app cho bài thử (chỉ có trong bản do máy chủ thử phát ra) */
 const page = () => fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace('function metrics(){', 'window.__e=function(s){return eval(s)};function metrics(){');
 async function start() {
-  const st = { mode: 'ok', body: null, gs: null, chan: null };
+  const st = { mode: 'ok', body: null, gs: null, chan: null, thay: null, hong: null };
   const srv = http.createServer((q, r) => {
     const u = q.url.split('?')[0], f = u === '/' ? 'index.html' : u.slice(1), app = f === 'index.html';
     if (u === '/exec') { let b = ''; q.setEncoding('utf8'); q.on('data', x => b += x).on('end', async () => { const o = JSON.parse(b); if (st.chan) await st.chan(o); const t = st.gs.post(o); if (st.mat && await st.mat(o)) return r.destroy(); r.writeHead(200, { 'content-type': 'application/json' }); r.end(t); }); return; }
@@ -16,9 +16,11 @@ async function start() {
     if (st.mode === 'trangla' && app) { r.writeHead(200, { 'content-type': TYPES['.html'] }); return r.end('<h1>Dang nhap wifi</h1>'); }
     if (f === 'khac/' || f === 'khac.html') { r.writeHead(200, { 'content-type': TYPES['.html'] }); return r.end('<h1>Trang khac</h1>'); }
     const p = path.join(ROOT, f);
+    if (st.hong && st.hong.test(f)) { r.writeHead(404); return r.end(''); } /* file này máy chủ chưa có */
     if (!fs.existsSync(p) || !fs.statSync(p).isFile()) { r.writeHead(404); return r.end(''); }
     r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'text/plain', 'cache-control': 'no-store' });
-    r.end(app ? (st.body ? st.body(page()) : page()) : fs.readFileSync(p));
+    const moi = app ? (st.body ? st.body(page()) : page()) : fs.readFileSync(p); /* thay: phát bản khác của index.html, sw.js để thử lúc lên bản mới */
+    r.end(st.thay && /^(index\.html|sw\.js)$/.test(f) ? st.thay(f, String(moi)) : moi);
   });
   await new Promise(k => srv.listen(0, k));
   const browser = await chromium.launch(), url = 'http://localhost:' + srv.address().port + '/';
@@ -33,6 +35,7 @@ async function start() {
       await p.run(nen);
       return p;
     },
+    ngatMang() { srv.closeAllConnections(); }, /* cắt các kết nối đang treo, như khi mạng rớt hẳn */
     async stop() { await browser.close(); srv.closeAllConnections(); srv.close(); }
   };
 }
