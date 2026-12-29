@@ -55,7 +55,7 @@ module.exports = {
     /* trang mới bị cắt mất đoạn cuối */
     k.st.mode = 'ok'; k.st.thay = (f, t) => f === 'index.html' ? t.slice(0, t.length >> 1) : t; k.st.hong = /icon-512/; await p.goto(k.url); A.equal(await ban(p), '1.0.0'); await matMang('1.0.0');
     /* trang đã đủ nhưng một hình chưa tải được: vẫn mở trọn bản mới, bộ lưu cũ chưa bị xóa */
-    k.st.thay = null; await p.goto(k.url); const moi = await ban(p); A.notEqual(moi, '1.0.0'); await p.waitForTimeout(400); A.ok((await p.evaluate(() => caches.keys())).includes('sotien-1.0.0')); await matMang(moi);
+    k.st.thay = null; await p.goto(k.url); const moi = await ban(p); A.notEqual(moi, '1.0.0'); await p.waitForTimeout(400); A.deepEqual((await p.evaluate(() => caches.keys())).filter(x => /^sotien/.test(x)), ['sotien-1.0.0'], 'phần tải dở phải được dọn'); await matMang(moi);
     /* lúc này app mới chạy cùng bộ giữ trang cũ: mất mạng vẫn ghi, đóng mở lại vẫn còn */
     A.ok(await p.evaluate(async v => (await (await (await caches.open('sotien-1.0.0')).match('./index.html')).text()).includes("var APP_VERSION='" + v + "'"), moi), 'bộ giữ trang cũ phải đang phục vụ trang mới');
     await p.context().setOffline(true); await p.run(() => DBX.bulkPut('transactions', [{ id: 'mat-mang', type: 'expense', amount: 45000, date: '2026-12-28', accountId: S.accounts[0].id, categoryId: S.categories.find(c => c.kind === 'expense' && c.parentId).id, note: 'ghi lúc mất mạng', createdAt: '2026-12-28T03:00:00.000Z', deletedAt: null }]));
@@ -80,5 +80,14 @@ module.exports = {
     await p.context().serviceWorkers()[0].evaluate(() => { Cache.prototype.put = () => Promise.reject(new Error('đầy')); });
     k.st.thay = (f, t) => f === 'index.html' ? t : doiBan(t, '1.0.0'); await p.goto(k.url); A.notEqual(await ban(p), '1.0.0');
     await p.context().setOffline(true); await p.goto(k.url); A.equal(await ban(p), '1.0.0'); A.deepEqual(p.errs, []);
+  },
+  'máy đầy đúng lúc cài bản mới: không chuyển, dọn phần tải dở, bản cũ còn nguyên; có chỗ trống thì chuyển': async k => {
+    const kho = async p => (await p.evaluate(() => caches.keys())).filter(x => /^sotien/.test(x)), day = "Cache.prototype.put=function(){return Promise.reject(new Error('đầy'))};";
+    k.st.thay = (f, t) => doiBan(t, '1.0.0'); const p = await k.open({ sw: true, now: null }); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(400); await p.goto(k.url);
+    const capNhat = () => p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()).then(r => new Promise(x => { const w = r.installing; if (!w) return x('không có'); w.onstatechange = () => { if (w.state === 'redundant' || w.state === 'activated') x(w.state); }; })).catch(e => 'lỗi ' + e.message));
+    k.st.thay = (f, t) => f === 'sw.js' ? day + doiBan(t, '2.0.0') : doiBan(t, '2.0.0');
+    A.notEqual(await capNhat(), 'activated'); await p.waitForTimeout(300); A.deepEqual(await kho(p), ['sotien-1.0.0']);
+    await p.context().setOffline(true); await p.goto(k.url); A.equal(await ban(p), '1.0.0'); await p.context().setOffline(false);
+    k.st.thay = (f, t) => doiBan(t, '2.0.0'); await p.goto(k.url); await capNhat(); let c; for (let i = 0; i < 25; i++) { c = await kho(p); if (String(c) === 'sotien-2.0.0') break; await p.waitForTimeout(200); } A.deepEqual(c, ['sotien-2.0.0']); A.deepEqual(p.errs, []);
   }
 };

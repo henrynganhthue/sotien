@@ -23,9 +23,13 @@ async function moApp(tai) {
   if (!luu) return Promise.race([tai.catch(loiMang), doi(CHO_LAU, loiMang)]);
   return Promise.race([tai.catch(() => luu), doi(CHO, () => luu)]);
 }
-self.addEventListener('install', e => {
-  e.waitUntil(Promise.all([taiApp(true), caches.open(CACHE).then(c => c.addAll(FILES))]).then(() => self.skipWaiting()));
-});
+/* Cài bản mới: đủ mọi file mới chuyển. Thiếu file nào thì dọn phần tải dở, bản đang dùng giữ nguyên. Bộ lưu đã có từ trước (có thể đang được dùng) thì không xóa */
+async function cai() {
+  const coSan = await caches.has(CACHE), kq = await Promise.allSettled([taiApp(true), caches.open(CACHE).then(c => c.addAll(FILES))]), loi = kq.find(x => x.status === 'rejected');
+  if (loi) { if (!coSan) await caches.delete(CACHE); throw loi.reason; }
+  return self.skipWaiting();
+}
+self.addEventListener('install', e => { e.waitUntil(cai()); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('sotien-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
