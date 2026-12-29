@@ -48,6 +48,11 @@ module.exports = {
     A.deepEqual(await lan(p, 'm'), [['2050-03', 40]]); A.deepEqual(await lan(p, 't'), [['2040-03', 80]]); const b = await nha(p); A.ok(Math.abs(a.need - b.need - 60 * M) < 1); A.equal(a.out, b.out);
     await chinh(p, { 'b:m': { m: 'off' } }); A.deepEqual(await lan(p, 'm'), []); A.ok(Math.abs(a.need - (await nha(p)).need - 100 * M) < 1);
   },
+  'nghỉ hưu: khoản đầu tháng 1 nằm trong kỳ lương tháng 12 năm trước vẫn lấy đúng mức đã chỉnh': async k => {
+    const p = await k.open(), K = (id, date, every) => ({ id, name: id, amount: 100 * M, date, ym: date.slice(0, 7), every, flex: false, fundId: '' });
+    await nen7(p, { bigs: [K('m', '2049-01-10', 0), K('l', '2045-01-10', 4)] }); await chinh(p, { 'b:m': { m: 'num', a: 50 * M }, 'b:l': { m: 'num', a: 50 * M } });
+    A.deepEqual(await lan(p, 'm'), [['2048-12', 50]]); A.deepEqual((await lan(p, 'l')).slice(0, 3), [['2044-12', 100], ['2048-12', 50], ['2052-12', 50]]);
+  },
   'nghỉ hưu: khoản của quỹ và mức nạp quỹ giảm theo, trước lúc nghỉ vẫn nạp như cũ': async k => {
     const p = await k.open(); await nen7(p); await p.run(() => { S.accounts[0].openingBalance += 9e9; });
     const lay = () => p.run(() => forecast().rows.map(r => ({ d: r.date.slice(0, 7), nap: Object.fromEntries(r.sinks.map(s => [s.id, s.want])), due: r.dues.map(d => d.r.amount), unk: r.bigs.filter(b => b.unk).map(b => Math.round(b.amt / r.gr)) })));
