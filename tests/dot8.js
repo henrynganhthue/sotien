@@ -53,6 +53,9 @@ module.exports = {
     const p = await k.open(); await nen8(p, { changes: [{ id: 'x', name: 'Học phí', before: 6 * M, after: 0, ym: '2040-01', cat: '' }, { id: 'y', name: 'Bớt nhậu', before: 4 * M, after: 1 * M, ym: '2040-01', cat: 'nhau' }] });
     const xem = g => p.run(g => { UI.tab = 'more'; UI.sub = 'pengrp'; UI.penG = g; render(); return document.querySelector('#app').innerText; }, g);
     A.match(await xem('need'), /đã bớt sẵn các khoản khai ở Dự báo: Học phí 6 tr/); A.doesNotMatch(await xem('flex'), /đã bớt sẵn/);
+    /* chỉ Bỏ thì không nói về số tự nhập; hạng mục đã xóa từ trước thì nhắc ở Thiết yếu, đúng nhóm app trừ */
+    await chinh(p, { 'c:dien': { m: 'off' }, flex: { m: 'off' } }); A.doesNotMatch(await xem('need'), /dùng nguyên/); A.doesNotMatch(await xem('flex'), /dùng nguyên/); await p.run(() => { UI.sub = 'penspend'; render(); }); A.match(await chu(p), /Bỏ cả nhóm, mức gốc/);
+    await chinh(p, {}); await p.run(() => { S.settings.forecast.changes.push({ id: 'z', name: 'Cũ', before: 2e6, after: 0, ym: '2040-01', cat: 'mat' }); }); A.match(await xem('need'), /Học phí 6 tr, Cũ 2 tr/); A.doesNotMatch(await xem('flex'), /Cũ 2 tr/);
     await p.run(() => { catForm(catById('nhau')); }); await p.click('#layers .btn.danger'); await p.waitForTimeout(200); A.ok(await p.run(() => !!catById('nhau'))); A.match(await p.evaluate(() => document.body.innerText), /Khoản chi sẽ thay đổi ở Dự báo/); A.deepEqual(p.errs, []);
   },
   'nghỉ hưu, hạng mục: chỉnh trên màn hình, chữ và số đúng, trả về được': async k => {

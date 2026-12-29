@@ -1,0 +1,21 @@
+diff --git a/src/giao-dien.js b/src/giao-dien.js
+index 9c40a2d..9212eb8 100644
+--- a/src/giao-dien.js
++++ b/src/giao-dien.js
+@@ -2588 +2588 @@ function subPenSpend(){
+-  box('Chi hằng tháng',(C.spend>0?penRow('pen-spend-f','🛒','Thiết yếu và Linh hoạt','Tổng anh tự nhập',mil(C.spend))+penRow('pen-split','✂️','Chia thành hai dòng để chỉnh riêng','Tổng vẫn giữ nguyên'):R.M.map(function(x){var a=C.adj[x.k],n=x.P.n;return penRow('pen-grp',x.ic,x.t,a?'Một tổng anh tự nhập, mức gốc '+mil(x.v):n?'Đã chỉnh '+n+' hạng mục, mức gốc '+mil(x.v):x.o.replace(/^./,function(q){return q.toUpperCase();}),a&&a.m==='off'?'Bỏ':mil(x.P.t),' data-k="'+x.k+'"');}).join(''))+penRow('pen-med','💊','Y tế tuổi già','Cộng thêm khi đã nghỉ',C.med?mil(C.med):'Chưa có'))+
++  box('Chi hằng tháng',(C.spend>0?penRow('pen-spend-f','🛒','Thiết yếu và Linh hoạt','Tổng anh tự nhập',mil(C.spend))+penRow('pen-split','✂️','Chia thành hai dòng để chỉnh riêng','Tổng vẫn giữ nguyên'):R.M.map(function(x){var a=C.adj[x.k],n=x.P.n;return penRow('pen-grp',x.ic,x.t,a?(a.m==='off'?'Bỏ cả nhóm, mức gốc ':'Một tổng anh tự nhập, mức gốc ')+mil(x.v):n?'Đã chỉnh '+n+' hạng mục, mức gốc '+mil(x.v):x.o.replace(/^./,function(q){return q.toUpperCase();}),a&&a.m==='off'?'Bỏ':mil(x.P.t),' data-k="'+x.k+'"');}).join(''))+penRow('pen-med','💊','Y tế tuổi già','Cộng thêm khi đã nghỉ',C.med?mil(C.med):'Chưa có'))+
+@@ -2597 +2597 @@ function subPenGrp(){
+- var tr=tot?[]:fcSettings().changes.filter(function(c){return c.ym<=S0&&c.before>c.after&&!(c.cat&&P.l.some(function(y){return y.id===c.cat;}))&&(!c.cat&&g==='need'||c.cat&&(catAttr(catById(c.cat)).need==='LH')===(g==='flex'));}).map(function(c){return esc(c.name)+' '+mil(c.before-c.after);}),O=penHouse(0,Object.assign({},C,{adj:A0})),ch=function(a,b,f){a=f(a);b=f(b);return a===b?b:a+' → '+b;};
++ var tr=tot?[]:fcSettings().changes.filter(function(c){return c.ym<=S0&&c.before>c.after&&!(c.cat&&P.l.some(function(y){return y.id===c.cat;}))&&(!!catById(c.cat)&&catAttr(catById(c.cat)).need==='LH')===(g==='flex');}).map(function(c){return esc(c.name)+' '+mil(c.before-c.after);}),O=penHouse(0,Object.assign({},C,{adj:A0})),ch=function(a,b,f){a=f(a);b=f(b);return a===b?b:a+' → '+b;};
+@@ -2603 +2603 @@ function subPenGrp(){
+-   '<h2>Cách khác</h2><div class="card menu">'+penRow('pen-adj','✏️','Nhập một tổng cho cả nhóm','Khi không cần chỉnh từng hạng mục','',' data-k="'+g+'"')+'</div>')+(tr.length?'<p class="hint keep">Mức của nhóm đã bớt sẵn các khoản khai ở Dự báo: '+tr.join(', ')+'. Hạng mục có khoản này thì đừng bớt thêm lần nữa.</p>':'')+((tot||P.n)&&fcSettings().changes.length?'<p class="hint keep">Số anh tự nhập được dùng nguyên. App không trừ thêm các khoản chi sẽ thay đổi đã khai ở Dự báo.</p>':'');
++   '<h2>Cách khác</h2><div class="card menu">'+penRow('pen-adj','✏️','Nhập một tổng cho cả nhóm','Khi không cần chỉnh từng hạng mục','',' data-k="'+g+'"')+'</div>')+(tr.length?'<p class="hint keep">Mức của nhóm đã bớt sẵn các khoản khai ở Dự báo: '+tr.join(', ')+'. Hạng mục có khoản này thì đừng bớt thêm lần nữa.</p>':'')+((tot&&tot.m==='num'||!tot&&P.l.some(function(y){var a=C.adj[y.k];return a&&a.m==='num';}))&&fcSettings().changes.length?'<p class="hint keep">Số anh tự nhập được dùng nguyên. App không trừ thêm các khoản chi sẽ thay đổi đã khai ở Dự báo.</p>':'');
+diff --git a/tests/dot8.js b/tests/dot8.js
+index ce678b9..78e7f6a 100644
+--- a/tests/dot8.js
++++ b/tests/dot8.js
+@@ -55,0 +56,3 @@ module.exports = {
++    /* chỉ Bỏ thì không nói về số tự nhập; hạng mục đã xóa từ trước thì nhắc ở Thiết yếu, đúng nhóm app trừ */
++    await chinh(p, { 'c:dien': { m: 'off' }, flex: { m: 'off' } }); A.doesNotMatch(await xem('need'), /dùng nguyên/); A.doesNotMatch(await xem('flex'), /dùng nguyên/); await p.run(() => { UI.sub = 'penspend'; render(); }); A.match(await chu(p), /Bỏ cả nhóm, mức gốc/);
++    await chinh(p, {}); await p.run(() => { S.settings.forecast.changes.push({ id: 'z', name: 'Cũ', before: 2e6, after: 0, ym: '2040-01', cat: 'mat' }); }); A.match(await xem('need'), /Học phí 6 tr, Cũ 2 tr/); A.doesNotMatch(await xem('flex'), /Cũ 2 tr/);
