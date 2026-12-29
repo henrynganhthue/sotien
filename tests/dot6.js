@@ -74,5 +74,11 @@ module.exports = {
     k.st.thay = ca('2.9.0', '2.10.0'); await p.goto(k.url); A.equal(await ban(p), '2.10.0');
     /* lùi hẳn về bản trước: file này cũng lùi theo */
     k.st.thay = ca('2.9.0', '2.9.0'); await doiSw(p); await toi(p, 'sotien-2.9.0'); await p.goto(k.url); A.equal(await ban(p), '2.9.0'); A.deepEqual(p.errs, []);
+  },
+  'máy đầy, không lưu được trang: vẫn mở được bản mới khi có mạng, mất mạng mở bản đã lưu': async k => {
+    k.st.thay = (f, t) => doiBan(t, '1.0.0'); const p = await k.open({ sw: true, now: null }); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(400); await p.goto(k.url);
+    await p.context().serviceWorkers()[0].evaluate(() => { Cache.prototype.put = () => Promise.reject(new Error('đầy')); });
+    k.st.thay = (f, t) => f === 'index.html' ? t : doiBan(t, '1.0.0'); await p.goto(k.url); A.notEqual(await ban(p), '1.0.0');
+    await p.context().setOffline(true); await p.goto(k.url); A.equal(await ban(p), '1.0.0'); A.deepEqual(p.errs, []);
   }
 };

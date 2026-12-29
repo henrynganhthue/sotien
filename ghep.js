@@ -13,8 +13,8 @@ function ghep() {
   const js = thay(ma, "'@@Code.gs@@'", gs);
   if (/<\/script/i.test(js)) throw new Error('Trong mã có thẻ đóng script, sẽ làm gãy trang');
   new Function(js); // sai cú pháp thì dừng ngay
-  const ban = (js.match(/^var APP_VERSION='(\d+\.\d+\.\d+)';$/m) || [])[1];
-  if (!ban) throw new Error('Không thấy APP_VERSION');
+  const ban = (js.match(/^var APP_VERSION='(\d{1,3}\.\d{1,3}\.\d{1,3})';$/m) || [])[1];
+  if (!ban) throw new Error('APP_VERSION phải có dạng 2.46.0, mỗi số dưới 1000');
   const sw = doc('sw.js');
   if (!/^const CACHE = 'sotien-[\d.]+'/m.test(sw)) throw new Error('Không thấy CACHE trong sw.js');
   return { ban, 'index.html': thay(doc('src/khung.html'), '@@MA@@', js), 'sw.js': sw.replace(/^const CACHE = 'sotien-[\d.]+'/m, "const CACHE = 'sotien-" + ban + "'") };
