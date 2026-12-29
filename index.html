@@ -4471,13 +4471,13 @@ function penRep(){var t=0;fcSettings().bigs.forEach(function(c){if(c.every>0)t+=
 /* Chạy từng tháng của cả nhà từ lúc người đầu tiên nghỉ làm, giá hôm nay. need: mức thiếu cộng dồn lớn nhất, tức là tiền cần có lúc đó */
 function penHouse(k,C){
  var N=penPlan(k,C);if(!N)return null;C=N.C;var now=ymNow(),b=budget(),rep=penRep(),i=C.i,L=loans().map(function(a){var l=a.loan||{},z=loanInfo(a);return {bal:Math.max(0,z.bal||0),r:(l.rate||0)/1200,pay:l.monthly||0};}),ones=fcSettings().bigs.filter(function(c){return !c.every;});
- var from=ymAdd(N.first,1);if(from<now)from=now;var cum=0,low=0,ys=[],by={},lp=0,okF='',okT='';
+ var from=ymAdd(N.first,1);if(from<now)from=now;var cum=0,low=0,ys=[],by={},lp=0,okF='',okT='',run='',rn=0;
  for(var m=ymAdd(now,1),d=1;m<=N.end;m=ymAdd(m,1),d++){
   var g=Math.pow(1+i,d/12),loan=0;L.forEach(function(x){if(x.bal>0&&x.pay>0){var it=x.bal*x.r,q=Math.min(x.pay,x.bal+it);x.bal-=q-it;loan+=q;}});
   if(m<from)continue;loan/=g;lp+=loan;
   var c=penCap(m);if(m>N.last)c=penSpend(C,c);var w=penWage(N,m,b.salary),pa=penAt(N.cA,m)/g,pb=penAt(N.cB,m)/g,out=c.need+c.flex+rep+loan;
   [N.cA,N.cB].forEach(function(x){if(x&&x.lump>0&&x.start===m)cum+=x.lump/g;});ones.forEach(function(x){if(x.ym===m)cum-=x.amount;});
-  cum+=w+pa+pb-out;if(cum<low)low=cum;if(m>N.last&&!okT){if(w+pa+pb>=out-5e4){if(!okF)okF=m;}else if(okF)okT=m;} /* okF: tháng đầu lương hưu đủ chi sau khi mọi người đã nghỉ; okT: tháng thiếu lại nếu có */
+  cum+=w+pa+pb-out;if(cum<low)low=cum;if(m>N.last){if(pa+pb>0&&pa+pb>=out-5e4){if(!rn++)run=m;if(!okF)okF=m;else if(okT&&rn>12){okF=run;okT='';}}else{rn=0;if(okF&&!okT)okT=m;}} /* okF: tháng đầu lương hưu đủ chi sau khi mọi người đã nghỉ; okT: tháng thiếu lại nếu có. Thiếu rồi đủ lại hơn 12 tháng liền (người thứ hai có lương hưu) thì lấy đợt sau; ngắn hơn chỉ là do lương hưu mỗi năm mới tăng một lần */
   var y=m.slice(0,4);if(!by[y]){by[y]={y:y,n:0,w:0,pa:0,pb:0,out:0};ys.push(by[y]);}var z=by[y];z.n++;z.w+=w;z.pa+=pa;z.pb+=pb;z.out+=out;}
  ys.forEach(function(z){['w','pa','pb','out'].forEach(function(q){z[q]/=z.n;});});
  var full=ymAdd(N.last,1);[N.cA,N.cB].forEach(function(c){if(c&&c.amt>0&&c.start>full)full=c.start;}); /* 2.44: chỉ chờ người thật sự có lương hưu */var gf=Math.pow(1+i,Math.max(0,ymDiff(now,full))/12),cf=penSpend(C,penCap(full));
@@ -4759,7 +4759,7 @@ function forecastIn(opt){
   var ov=Math.max(0,ty-needK)+Math.max(0,lh-flexK)-Math.max(0,bon-bonusHere);free-=ov;net-=ov;return f0-free;};
  for(var k=0;k<N;k++){
   var p=payK(k);var end=addDays(payK(k+1),-1);outE=0;outF=0;var free0=free,cash0=free+U,sh0=Math.max(0,-cash0),Uo=U;
-  var pm=p.slice(0,7),ret=!!PN&&pm>PN.first,off=!!PN&&pm>PN.A.stop,rw=function(v){return PN&&PN.inB?Math.round(penWage(PN,pm,v,1)):v;};if(PN&&(pm>PN.last||off&&!(PN.inB&&PN.netB>0)))raiseAt=''; /* 2.44: anh nghỉ làm mà lương người kia nằm trong ngân sách thì phần đó vẫn tăng. rw: phần lương còn nhận trong mức lương v */
+  var pm=p.slice(0,7),ret=!!PN&&pm>PN.first,off=!!PN&&pm>PN.A.stop,rw=function(v){return PN&&PN.inB?Math.round(penWage(PN,pm,v,1)):v;};if(PN&&(PN.inB?penWage(PN,pm,sal,1)<1:off))raiseAt=''; /* 2.44: anh nghỉ làm mà lương người kia nằm trong ngân sách thì phần đó vẫn tăng. rw: phần lương còn nhận trong mức lương v */
   while(raiseAt&&raiseAt<=end){var s1=up(sal);raises.push({date:p,from:rw(sal),to:rw(s1)});sal=s1;raiseAt=nextRaise();}
   var cap=act?{need:act.TY,flex:act.LH}:{need:b.need,flex:b.flex};chg.forEach(function(x){if(x.d>end||(act&&x.past))return;if(!x.past&&!x.date)x.date=p;fcCut(cap,x.c);});
   var gr=Math.pow(1+fs.inflPct/100,k/12),wg=sal,pn=0,lump=0;if(PN){if(pm>PN.last)cap=penSpend(PN.C,cap);wg=Math.round(penWage(PN,pm,sal,gr));[PN.cA,PN.cB].forEach(function(c){pn+=Math.round(penAt(c,pm));if(c&&c.lump>0&&c.start===pm)lump+=Math.round(c.lump);});}var inK=wg+pn+lump;var needK=Math.round(cap.need*gr),flexK=Math.round(cap.flex*gr);

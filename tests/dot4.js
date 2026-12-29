@@ -127,5 +127,20 @@ module.exports = {
     const p = await k.open(); await huu(p, nguoi({ by: 1980, age: 62, w: 40 * M, segs: [{ f: '2005-01', t: '', w: 30 * M }] }), null);
     const o = await p.run(() => { let H = penHouse(0, penSet()); S.settings.forecast.pen.spend = Math.round(H.pen * 0.9); H = penHouse(0, penSet()); return { ok: H.okFrom, het: H.okTo, full: H.full, end: H.N.end }; });
     A.equal(o.ok, o.full); A.ok(o.het && o.het > o.ok && o.het < o.end, JSON.stringify(o)); A.match(await chu(p, 'pension'), /Tới \d+\/\d{4} lại thiếu/);
+  },
+  'lương hưu: thiếu một thời gian rồi người thứ hai có lương hưu thì đủ hẳn': async k => {
+    const p = await k.open(); await huu(p, nguoi({ by: 1980, age: 62, w: 40 * M, segs: [{ f: '2005-01', t: '', w: 30 * M }] }), nguoi({ name: 'Vợ', sex: 'nu', by: 1997, age: 60, w: 40 * M, net: 0, segs: [{ f: '2020-01', t: '', w: 30 * M }] }));
+    const o = await p.run(() => { let H = penHouse(0, penSet()); const g = Math.pow(1.03, ymDiff(ymNow(), H.N.cA.start) / 12); S.settings.forecast.pen.spend = Math.round(penAt(H.N.cA, H.N.cA.start) / g * 0.93); H = penHouse(0, penSet()); return { ok: H.okFrom, het: H.okTo, sa: H.N.cA.start, sb: H.N.cB.start, last: H.N.last, end: H.N.end }; });
+    A.ok(o.sb > o.sa, JSON.stringify(o)); A.equal(o.ok, o.sb, JSON.stringify(o)); A.equal(o.het, '');
+  },
+  'lương hưu: không ai có lương hưu thì không báo đủ chi': async k => {
+    const p = await k.open(); await huu(p, nguoi({ by: 1985, bm: 12, age: 55, w: 0, segs: [{ f: '2020-01', t: '2021-12', w: 10 * M }] }), null);
+    A.equal(await p.run(() => { const b = budget(); b.need = 0; b.flex = 0; S.settings.forecast.pen.spend = 3e4; S.settings.recurring = []; S.settings.forecast.bigs = []; return penHouse(0, penSet()).okFrom; }), '');
+  },
+  'dự báo: người có lương nghỉ trước, người kia không có lương thì không còn dòng tăng lương': async k => {
+    const p = await k.open(); const r = await p.run(() => { const s = budget().salary; return s; });
+    await huu(p, nguoi({ by: 1985, bm: 12, age: 60 }), nguoi({ name: 'Vợ', sex: 'nu', by: 1985, bm: 12, age: 44, net: r, inB: true }), { raisePct: 5, raiseEvery: 1, raiseYm: '2027-07', tet: 0 });
+    const o = await p.run(() => { const F = forecast(fcOpt({ n: 120 })); return F.raises.map(x => [x.date, x.from, x.to]); });
+    A.ok(o.length > 0, 'phải có lần tăng lương trước khi nghỉ'); A.deepEqual(o.filter(x => !(x[2] > 0)), []);
   }
 };
