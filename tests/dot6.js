@@ -86,7 +86,7 @@ module.exports = {
     k.st.thay = (f, t) => doiBan(t, '1.0.0'); const p = await k.open({ sw: true, now: null }); await p.evaluate(() => navigator.serviceWorker.ready); await p.waitForTimeout(400); await p.goto(k.url);
     const capNhat = () => p.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()).then(r => new Promise(x => { const w = r.installing; if (!w) return x('không có'); w.onstatechange = () => { if (w.state === 'redundant' || w.state === 'activated') x(w.state); }; })).catch(e => 'lỗi ' + e.message));
     k.st.thay = (f, t) => f === 'sw.js' ? day + doiBan(t, '2.0.0') : doiBan(t, '2.0.0');
-    A.notEqual(await capNhat(), 'activated'); await p.waitForTimeout(300); A.deepEqual(await kho(p), ['sotien-1.0.0']);
+    A.equal(await capNhat(), 'redundant', 'bản mới phải thử cài rồi thất bại'); await p.waitForTimeout(300); A.deepEqual(await kho(p), ['sotien-1.0.0']);
     await p.context().setOffline(true); await p.goto(k.url); A.equal(await ban(p), '1.0.0'); await p.context().setOffline(false);
     k.st.thay = (f, t) => doiBan(t, '2.0.0'); await p.goto(k.url); await capNhat(); let c; for (let i = 0; i < 25; i++) { c = await kho(p); if (String(c) === 'sotien-2.0.0') break; await p.waitForTimeout(200); } A.deepEqual(c, ['sotien-2.0.0']); A.deepEqual(p.errs, []);
   }
