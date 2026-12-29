@@ -25,16 +25,30 @@ module.exports = {
   'cảnh báo thiếu tiền: không chi gì thì vừa đủ thì không báo còn thiếu': async k => {
     const p = await thieu(k); await tien(p, 21.05); const a = (await khung(p))[0]; A.match(a, /gần như không chi gì thì mới vừa đủ/); A.doesNotMatch(a, /vẫn thiếu/);
   },
+  'cảnh báo thiếu tiền: kể đủ các quỹ có phần thừa': async k => {
+    const p = await thieu(k); await tien(p, 18); await p.run(() => { fundNeeds = f => ({ extra: { q: 2e6, b: 1.5e6 }[f.id] || 0 }); S.funds.push({ id: 'b', name: 'Quỹ B', kind: 'sinking', target: 0, sortOrder: 2, archived: false, accountId: null }); });
+    const a = (await khung(p))[0]; A.match(a, /vẫn thiếu 3 tr/); A.match(a, /Quỹ thử đang thừa 2 tr, Quỹ B đang thừa 1,5 tr/); A.doesNotMatch(a, /còn thiếu/i);
+  },
+  'lời khuyên: phần giữ thêm cho Thiết yếu không tính là phần phải bớt': async k => {
+    const p = await k.open(); const r = await p.run(() => { const st = budgetStatus(); st.flexLeft = 0; st.need = st.cap.need - 1e6; const f = max => { const q = flexReal(st, { lv: 1, plan: 3e6, max }); return [q.more, q.all]; }; return [f(2.5e6), f(0.4e6), f(0)]; }); A.deepEqual(r, [[0, false], [600000, false], [1e6, true]]);
+  },
+  'không có thưởng mà hết tiền trước ngày lương thì nói cả hai chỗ thiếu': async k => {
+    const p = await k.open(); const t = await p.run(() => flexReal(budgetStatus(), { lv: 0, plan: 39e6, max: 39e6, bonus: [{ n: 'thưởng Tết', amt: 30e6, d: '2027-01-20' }], no: { lv: 2, cash: true, short: 0.91e6, later: 1e6, plan: 39e6, max: 0 } }).no); A.match(t, /hết tiền trước ngày lương, thiếu 1 tr; kỳ sau thiếu thêm 1 tr tiền thẻ/);
+  },
+  'thẻ quá hạn: màn thẻ, Dự báo và Kế hoạch trả nợ đều ghi hạn ngân hàng và trả ngay': async k => {
+    const p = await k.open(); await tien(p, 200); await the(p, 'Xanh', 5, { stmtDay: 1, dueDay: 20 }); await p.run(() => { UI.cardId = 'Xanh'; });
+    A.match(await man(p, 'more', 'card'), /Nên trả Ngay hôm nay Hạn ngân hàng 20\/12\/2026/); A.match(await man(p, 'more', 'forecast'), /nên trả ngay, hạn ngân hàng 20\/12/); A.match(await man(p, 'more', 'debtplan'), /đang bị tính lãi, hạn ngân hàng 20\/12/); A.deepEqual(p.errs, []);
+  },
   'Trang chủ: chỉ mở một cảnh báo, chạm mới thấy các việc còn lại': async k => {
     const p = await thieu(k); await p.run(() => { S.transactions.find(t => t.id === 'l6').splitDone = false; }); const a = await khung(p); A.equal(a.length, 1, a.join(' | ')); A.match(a[0], /Không đủ tiền/);
-    const d = await p.evaluate(() => document.querySelector('.nmore').innerText); A.match(d, /Còn \d+ việc/); A.match(d, /hạn trả thẻ Đỏ/); A.match(d, /chia lương/); const n = Number(d.match(/Còn (\d+)/)[1]);
+    const d = await p.evaluate(() => document.querySelector('.nmore').innerText); A.match(d, /Còn \d+ việc/); A.match(d, /thẻ Đỏ hạn 30\/12, 6 tr/); A.match(d, /chia lương/); const n = Number(d.match(/Còn (\d+)/)[1]);
     await p.click('.nmore'); const b = await p.evaluate(() => Array.from(document.querySelectorAll('#app .notice, #app .fgap')).map(x => x.innerText)); A.equal(b.length, n + 1); A.ok(b.some(x => /Lương 45/.test(x)) && b.some(x => /Đỏ/.test(x))); await p.click('.nmore'); A.equal((await khung(p)).length, 1); A.deepEqual(p.errs, []);
   },
   'Trang chủ: không có việc gì thì không hiện dòng gom': async k => {
     const p = await k.open(); await tien(p, 200); await p.run(() => { S.settings.plans = { seen: cycleAt().from }; const c = cycleAt(addDays(cycleAt().from, -1)); S.settings.closings = { [c.from]: closeSnap(c) }; S.settings.backupSnooze = '2027-02-01'; render(); }); A.deepEqual(await khung(p), []); A.equal(await p.locator('.nmore').count(), 0);
   },
   'Trang chủ: thẻ quá hạn đứng trước, chỉ sau thiếu tiền trả nợ': async k => {
-    const p = await k.open(); await tien(p, 200); await the(p, 'Xanh', 5, { stmtDay: 1, dueDay: 20 }); const a = await khung(p); A.equal(a.length, 1); A.match(a[0], /Thẻ Xanh quá hạn 8 ngày, hạn ngân hàng 20\/12/);
+    const p = await k.open(); await tien(p, 200); await the(p, 'Xanh', 5, { stmtDay: 1, dueDay: 20 }); const a = await khung(p); A.equal(a.length, 1); A.match(a[0], /Thẻ Xanh quá hạn 8 ngày, nên trả ngay, hạn ngân hàng 20\/12/);
   },
   'Trang chủ: quỹ đã bấm Đã xem thì không tính là việc, vẫn mở lại được': async k => {
     const p = await k.open(); await tien(p, 200); await p.run(() => { S.fundMoves.push({ id: 'am', fundId: 'q', amount: -5e6, date: '2026-12-01', source: 'manual', note: '', createdAt: '2026-12-01T00:00:00.000Z', deletedAt: null }); render(); });
@@ -46,7 +60,7 @@ module.exports = {
     A.match(await p.run(() => fcRead(FCV ? FCV.F : (UI.sub = 'forecast', render(), FCV.F), 0)), m); A.match(await p.run(() => cardPlan().steps.map(x => x.why).join()), m);
   },
   'ngày trả thẻ: đúng câu khi tới hạn, sát hạn và quá hạn': async k => {
-    const p = await k.open(); A.deepEqual(await p.run(() => ['2026-12-27', '2026-12-28', '2026-12-29', '2027-01-05'].map(dueTxt)), ['quá hạn 1 ngày, hạn ngân hàng 27/12', 'phải trả hôm nay, đúng hạn ngân hàng', 'nên trả hôm nay, hạn ngân hàng 29/12', 'nên trả chậm nhất 31/12, hạn ngân hàng 05/01']);
+    const p = await k.open(); A.deepEqual(await p.run(() => ['2026-12-27', '2026-12-28', '2026-12-29', '2027-01-05'].map(dueTxt)), ['quá hạn 1 ngày, nên trả ngay, hạn ngân hàng 27/12', 'phải trả hôm nay, đúng hạn ngân hàng', 'nên trả hôm nay, hạn ngân hàng 29/12', 'nên trả chậm nhất 31/12, hạn ngân hàng 05/01']);
   },
   'màn thẻ: có tổng nợ, kể cả thẻ đã ẩn, và số phải trả kỳ này': async k => {
     const p = await k.open(); await the(p, 'Xanh', 11); await the(p, 'Cũ', 2, {}, { archived: true }); await p.run(() => { S.transactions.push({ id: 'm', type: 'expense', amount: 4e6, date: '2026-12-26', accountId: 'Xanh', categoryId: null, createdAt: '2026-12-26T03:00:00.000Z', deletedAt: null }); sortTx(); });

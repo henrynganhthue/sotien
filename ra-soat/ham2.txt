@@ -1,0 +1,58 @@
+function flexReal(st,g){
+ g=g||payGap();var bl=st.flexLeft,cut=g&&g.lv?Math.min(g.plan,Math.ceil((g.plan-g.max)/1e5)*1e5):0,r={left:bl,cut:Math.max(0,cut),bud:bl,more:0,why:'',no:''};
+ if(r.cut>0){r.left=bl<0?bl:Math.max(0,bl-r.cut);var nl=Math.max(0,st.cap.need-st.need),mr=Math.min(g.plan-g.max-Math.max(0,bl),nl-g.max); /* plan có khi giữ Thiết yếu nhiều hơn phần ngân sách còn lại (spendReserve): phần giữ thêm đó không phải thứ để bớt */
+  r.more=mr>=1e5?Math.min(g.plan,nl,Math.ceil(mr/1e5)*1e5):0;r.all=r.more>0&&r.more>=nl;r.needLeft=nl;r.why=g.cash?'thiếu tiền':g.lv===1?'kỳ sau không đủ trả thẻ':'không đủ tiền trả nợ';}
+ if(g&&g.no){var z=flexReal(st,g.no),h=g.no,miss=h.cash?h.later:h.short;r.noLeft=z.left;r.no='Đã tính '+bonusText(g.bonus)+' dự kiến nhận '+fmtDM(g.bonus[0].d)+'. Nếu không có thưởng, '+(h.cash&&!g.cash?'hết tiền trước ngày lương, thiếu '+upTr(h.short)+(miss>=1e5?'; kỳ sau thiếu thêm '+upTr(miss)+' tiền thẻ':''):h.lv===2&&!h.cash?'không đủ tiền trả nợ, thiếu '+upTr(miss):'kỳ sau thiếu '+upTr(miss)+' tiền thẻ')+(z.left<r.left?(z.left>0?', nên chỉ tiêu tới '+dnTr(z.left):', nên tạm dừng các khoản linh hoạt'):'')+(z.more-r.more>=1e5?(z.left<r.left?' và':', nên')+(z.all?' chỉ chi khoản thiết yếu thật cần':' bớt '+mil(z.more)+' Thiết yếu'):'')+'.';}
+ return r;
+}
+
+function homePayGap(){
+ var g=payGap();if(!g||!g.lv)return '';var d=fmtDM(g.pay),seen=S.settings.payGapSeen||{},go='<button class="btn sm" data-act="more" data-sub="debtplan">Xem cách tính</button>';
+ if(g.lv===1&&seen.from===cycleAt().from&&g.short-(seen.short||0)<2e5)return '<button class="notice" data-act="more" data-sub="debtplan">⚠️ <span>Tiền thẻ kỳ sau còn thiếu '+upTr(g.short)+(g.max>=1e5?'. Tới '+d+' nên chi tối đa '+dnTr(g.max):'')+'</span></button>';
+ var lim=g.max>=1e5?'Muốn khỏi thiếu, từ nay tới '+d+' chi tối đa <b>'+dnTr(g.max)+'</b> thay vì '+mil(g.plan)+' còn lại trong ngân sách, kể cả quẹt thẻ.':g.rest>=1e5?'Từ nay không chi gì thì vẫn thiếu '+upTr(g.rest)+'.':'Từ nay gần như không chi gì thì mới vừa đủ.';
+ if(g.lv===1)return '<div class="notice col"><b>Đủ tiền tới ngày lương nhờ quẹt thẻ, nhưng kỳ sau thiếu '+upTr(g.short)+'</b><span>Nếu chi hết ngân sách, lương các kỳ sau không trả hết tiền thẻ. '+lim+'</span><div class="btnrow" style="margin:0">'+go+'<button class="btn sm" data-act="paygap-seen">Thu gọn</button></div></div>';
+ var e=emergencyFund(),E=e?fundBalance(e):0,l=liveFunds().filter(function(f){return !e||f.id!==e.id;}).map(function(f){var n=fundNeeds(f);return {f:f,x:n?n.extra:0};}).filter(function(q){return q.x>=1e5;}).sort(function(a,b){return b.x-a.x;});
+ /* 2.45: nói rõ lấy tiền ở quỹ nào, lấy hết quỹ đó thì còn thiếu bao nhiêu */
+ var need=g.max<1e5?Math.max(0,g.rest):0,left=need,use=[];
+ l.forEach(function(q){if(!use.length||left>=1e5){use.push(q);left=Math.max(0,left-q.x);}});
+ var tip=use.length?' '+use.map(function(q){return esc(q.f.name)+' đang thừa '+dnTr(q.x);}).join(', ')+', có thể rút phần này trước.':'';
+ if(left>=1e5)tip+=E>=1e5?(use.length?' Vẫn':' Giảm chi rồi vẫn')+' thiếu thì dùng quỹ khẩn cấp (đang có '+mil(E)+(left-E>=1e5?', lấy hết vẫn thiếu '+upTr(left-E):'')+'), và nạp bù ở kỳ lương sau.':use.length?' Vẫn còn thiếu '+upTr(left)+'.':' Hiện không quỹ nào có phần thừa để rút.';
+ return '<div class="notice col red"><b>'+(g.cash?'Không đủ tiền tới ngày lương '+d:'Không đủ tiền trả nợ')+', thiếu '+upTr(g.short)+'</b><span>'+(g.cash?(g.fl?'Tính cả phần thường quẹt thẻ, chi':'Chi')+' hết ngân sách thì hết tiền trước ngày lương. '+(g.later>=1e5?'Kỳ sau còn thiếu thêm '+upTr(g.later)+' tiền thẻ. ':''):'')+lim+tip+'</span>'+go+'</div>';
+}
+
+function homeNotes(st){
+ var l=[],add=function(p,n,h){if(h)l.push({p:p,n:n,h:h,i:l.length});},g=st&&payGap(),td=todayStr(),pend=pendingCount();
+ if(g&&g.lv)add(g.lv===2?0:3,g.cash?'thiếu tiền tới ngày lương':g.lv===2?'thiếu tiền trả nợ':'kỳ sau thiếu tiền thẻ',homePayGap());
+ dueSoon().forEach(function(x){add(x.s.due<td?.5:1,theNm(x.a)+(x.s.due<td?' quá hạn '+dayDiff(x.s.due,td)+' ngày, ':' hạn '+fmtDM(x.s.due)+', ')+mil(x.s.left),dueNote(x));});
+ if(st){add(2,'chi vượt hoặc chi nhanh',homeAlerts(st));add(5,'chốt kỳ lương',closeNotice());add(7,'kế hoạch kỳ mới',planNotice());}
+ add(4,'chia lương, thưởng',homeSplitNotice());
+ var n=fundGapVis().length;if(st&&n)add(6,n+' quỹ cần xử lý',homeFundGap());
+ add(8,'sao lưu',homeBackup());
+ add(9,'đồng bộ',pend&&S.settings.scriptUrl&&!inArt()?'<button class="notice" data-act="sync-now">⟳ '+pend+' giao dịch chưa đồng bộ lên Google Sheets. Chạm để đồng bộ.</button>':'');
+ add(10,'sự kiện đang tự gắn',homeEvAuto());
+ return l.sort(function(a,b){return a.p-b.p||a.i-b.i;});
+}
+
+function dueTxt(due){var td=todayStr(),by=payByDate(due);if(due<td)return 'quá hạn '+dayDiff(due,td)+' ngày, nên trả ngay, hạn ngân hàng '+fmtDM(due);return due===td?'phải trả hôm nay, đúng hạn ngân hàng':by===td?'nên trả hôm nay, hạn ngân hàng '+fmtDM(due):'nên trả chậm nhất '+fmtDM(by)+', hạn ngân hàng '+fmtDM(due);}
+var capS=function(t){return t.charAt(0).toUpperCase()+t.slice(1);};
+/* Hai dòng ngày trong màn một thẻ */
+function dueRows(due,cls,note){var td=todayStr(),by=payByDate(due);return '<div class="kv"><span>'+(by===td?'Nên trả':'Nên trả chậm nhất')+'</span><b'+(cls||'')+'>'+(due<td?'Ngay hôm nay':by===td?'Hôm nay':fmtD(by))+'</b></div>'+'<div class="kv"><span>Hạn ngân hàng</span><b'+(cls||'')+'>'+fmtD(due)+(note?' · '+note:'')+'</b></div>';}
+function daysText(n){return n>0?'còn '+n+' ngày':n===0?'hôm nay':'quá hạn '+(-n)+' ngày';}
+function ruleScopeLabel(r){return r.scope==='all'?'Mọi chi tiêu':(catById(r.scope)?catPath(r.scope)+(r.needsPick?' (hạng mục cũ, hãy chọn lại)':''):'(hạng mục đã xóa)');}
+
+function dueRows(due,cls,note){var td=todayStr(),by=payByDate(due);return '<div class="kv"><span>'+(by===td?'Nên trả':'Nên trả chậm nhất')+'</span><b'+(cls||'')+'>'+(due<td?'Ngay hôm nay':by===td?'Hôm nay':fmtD(by))+'</b></div>'+'<div class="kv"><span>Hạn ngân hàng</span><b'+(cls||'')+'>'+fmtD(due)+(note?' · '+note:'')+'</b></div>';}
+function daysText(n){return n>0?'còn '+n+' ngày':n===0?'hôm nay':'quá hạn '+(-n)+' ngày';}
+function ruleScopeLabel(r){return r.scope==='all'?'Mọi chi tiêu':(catById(r.scope)?catPath(r.scope)+(r.needsPick?' (hạng mục cũ, hãy chọn lại)':''):'(hạng mục đã xóa)');}
+
+function foldHints(box){UI.hOpen=UI.hOpen||{};Array.prototype.forEach.call(box.querySelectorAll('p.hint:not(.keep)'),function(p){
+ if(p.textContent.length<220||p.closest('details'))return;var n=0,at=null;
+ Array.prototype.some.call(p.childNodes,function(c){if(c.nodeType===3){var re=/[.!?] (?=\S)/g,m;while((m=re.exec(c.data)))if(n+m.index>=70){at={c:c,i:m.index+1,n:n+m.index};return true;}}n+=c.textContent.length;return false;});
+ if(!at||p.textContent.length-at.n<80)return;
+ var key=p.textContent.slice(0,60),r=document.createRange(),d=document.createElement('details'),u=document.createElement('summary'),q=document.createElement('p');
+ r.setStart(at.c,at.i);r.setEndAfter(p.lastChild);q.className='hint';q.appendChild(r.extractContents());d.className='hmore';d.open=!!UI.hOpen[key];var say=function(){u.textContent=d.open?'Thu gọn':'Xem thêm';};say();d.addEventListener('toggle',function(){UI.hOpen[key]=d.open;say();});
+ d.appendChild(u);d.appendChild(q);p.parentNode.insertBefore(d,p.nextSibling);});}
+function tabbar(){
+ var t=function(id,label,icon){return '<button class="tab'+(UI.tab===id?' on':'')+'" data-act="tab" data-tab="'+id+'">'+icon+'<span>'+label+'</span></button>';};
+ return '<nav class="tabbar">'+t('home','Tổng quan',I.home)+t('history','Lịch sử',I.list)+'<div class="fab-wrap"><button class="fab" data-act="add" aria-label="Thêm giao dịch">+</button></div>'+t('reports','Báo cáo',I.chart)+t('more','Khác',I.more)+'</nav>';
+}
+
