@@ -1463,7 +1463,7 @@ function homeDebts(){
 function homeSplitNotice(){return splitPending().map(function(t){var c=catById(t.categoryId);return '<button class="notice" data-act="split-open" data-id="'+t.id+'">💡 '+(c.role==='salary'?'Lương':'Thưởng')+' '+grp(t.amount)+' ngày '+fmtDM(t.date)+' chưa chia. Chạm để chia.</button>';}).join('');}
 /* 2.49: tiền thu nợ về giữa kỳ thì nạp thêm quỹ hay giữ lại */
 function homeCollect(c){
- if(!c)return '';var d=fmtDM(c.payday),b=function(a,t,p){return '<button class="btn sm'+(p?' primary':'')+'" data-act="'+a+'">'+t+'</button>';},h,s,go='';
+ if(!c)return '';var d=fmtDM(c.payday),b=function(a,t,p){return '<button class="btn sm'+(p?' primary':'')+'" style="white-space:nowrap" data-act="'+a+'">'+t+'</button>';},h,s,go='';
  if(c.k==='hot'){h='trả thẻ quá hạn trước';s='Đang có '+grp(c.hot)+' nợ thẻ quá hạn, bị tính lãi. Trả phần này xong rồi mới nạp quỹ.';go='<button class="btn primary sm" data-act="more" data-sub="debtplan">Mở kế hoạch trả nợ</button>';}
  else if(c.k==='can'){h='có thể nạp thêm '+grp(c.sum)+' vào quỹ';s='Đã chừa đủ tiền chi tới ngày lương '+d+', trả vay và trả hết thẻ.'+(c.p.card>=5e4?' Riêng khoản tới hạn trong kỳ phải dùng tạm '+upTr(c.p.card)+' tiền để dành trả thẻ.':'');go=b('collect-open','Nạp quỹ',1);}
  else{h='nên giữ lại, chưa nạp quỹ';s=c.lack<1e5?'Tiền đang có vừa đủ chi tới ngày lương '+d+', trả vay và trả hết thẻ.':c.cash?'Còn thiếu '+upTr(c.lack)+' để chi và trả nợ tới ngày lương '+d+'.':'Đủ tiền tới ngày lương '+d+', nhưng còn thiếu '+upTr(c.lack)+' để trả hết thẻ.';}
