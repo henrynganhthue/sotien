@@ -837,7 +837,7 @@ function emojiFor(names,n){
  names.forEach(function(nm,i){
   var s=String(nm||'').normalize('NFC').toLowerCase(),plain=stripVN(s)===s.trim(),t=' '+s.replace(/[^a-z0-9\u00c0-\u1ef9]+/g,' ').trim()+' ';
   if(t==='  ')return;
-  var m=[];EMOJIS.forEach(function(g){g[1].forEach(function(e){e[1].split(',').forEach(function(k){if(plain)k=stripVN(k);var j=t.indexOf(' '+k+' ');if(j>=0)m.push([e[0],j,j+k.length]);});});});
+  var m=[];EMOJIS.forEach(function(g){g[1].forEach(function(e){e[1].split(',').forEach(function(k){if(plain)k=stripVN(k);for(var j=t.indexOf(' '+k+' ');j>=0;j=t.indexOf(' '+k+' ',j+1))m.push([e[0],j,j+k.length]);});});});
   /* "điện" nằm trong "điện thoại", "tập" nằm trong "học tập" thì không tính */
   m.forEach(function(x){if(m.some(function(y){return y[1]<=x[1]&&y[2]>=x[2]&&y[2]-y[1]>x[2]-x[1];}))return;sc[x[0]]=Math.max(sc[x[0]],(i?1:1000)*(100-Math.min(x[1],90)));});
  });

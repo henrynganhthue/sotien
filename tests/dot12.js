@@ -9,7 +9,7 @@ module.exports = {
       return { n: l.length, khac: new Set(l).size, thieu: S.categories.filter(c => { const f = c.parentId ? catById(c.parentId) : null, x = emojiFor([c.name, f ? f.name : ''], 5); return x.length !== 5 || x.join() === md; }).map(c => c.name) }; });
     A.equal(r.n, r.khac); A.ok(r.n >= 90); A.deepEqual(r.thieu, []);
     const g = (...a) => p.run(a => emojiFor(a, 5), a);
-    A.equal((await g('Đồ chơi, vui chơi', 'Con cái'))[0], '🧸'); A.equal((await g('do choi'))[0], '🧸'); A.equal((await g('Xăng xe', 'Đi lại'))[0], '⛽'); A.ok(!(await g('Điện thoại')).includes('💡')); A.ok((await g('Điện, nước, điện thoại')).includes('💡')); A.equal((await g('Nhậu, ăn chơi nhóm'))[0], '🍺'); A.deepEqual(p.errs, []);
+    A.equal((await g('Đồ chơi, vui chơi', 'Con cái'))[0], '🧸'); A.equal((await g('do choi'))[0], '🧸'); A.equal((await g('Xăng xe', 'Đi lại'))[0], '⛽'); A.ok(!(await g('Điện thoại')).includes('💡')); for (const x of ['Điện, nước, điện thoại', 'Điện thoại, điện']) A.ok((await g(x)).includes('💡')); A.equal((await g('Nhậu, ăn chơi nhóm'))[0], '🍺'); A.deepEqual(p.errs, []);
   },
   'emoji: sửa nút ghim, chạm gợi ý, chọn trong Tất cả, Hủy thì giữ nguyên, Lưu thì đổi': async k => {
     const p = await k.open();
