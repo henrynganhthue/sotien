@@ -454,6 +454,7 @@ function subGuide(){
   '<h3>5zz. Bản 2.48</h3><p>Trong màn <b>Chi khi nghỉ hưu</b>, chạm vào Thiết yếu hoặc Linh hoạt để chỉnh từng hạng mục bên trong, như ăn uống, xăng xe, cà phê: giữ, bỏ, hoặc nhập số khác. Mức ban đầu lấy ở Ngân sách, hạng mục chưa đặt mức thì lấy số thường chi. Vẫn nhập được một tổng cho cả nhóm.</p><p>Màn ghi giao dịch không còn nút Thiết yếu, Linh hoạt: nhóm luôn theo hạng mục nên thống kê không bị lệch. Thay vào đó là nút <b>Không thường xuyên</b>, tự sáng nếu hạng mục được đặt như vậy. Dự báo không coi khoản có dấu này là chi mỗi kỳ; muốn cộng số trung bình của chúng thì bật ở <b>Mức chi thật mỗi kỳ</b>. Khoản cũ từng đổi nhóm có danh sách để xem lại trong <b>Khác, Hạng mục</b>.</p>'+
   '<h3>5zz1. Bản 2.49</h3><p><b>Thu được nợ giữa kỳ</b>: ghi Thu nợ sau khi đã chia lương thì Trang chủ cho biết có thể nạp thêm bao nhiêu vào quỹ. Bấm Nạp quỹ để xem số chia sẵn cho từng quỹ, sửa được trước khi lưu. App tính như Chia lương: chừa đủ tiền chi tới ngày lương, trả vay, trả hết thẻ, rồi mới tới quỹ. Chưa đủ thì app ghi còn thiếu bao nhiêu và khuyên giữ lại. App không tự chuyển tiền. Khoản thu khác không phải thu nợ thì chưa được nhắc.</p>'+
   '<h3>5zz2. Bản 2.49.1</h3><p><b>Nút ghi nhanh</b>: ghim tối đa 6 hạng mục, xếp hai hàng nên thấy hết, không phải kéo ngang. Ghim chưa đủ 6 thì các ô còn lại là mục hay dùng.</p>'+
+  '<h3>5zz3. Bản 2.50</h3><p><b>Biểu tượng</b>: khi sửa hạng mục hoặc nút ghi nhanh, app gợi ý sẵn 5 emoji hợp với tên, chạm là chọn. Bấm <b>Tất cả</b> để xem đủ danh sách theo nhóm. Vẫn gõ được emoji khác từ bàn phím.</p>'+
   '<h3>5zu. Bản 2.42</h3><p><b>Sao lưu và khôi phục an toàn hơn</b>: file được kiểm tra hết trước khi thay dữ liệu, hỏng chỗ nào thì dữ liệu cũ vẫn còn nguyên, và khôi phục nhầm thì bấm Hoàn tác ở màn Xuất dữ liệu. Quá 30 ngày chưa sao lưu thì Trang chủ nhắc.</p><p><b>Khoản ghi ngày sau</b> chưa tính vào số dư, quỹ và tài sản hôm nay, tới ngày mới tính. Dự báo và kế hoạch trả thẻ vẫn trừ trước.</p><p><b>Đối chiếu</b> có ô đánh dấu thẻ đang dư tiền hoặc tài khoản đang âm. <b>Mạng yếu</b>: app chờ tối đa 3 giây rồi mở bản đã lưu.</p>'+
   '<h3>5zt. Bản 2.40</h3><p><b>Lịch chi tiêu</b>: nửa trên mỗi ô luôn là Linh hoạt, nửa dưới luôn là Thiết yếu, không chi thì ghi dấu –. Mỗi mục có thanh tiến độ: vạch xanh là mức nếu chi đều, bên phải ghi đang nhanh hơn hay chậm hơn và mỗi ngày còn lại nên chi bao nhiêu. Với Thiết yếu, khoản từ 15% mức của kỳ trở lên (như học phí) để riêng khi so nhanh chậm. Cột Tuần ghi đã chi bao nhiêu phần trăm mức cả kỳ; tuần này ghi số còn lại nên chi từ giờ tới hết tuần, tuần chưa tới ghi số tiền nên chi. Chạm vào ô tuần để xem chi tiết.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
@@ -750,10 +751,11 @@ function openForm(cfg){
   if(f.type==='date')return '<label class="f">'+f.label+'</label><input name="'+f.key+'" type="date" value="'+esc(f.value||'')+'">';
   if(f.type==='textarea')return '<label class="f">'+f.label+'</label><textarea name="'+f.key+'" rows="3">'+esc(f.value||'')+'</textarea>';
   if(f.type==='pin')return '<label class="f">'+f.label+'</label><input name="'+f.key+'" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off">';
-  return '<label class="f">'+f.label+'</label><input name="'+f.key+'" type="text" value="'+esc(f.value||'')+'" placeholder="'+esc(f.placeholder||'')+'"'+(f.autofocus?' autofocus':'')+'>';
+  return '<label class="f">'+f.label+'</label><input name="'+f.key+'" type="text" value="'+esc(f.value||'')+'" placeholder="'+esc(f.placeholder||'')+'"'+(f.autofocus?' autofocus':'')+'>'+(f.type==='emoji'?'<div class="emr" data-emo="'+f.key+'"></div>':'');
  }).join('');
  el.innerHTML='<div class="modal-box"><h3>'+cfg.title+'</h3>'+(cfg.text?'<p>'+cfg.text+'</p>':'')+fields+'<div class="modal-actions">'+(cfg.onDelete?'<button class="btn danger" data-m="del">'+(cfg.deleteLabel||'Xóa')+'</button>':'')+'<span class="sp"></span><button class="btn ghost" data-m="cancel">Hủy</button><button class="btn primary" data-m="save">'+(cfg.saveLabel||'Lưu')+'</button></div></div>';
  $('#layers').appendChild(el);
+ cfg.fields.forEach(function(f){if(f.type==='emoji')emojiRow(el,f);});
  var first=el.querySelector('input[autofocus],input[type=password]');if(first&&cfg.focus!==false)setTimeout(function(){first.focus();},50);
  el.addEventListener('click',function(e){
   var b=e.target.closest('[data-m]');
@@ -765,6 +767,21 @@ function openForm(cfg){
   var vals={};cfg.fields.forEach(function(f){var i=el.querySelector('[name="'+f.key+'"]');vals[f.key]=f.type==='check'?i.checked:f.type==='money'?digits(i.value):f.type==='number'?(Number(i.value)||0):f.type==='decimal'?(parseFloat(String(i.value).replace(',','.'))||0):i.value.trim();});
   el._busy=true;Promise.resolve(cfg.onSave(vals)).then(function(r){el._busy=false;if(r!==false)el.remove();}).catch(function(err){el._busy=false;toast(err.message||String(err),true);});
  });
+}
+/* 2.50: hàng emoji gợi ý dưới ô Biểu tượng, đổi theo tên hạng mục đang nhập; f.names(el) trả về các tên để gợi ý */
+function emojiBtn(x,cur){return '<button type="button" data-em="'+x+'" class="'+(x===cur?'on':'')+'"'+(x===cur?' aria-pressed="true"':'')+'>'+x+'</button>';}
+function emojiRow(el,f){
+ var inp=el.querySelector('[name="'+f.key+'"]'),box=el.querySelector('[data-emo="'+f.key+'"]');
+ var old='',draw=function(){var cur=inp.value.trim(),h=emojiFor(f.names(el),5).map(function(x){return emojiBtn(x,cur);}).join('')+'<button type="button" class="all" data-em="">Tất cả</button>';if(h!==old)box.innerHTML=old=h;}; /* không vẽ lại khi không đổi: ô tên mất con trỏ đúng lúc chạm emoji thì nút bị thay, mất lần chạm */
+ var set=function(v){inp.value=v;draw();};
+ box.addEventListener('click',function(e){var b=e.target.closest('[data-em]');if(!b)return;var v=b.getAttribute('data-em');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();if(v)set(v);else emojiPick(inp.value.trim(),set);});
+ el.addEventListener('input',draw);el.addEventListener('change',draw);draw();
+}
+function emojiPick(cur,onPick){
+ var el=document.createElement('div');el.className='modal pull';
+ el.innerHTML='<div class="modal-box"><h3>Chọn biểu tượng</h3>'+EMOJIS.map(function(g){return '<h2 class="emh">'+g[0]+'</h2><div class="emg">'+g[1].map(function(e){return emojiBtn(e[0],cur);}).join('')+'</div>';}).join('')+'<div class="modal-actions emx"><button class="btn ghost" data-m="cancel">Hủy</button></div></div>';
+ $('#layers').appendChild(el);
+ el.addEventListener('click',function(e){var b=e.target.closest('[data-em]');if(b){el.remove();onPick(b.getAttribute('data-em'));return;}if(e.target.closest('[data-m="cancel"]')||e.target===el)el.remove();});
 }
 function confirmBox(title,text,okLabel){
  return new Promise(function(res){var el=document.createElement('div');el.className='modal';el.innerHTML='<div class="modal-box"><h3>'+title+'</h3>'+(text?'<p>'+text+'</p>':'')+'<div class="modal-actions"><button class="btn ghost" data-m="cancel">Hủy</button><button class="btn primary" data-m="ok" style="background:var(--exp);color:#fff">'+(okLabel||'Đồng ý')+'</button></div></div>';$('#layers').appendChild(el);el.addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(b){el.remove();res(b.getAttribute('data-m')==='ok');}else if(e.target===el){el.remove();res(false);}});});
@@ -1956,7 +1973,7 @@ function quickForm(x){
  var isNew=!x;x=x||{icon:'',label:'',categoryId:'',amount:0,accountId:''};
  var cats=S.categories.filter(function(c){return c.kind==='expense'&&c.parentId&&catLive(c.id);});
  var opts=cats.map(function(c){return [c.id,catPath(c.id)];});if(!isNew&&x.categoryId&&catById(x.categoryId)&&!opts.some(function(o){return o[0]===x.categoryId;}))opts.unshift([x.categoryId,catPath(x.categoryId)+(catLive(x.categoryId)?'':' (đã ẩn)')]);
- openForm({title:isNew?'Thêm nút ghi nhanh':'Sửa nút',text:'Tên trên nút lấy theo tên hạng mục.',fields:[{key:'icon',label:'Biểu tượng (emoji)',value:x.icon},{key:'categoryId',label:'Hạng mục',type:'select',value:x.categoryId,options:opts},{key:'amount',label:'Số tiền mặc định (0 = để trống)',type:'money',value:x.amount},{key:'accountId',label:'Tài khoản mặc định',type:'select',value:x.accountId||'',options:[['','(tài khoản dùng gần nhất)']].concat(S.accounts.filter(function(a){return !a.archived&&a.type!=='loan'&&a.type!=='asset'&&a.type!=='receivable';}).map(function(a){return [a.id,a.name];}))}],
+ openForm({title:isNew?'Thêm nút ghi nhanh':'Sửa nút',text:'Tên trên nút lấy theo tên hạng mục.',fields:[{key:'icon',label:'Biểu tượng: chạm để chọn, hoặc gõ emoji khác',type:'emoji',value:x.icon,names:function(el){var c=catById(el.querySelector('[name=categoryId]').value),p=c&&c.parentId?catById(c.parentId):null;return [c?c.name:'',p?p.name:''];}},{key:'categoryId',label:'Hạng mục',type:'select',value:x.categoryId,options:opts},{key:'amount',label:'Số tiền mặc định (0 = để trống)',type:'money',value:x.amount},{key:'accountId',label:'Tài khoản mặc định',type:'select',value:x.accountId||'',options:[['','(tài khoản dùng gần nhất)']].concat(S.accounts.filter(function(a){return !a.archived&&a.type!=='loan'&&a.type!=='asset'&&a.type!=='receivable';}).map(function(a){return [a.id,a.name];}))}],
   onSave:function(v){if(!v.categoryId)return toast('Chọn hạng mục',true),false;if((S.settings.quick||[]).some(function(y){return y.id!==x.id&&y.categoryId===v.categoryId;}))return toast('Hạng mục này đã có nút ghim',true),false;if((isNew||!catLive(x.categoryId))&&catLive(v.categoryId)&&livePins().length>=QUICK_MAX)return toast('Đã đủ '+QUICK_MAX+' nút ghim',true),false;var q=(S.settings.quick||[]).slice();var o={id:isNew?uid():x.id,label:quickShort((catById(v.categoryId)||{}).name),icon:v.icon,categoryId:v.categoryId,amount:v.amount,accountId:v.accountId||null};if(isNew)q.push(o);else q=q.map(function(y){return y.id===o.id?o:y;});return setSetting('quick',q).then(function(){toast('Đã lưu');render();});},
   onDelete:isNew?null:function(){var q=(S.settings.quick||[]).filter(function(y){return y.id!==x.id;});return setSetting('quick',q).then(function(){toast('Đã xóa');render();});}});
 }
@@ -3556,7 +3573,7 @@ function catForm(c,kind,parentId){
  var isNew=!c;c=c||{name:'',icon:'',kind:kind,parentId:parentId||null,archived:false};
  var parents=S.categories.filter(function(x){return x.kind===c.kind&&!x.parentId&&x.id!==c.id&&!x.archived;});
  var hasKids=!isNew&&S.categories.some(function(x){return x.parentId===c.id;});
- var fields=[{key:'name',label:'Tên',value:c.name,autofocus:true},{key:'icon',label:'Biểu tượng (emoji, để trống = theo hạng mục cha)',value:c.icon}];
+ var fields=[{key:'name',label:'Tên',value:c.name,autofocus:true},{key:'icon',label:'Biểu tượng: chạm để chọn, để trống thì theo hạng mục cha',type:'emoji',value:c.icon,names:function(el){var s=el.querySelector('[name=parentId]'),p=s&&catById(s.value);return [el.querySelector('[name=name]').value,p?p.name:''];}}];
  if(!hasKids)fields.push({key:'parentId',label:'Thuộc hạng mục cha',type:'select',value:c.parentId||'',options:[['','(là hạng mục cha)']].concat(parents.map(function(p){return [p.id,p.name];}))});
  var isExpChild=c.kind==='expense'&&(c.parentId||!isNew&&!hasKids);
  if(c.kind==='expense'){var a=catAttr(c);

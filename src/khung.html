@@ -392,6 +392,7 @@ button.hcard:active{opacity:1;transform:scale(.985)}
 .muted{color:var(--ink2);font-weight:400}
 /* 2.45: nút nhỏ cao ít nhất 40px cho dễ bấm (màn ghi giao dịch có cỡ riêng để vừa một trang) */
 #app .top .back{min-height:44px;padding-right:14px}#app .btn.sm,#app .seg button,#app .seg.mini button,#app .chip,#app .fbtn,#app .cat-chip,#app .fcest,#app .fcgs button,#app summary,#app button[data-act="per-unit"],#app button[data-act="per-step"],#app button[data-act="cat-edit"],#app .fgap .fgap-x{min-height:40px}#app .row[data-act="cat-edit"]{min-height:44px!important}#app .rec-act .btn.sm{min-width:44px}
+.emr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:6px;margin-top:8px}.emg{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px}.emr button,.emg button{height:44px;border-radius:12px;background:var(--surface2);border:1.5px solid transparent;font-size:24px;line-height:1;padding:0}.emr button.on,.emg button.on{border-color:var(--accent);background:var(--accent-soft)}.emr .all{font-size:14px;font-weight:600;color:var(--accent);padding:0 10px;white-space:nowrap}.modal-box .emh{margin:14px 0 6px}.emx{position:sticky;bottom:calc(-20px - env(safe-area-inset-bottom,0px));margin-bottom:-12px;padding:8px 0 calc(12px + env(safe-area-inset-bottom,0px));background:var(--surface)}
 </style>
 
 <div id="app"></div>

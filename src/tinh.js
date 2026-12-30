@@ -1,6 +1,6 @@
 /* SỔ TIỀN: phần tính toán. Không đụng màn hình, không tạo HTML, không gọi hàm giao diện (bài thử tests/dot6.js bắt lỗi này).
    Dùng chung phạm vi với src/giao-dien.js sau khi ghep.js ghép vào index.html; chạy riêng được trong Node (tests/tinh-node.js). */
-var APP_VERSION='2.49.1';
+var APP_VERSION='2.50.0';
 
 /* ---------- Tiện ích ---------- */
 var pad=function(n){return String(n).padStart(2,'0');};
@@ -819,6 +819,33 @@ function entryTop(m){var td=todayStr(),lo=addDays(td,-90),n={},pin={};livePins()
  grpTx(liveTx()).forEach(function(t){if(t.type!=='expense'||t.linkedId||!t.categoryId||t.date<lo||t.date>=td)return;var c=catById(t.categoryId);if(c&&!c.v2&&c.mapTo)c=catById(c.mapTo)||c;if(!c||!c.parentId||pin[c.id]||!catLive(c.id))return;n[c.id]=(n[c.id]||0)+1;});
  var o={};S.categories.forEach(function(c,i){o[c.id]=i;});
  return Object.keys(n).sort(function(a,b){return n[b]-n[a]||o[a]-o[b];}).slice(0,m).sort(function(a,b){return o[a]-o[b];}).map(function(id){return {id:'auto:'+id,icon:catIcon(id),categoryId:id};});}
+/* 2.50: emoji có sẵn để chạm chọn cho hạng mục, nút ghi nhanh. Mỗi dòng: emoji, các từ khóa có dấu (cách nhau dấu phẩy) để gợi ý theo tên */
+var EMOJIS=[
+ ['Ăn uống',[['🍜','ăn uống,ăn ngoài,phở,bún,mì,ăn sáng'],['🍚','cơm,ăn uống,ăn tối'],['🍱','ăn trưa,cơm hộp,ăn uống thông thường'],['🛒','đi chợ,siêu thị,tạp hóa'],['🧺','đi chợ'],['🥬','rau,đi chợ,thực phẩm'],['🥩','thịt,thực phẩm'],['🐟','hải sản,mua cá'],['🍎','trái cây,hoa quả'],['🍞','bánh mì,ăn sáng'],['🍰','bánh,bánh ngọt,sinh nhật'],['🍕','pizza,đồ ăn nhanh'],['🍲','lẩu,ăn tối'],['☕','cà phê,cafe'],['🧋','trà sữa,ăn vặt,đồ uống'],['🍦','kem,ăn vặt'],['🍺','bia,nhậu'],['🍻','nhậu,ăn chơi nhóm,bia,tiếp khách'],['🍷','rượu,tiếp khách']]],
+ ['Nhà ở',[['🏠','nhà,nhà ở,tiền nhà,thuê nhà'],['🏢','chung cư,phí quản lý,văn phòng'],['💡','điện,tiền điện'],['💧','nước,tiền nước'],['📶','internet,wifi,mạng'],['🔥','gas,ga'],['🔧','sửa chữa,sửa nhà,bảo dưỡng'],['🛋️','đồ gia dụng,nội thất,nâng cấp nhà'],['🧹','dọn nhà,vệ sinh,người giúp việc'],['🧴','đồ dùng,mỹ phẩm'],['🪴','cây cảnh,cây'],['🔑','thuê nhà,đặt cọc']]],
+ ['Đi lại',[['🚗','ô tô,đi lại,xe'],['🛵','xe máy,giao hàng,ship'],['⛽','xăng,xăng xe'],['🅿️','gửi xe,đỗ xe'],['🚕','taxi,xe công nghệ,grab'],['🚌','xe buýt,xe khách'],['🚆','tàu,tàu hỏa'],['🚲','xe đạp'],['🧰','bảo dưỡng,sửa xe,sửa chữa'],['🛣️','cầu đường,phí đường bộ']]],
+ ['Con cái, gia đình',[['👶','con,con cái,em bé'],['🧒','con,con cái'],['🍼','sữa,bỉm,tã'],['🧸','đồ chơi'],['🎠','vui chơi,khu vui chơi'],['🎒','học phí,đi học'],['🏫','học phí,trường'],['🎨','năng khiếu,học vẽ'],['👨‍👩‍👧','gia đình'],['👩','vợ'],['👨','chồng'],['👵','bố mẹ,ông bà'],['🐶','thú cưng,chó'],['🐱','thú cưng,mèo']]],
+ ['Sức khỏe',[['💊','thuốc,sức khỏe'],['🏥','khám bệnh,khám chữa bệnh,bệnh viện'],['🩺','khám bệnh,khám chữa bệnh'],['🦷','răng,nha khoa'],['👓','kính,mắt'],['🛡️','bảo hiểm'],['🏋️','gym,thể thao,tập'],['⚽','bóng đá,thể thao'],['🏸','cầu lông,thể thao'],['🏊','bơi']]],
+ ['Mua sắm',[['🛍️','mua sắm,shopee,tiktok'],['👕','quần áo'],['👗','váy,quần áo'],['👟','giày,giày dép'],['👜','túi,túi xách'],['💄','mỹ phẩm,son'],['💇','cắt tóc,làm tóc'],['💅','chăm sóc cá nhân,làm móng'],['💍','trang sức,cưới'],['📱','điện thoại,đồ công nghệ,ứng dụng'],['💻','laptop,máy tính,đồ công nghệ'],['📦','giao hàng,ship,đơn hàng']]],
+ ['Giải trí, quà tặng',[['🎉','giải trí,ăn chơi nhóm,tiệc'],['🎮','game'],['🎬','phim,xem phim'],['🎵','nhạc'],['🎤','karaoke'],['📺','gói đăng ký giải trí,truyền hình,netflix'],['✈️','du lịch,máy bay'],['🏖️','du lịch,biển'],['🏨','khách sạn'],['📷','chụp ảnh,remini,capcut'],['🎁','quà,quà tặng,quan hệ'],['🎂','sinh nhật'],['🧧','lì xì,hiếu hỉ,tết'],['💐','hoa,hiếu hỉ,đám cưới'],['❤️','từ thiện,ủng hộ'],['🙏','công đức,lễ chùa,giỗ']]],
+ ['Công việc, tiền bạc',[['💼','công việc,lương'],['📚','sách,học tập,học thêm'],['🎓','khóa học,học bổng,học phí'],['🤖','gói ai,phần mềm'],['🖨️','in ấn,văn phòng phẩm'],['🤝','tiếp khách,đối tác'],['💵','lương,tiền mặt,phụ cấp'],['💰','thưởng,thu nhập,thu khác'],['💳','thẻ,phí phạt thẻ,hoàn tiền thẻ'],['🏦','ngân hàng,lãi vay,chi phí tài chính'],['🐷','tiết kiệm,lãi tiết kiệm'],['📈','đầu tư,chứng khoán'],['🪙','vàng'],['🧾','hóa đơn,thuế,phí'],['🔁','định kỳ,chuyển tiền'],['📌','khác,việc khác'],['❓','chưa phân loại']]]
+];
+/* Gợi ý n emoji theo các tên (tên đứng trước, chữ đứng trước trong tên được ưu tiên). Có dấu thì so có dấu (gà khác ga); tên gõ không dấu thì so không dấu */
+function emojiFor(names,n){
+ var sc={},all=[],hit=[];
+ EMOJIS.forEach(function(g){g[1].forEach(function(e){all.push(e[0]);sc[e[0]]=0;});});
+ names.forEach(function(nm,i){
+  var s=String(nm||'').normalize('NFC').toLowerCase(),plain=stripVN(s)===s.trim(),t=' '+s.replace(/[^a-z0-9\u00c0-\u1ef9]+/g,' ').trim()+' ';
+  if(t==='  ')return;
+  var m=[];EMOJIS.forEach(function(g){g[1].forEach(function(e){e[1].split(',').forEach(function(k){if(plain)k=stripVN(k);var j=t.indexOf(' '+k+' ');if(j>=0)m.push([e[0],j,j+k.length]);});});});
+  /* "điện" nằm trong "điện thoại", "tập" nằm trong "học tập" thì không tính */
+  m.forEach(function(x){if(m.some(function(y){return y[1]<=x[1]&&y[2]>=x[2]&&y[2]-y[1]>x[2]-x[1];}))return;sc[x[0]]=Math.max(sc[x[0]],(i?1:1000)*(100-Math.min(x[1],90)));});
+ });
+ hit=all.filter(function(x){return sc[x];}).sort(function(a,b){return sc[b]-sc[a]||all.indexOf(a)-all.indexOf(b);});
+ /* chưa đủ thì lấy thêm emoji cùng nhóm với cái khớp nhất, rồi tới mấy cái hay dùng */
+ var more=[];EMOJIS.forEach(function(g){var l=g[1].map(function(e){return e[0];});if(hit.length&&l.indexOf(hit[0])>=0)more=l;});
+ return hit.concat(more,['🍜','🛒','🏠','🚗','💊','🛍️','🎁']).filter(function(x,i,a){return a.indexOf(x)===i;}).slice(0,n);
+}
 /* 2.27: tên trên nút luôn lấy theo tên hạng mục hiện tại, đổi tên hạng mục thì nút đổi theo */
 function pinName(x){var c=catById(x.categoryId);return c?quickShort(c.name):x.label;}
 /* 2.10: ghim mục của trang Khác lên Tổng quan. Mỗi dòng: mã trang, biểu tượng, tên đầy đủ, tên ngắn */
