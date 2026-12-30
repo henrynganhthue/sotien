@@ -805,6 +805,7 @@ function quickAuto(){
  return list;
 }
 function catLive(id){var c=catById(id);if(!c||c.archived)return false;var p=c.parentId?catById(c.parentId):null;return !(p&&p.archived);}
+var QUICK_MAX=6; /* 2.49.1: số nút ghi nhanh tối đa (trước là 10) */
 function livePins(){return (S.settings.quick||[]).filter(function(x){return x.categoryId&&catLive(x.categoryId);});}
 /* Gợi ý để ghim: khoản hay ghi trong 60 ngày, thiếu dữ liệu thì thêm mục mặc định */
 function quickSuggest(){
@@ -813,11 +814,11 @@ function quickSuggest(){
  return l;
 }
 /* Hàng nút ghim trong màn ghi khoản chi mới */
-/* 2.37: hàng thứ hai: 3 hạng mục ghi nhiều nhất trong 90 ngày tới hết hôm qua, tính cả lịch sử nhập, bỏ mục đã ghim. Xếp theo thứ tự hạng mục để ô đỡ đổi chỗ */
-function entryTop(){var td=todayStr(),lo=addDays(td,-90),n={},pin={};livePins().forEach(function(x){pin[x.categoryId]=1;});
+/* 2.37: m hạng mục ghi nhiều nhất trong 90 ngày tới hết hôm qua, tính cả lịch sử nhập, bỏ mục đã ghim. Xếp theo thứ tự hạng mục để ô đỡ đổi chỗ */
+function entryTop(m){var td=todayStr(),lo=addDays(td,-90),n={},pin={};livePins().forEach(function(x){pin[x.categoryId]=1;});
  grpTx(liveTx()).forEach(function(t){if(t.type!=='expense'||t.linkedId||!t.categoryId||t.date<lo||t.date>=td)return;var c=catById(t.categoryId);if(c&&!c.v2&&c.mapTo)c=catById(c.mapTo)||c;if(!c||!c.parentId||pin[c.id]||!catLive(c.id))return;n[c.id]=(n[c.id]||0)+1;});
  var o={};S.categories.forEach(function(c,i){o[c.id]=i;});
- return Object.keys(n).sort(function(a,b){return n[b]-n[a]||o[a]-o[b];}).slice(0,3).sort(function(a,b){return o[a]-o[b];}).map(function(id){return {id:'auto:'+id,icon:catIcon(id),categoryId:id};});}
+ return Object.keys(n).sort(function(a,b){return n[b]-n[a]||o[a]-o[b];}).slice(0,m).sort(function(a,b){return o[a]-o[b];}).map(function(id){return {id:'auto:'+id,icon:catIcon(id),categoryId:id};});}
 /* 2.27: tên trên nút luôn lấy theo tên hạng mục hiện tại, đổi tên hạng mục thì nút đổi theo */
 function pinName(x){var c=catById(x.categoryId);return c?quickShort(c.name):x.label;}
 /* 2.10: ghim mục của trang Khác lên Tổng quan. Mỗi dòng: mã trang, biểu tượng, tên đầy đủ, tên ngắn */
