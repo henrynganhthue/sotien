@@ -1,5 +1,5 @@
 /* Sổ Tiền – service worker. Đổi CACHE mỗi lần ra bản mới. Trang chính lấy từ mạng trước để nhận bản mới; mạng chậm quá CHO mili giây, mất mạng hoặc trả về trang lạ thì mở bản đã lưu. */
-const CACHE = 'sotien-2.49.0', CHO = 3000, CHO_LAU = 20000;
+const CACHE = 'sotien-2.49.1', CHO = 3000, CHO_LAU = 20000;
 const FILES = ['./manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 const APP = './index.html';
 /* Số bản dạng 2.46.0 thành một số để so lớn nhỏ */

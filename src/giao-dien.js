@@ -453,6 +453,7 @@ function subGuide(){
   '<h3>5zy. Bản 2.47</h3><p>Màn <b>Chi khi nghỉ hưu</b> (mở từ Lương hưu hoặc Dự báo) cho chỉnh từng khoản từ lúc cả nhà đã nghỉ làm: bỏ hẳn, đổi số tiền, hoặc đổi mấy năm một lần. Ví dụ bỏ mua điện thoại, bớt du lịch. App tính lại số tiền chi mỗi tháng, tiền cần để dành và Dự báo. Các khoản đang khai không bị đổi, trước lúc nghỉ vẫn chi như cũ.</p>'+
   '<h3>5zz. Bản 2.48</h3><p>Trong màn <b>Chi khi nghỉ hưu</b>, chạm vào Thiết yếu hoặc Linh hoạt để chỉnh từng hạng mục bên trong, như ăn uống, xăng xe, cà phê: giữ, bỏ, hoặc nhập số khác. Mức ban đầu lấy ở Ngân sách, hạng mục chưa đặt mức thì lấy số thường chi. Vẫn nhập được một tổng cho cả nhóm.</p><p>Màn ghi giao dịch không còn nút Thiết yếu, Linh hoạt: nhóm luôn theo hạng mục nên thống kê không bị lệch. Thay vào đó là nút <b>Không thường xuyên</b>, tự sáng nếu hạng mục được đặt như vậy. Dự báo không coi khoản có dấu này là chi mỗi kỳ; muốn cộng số trung bình của chúng thì bật ở <b>Mức chi thật mỗi kỳ</b>. Khoản cũ từng đổi nhóm có danh sách để xem lại trong <b>Khác, Hạng mục</b>.</p>'+
   '<h3>5zz1. Bản 2.49</h3><p><b>Thu được nợ giữa kỳ</b>: ghi Thu nợ sau khi đã chia lương thì Trang chủ cho biết có thể nạp thêm bao nhiêu vào quỹ. Bấm Nạp quỹ để xem số chia sẵn cho từng quỹ, sửa được trước khi lưu. App tính như Chia lương: chừa đủ tiền chi tới ngày lương, trả vay, trả hết thẻ, rồi mới tới quỹ. Chưa đủ thì app ghi còn thiếu bao nhiêu và khuyên giữ lại. App không tự chuyển tiền. Khoản thu khác không phải thu nợ thì chưa được nhắc.</p>'+
+  '<h3>5zz2. Bản 2.49.1</h3><p><b>Nút ghi nhanh</b>: ghim tối đa 6 hạng mục, xếp hai hàng nên thấy hết, không phải kéo ngang. Ghim chưa đủ 6 thì các ô còn lại là mục hay dùng.</p>'+
   '<h3>5zu. Bản 2.42</h3><p><b>Sao lưu và khôi phục an toàn hơn</b>: file được kiểm tra hết trước khi thay dữ liệu, hỏng chỗ nào thì dữ liệu cũ vẫn còn nguyên, và khôi phục nhầm thì bấm Hoàn tác ở màn Xuất dữ liệu. Quá 30 ngày chưa sao lưu thì Trang chủ nhắc.</p><p><b>Khoản ghi ngày sau</b> chưa tính vào số dư, quỹ và tài sản hôm nay, tới ngày mới tính. Dự báo và kế hoạch trả thẻ vẫn trừ trước.</p><p><b>Đối chiếu</b> có ô đánh dấu thẻ đang dư tiền hoặc tài khoản đang âm. <b>Mạng yếu</b>: app chờ tối đa 3 giây rồi mở bản đã lưu.</p>'+
   '<h3>5zt. Bản 2.40</h3><p><b>Lịch chi tiêu</b>: nửa trên mỗi ô luôn là Linh hoạt, nửa dưới luôn là Thiết yếu, không chi thì ghi dấu –. Mỗi mục có thanh tiến độ: vạch xanh là mức nếu chi đều, bên phải ghi đang nhanh hơn hay chậm hơn và mỗi ngày còn lại nên chi bao nhiêu. Với Thiết yếu, khoản từ 15% mức của kỳ trở lên (như học phí) để riêng khi so nhanh chậm. Cột Tuần ghi đã chi bao nhiêu phần trăm mức cả kỳ; tuần này ghi số còn lại nên chi từ giờ tới hết tuần, tuần chưa tới ghi số tiền nên chi. Chạm vào ô tuần để xem chi tiết.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
@@ -1411,14 +1412,13 @@ function homeBudget(){
 /* bar: thanh tỷ lệ đã chi. 2.38: Thiết yếu có vạch hôm nay; dòng Trả nợ vay không hiện ở Trang chủ nữa, xem ở màn Ngân sách */
 function homeBudRow(k,label,val,bad,bar){return '<button class="kv'+(bar?' kvb':'')+'" data-act="drill" data-k="hb" data-v="'+k+'"><span>'+label+' <i class="go">›</i></span><b class="'+(bad?'exp':'')+'">'+val+'</b>'+(bar||'')+'</button>';
 }
-function entryPins(){if(E.type!=='expense'||E.id)return '';return pinRow(livePins(),'')+pinRow(entryTop(),' etop');}
-function pinRow(l,cls){if(!l.length)return '';return '<div class="epins'+cls+'">'+l.map(function(x){return '<button class="'+(E.categoryId===x.categoryId?'on':'')+'" data-act="e-pin" data-id="'+esc(x.id)+'"><i>'+esc(x.icon||'•')+'</i><span>'+esc(pinName(x))+'</span></button>';}).join('')+'</div>';}
+/* 2.49.1: 6 ô, mỗi hàng 3 ô, thấy hết không phải kéo ngang: mục đã ghim trước, còn trống thì điền mục hay dùng */
+function entryQuick(){var l=livePins().slice(0,QUICK_MAX);return l.concat(entryTop(QUICK_MAX-l.length));}
+function entryPins(){if(E.type!=='expense'||E.id)return '';var l=entryQuick();return l.length?'<div class="epins">'+l.map(function(x){return '<button class="'+(E.categoryId===x.categoryId?'on':'')+'" data-act="e-pin" data-id="'+esc(x.id)+'"><i>'+esc(x.icon||'•')+'</i><span>'+esc(pinName(x))+'</span></button>';}).join('')+'</div>':'';}
 /* Chữ dài thì giảm cỡ cho vừa một dòng, tới cỡ nhỏ nhất vẫn dài thì xuống hai dòng, không cắt bằng dấu ba chấm */
 function fitText(el,min){if(!el)return;el.style.fontSize='';el.classList.remove('two');var z=parseFloat(getComputedStyle(el).fontSize);while(el.scrollWidth>el.clientWidth&&z>min){z=Math.max(min,z-.5);el.style.fontSize=z+'px';}if(el.scrollWidth>el.clientWidth)el.classList.add('two');}
-function fitPins(row){if(!row)return;var l=$$('button',row).map(function(b){return {b:b,z:14.5,t:$('span',b)};});
- if(l.length>3){l.forEach(function(x){if(x.t.textContent.length>14)x.b.style.fontSize='12.5px';});return;} /* nhiều nút: kéo ngang như cũ */
- for(var g=0;g<40&&row.scrollWidth>row.clientWidth;g++){var m=l.filter(function(x){return x.z>12.5;}).sort(function(a,b){return b.t.offsetWidth-a.t.offsetWidth;})[0];if(!m)break;m.z-=.5;m.b.style.fontSize=m.z+'px';}
- if(row.scrollWidth>row.clientWidth){row.classList.add('two');l.forEach(function(x){if(x.t.textContent.length<=10)x.b.style.cssText+=';flex:0 0 auto;white-space:nowrap';});}}
+/* Tên dài: giảm cỡ chữ tới khi gọn trong hai dòng */
+function fitPins(row){if(!row)return;$$('button',row).forEach(function(b){var t=$('span',b),z=14;while(z>11&&(t.offsetHeight>z*1.15*2+2||t.scrollWidth>t.clientWidth)){z-=.5;b.style.fontSize=z+'px';}});}
 function homePinRow(){var l=homePins();if(!l.length)return '';return '<div class="hpins">'+l.map(function(x){return '<button data-act="more" data-sub="'+x[0]+'"><span>'+x[1]+'</span><small>'+x[3]+'</small></button>';}).join('')+'</div>';}
 function openPinPicker(){
  var sel=homePins().map(function(x){return x[0];});var el=document.createElement('div');el.className='modal pull';
@@ -1948,16 +1948,16 @@ function adjustForm(t){
 
 /* ---------- Nút ghi nhanh ---------- */
 function subQuick(){
- var q=S.settings.quick||[];var nLive=livePins().length;var used={};q.forEach(function(x){used[x.categoryId]=1;});var sug=quickSuggest().filter(function(x){return !used[x.categoryId];});
- return subHeader('Nút ghi nhanh')+'<p class="hint" style="margin-top:0">Các nút ghim hiện dưới ô số tiền khi ghi một khoản chi mới. Bấm nút là điền sẵn hạng mục (và số tiền, tài khoản nếu có đặt).</p><h2>Đã ghim ('+nLive+'/10)</h2><div class="card">'+(q.length?q.map(function(x){return '<button class="row" data-act="quick-edit" data-id="'+x.id+'"><span class="row-ic">'+esc(x.icon||'•')+'</span><span class="row-main"><span>'+esc(pinName(x))+'</span><small>'+esc(catPath(x.categoryId)||'(hạng mục đã xóa)')+(catById(x.categoryId)&&!catLive(x.categoryId)?' · hạng mục đã ẩn, không hiện khi ghi':'')+(x.amount?' · '+grp(x.amount):'')+(x.accountId?' · '+esc(accName(x.accountId)):'')+'</small></span><span class="chev">›</span></button>';}).join(''):'<p class="empty">Chưa có nút nào.</p>')+'</div>'+
-  '<button class="btn" data-act="quick-edit"'+(nLive>=10?' disabled':'')+'>+ Thêm nút ghim</button>'+(sug.length?'<h2>Gợi ý ghim</h2><div class="card">'+sug.slice(0,15).map(function(x){return '<div class="row"><span class="row-ic">'+esc(x.icon)+'</span><span class="row-main"><span>'+esc(catPath(x.categoryId))+'</span><small>'+(x.n?x.n+' lần trong 60 ngày':'hay dùng')+(x.accountId?' · '+esc(accName(x.accountId)):'')+(x.amount?' · '+grp(x.amount):'')+'</small></span><button class="btn sm" data-act="quick-pin" data-id="'+x.categoryId+'"'+(nLive>=10?' disabled':'')+'>Ghim</button></div>';}).join('')+'</div>':'');
+ var q=S.settings.quick||[];var nLive=livePins().length,over={};livePins().slice(QUICK_MAX).forEach(function(x){over[x.id]=1;});var used={};q.forEach(function(x){used[x.categoryId]=1;});var sug=quickSuggest().filter(function(x){return !used[x.categoryId];});
+ return subHeader('Nút ghi nhanh')+'<p class="hint" style="margin-top:0">Các nút ghim hiện dưới ô số tiền khi ghi một khoản chi mới, tối đa '+QUICK_MAX+' nút. Ghim chưa đủ thì app điền thêm mục hay dùng. Bấm nút là điền sẵn hạng mục (và số tiền, tài khoản nếu có đặt).</p><h2>Đã ghim ('+nLive+'/'+QUICK_MAX+')</h2><div class="card">'+(q.length?q.map(function(x){return '<button class="row" data-act="quick-edit" data-id="'+x.id+'"><span class="row-ic">'+esc(x.icon||'•')+'</span><span class="row-main"><span>'+esc(pinName(x))+'</span><small>'+esc(catPath(x.categoryId)||'(hạng mục đã xóa)')+(catById(x.categoryId)&&!catLive(x.categoryId)?' · hạng mục đã ẩn, không hiện khi ghi':'')+(over[x.id]?' · không hiện khi ghi vì quá '+QUICK_MAX+' nút':'')+(x.amount?' · '+grp(x.amount):'')+(x.accountId?' · '+esc(accName(x.accountId)):'')+'</small></span><span class="chev">›</span></button>';}).join(''):'<p class="empty">Chưa có nút nào.</p>')+'</div>'+(nLive>QUICK_MAX?'<p class="hint">Chỉ '+QUICK_MAX+' nút đầu hiện khi ghi. Muốn nút phía sau hiện lên thì xóa bớt nút phía trước.</p>':'')+
+  '<button class="btn" data-act="quick-edit"'+(nLive>=QUICK_MAX?' disabled':'')+'>+ Thêm nút ghim</button>'+(sug.length?'<h2>Gợi ý ghim</h2><div class="card">'+sug.slice(0,15).map(function(x){return '<div class="row"><span class="row-ic">'+esc(x.icon)+'</span><span class="row-main"><span>'+esc(catPath(x.categoryId))+'</span><small>'+(x.n?x.n+' lần trong 60 ngày':'hay dùng')+(x.accountId?' · '+esc(accName(x.accountId)):'')+(x.amount?' · '+grp(x.amount):'')+'</small></span><button class="btn sm" data-act="quick-pin" data-id="'+x.categoryId+'"'+(nLive>=QUICK_MAX?' disabled':'')+'>Ghim</button></div>';}).join('')+'</div>':'');
 }
 function quickForm(x){
  var isNew=!x;x=x||{icon:'',label:'',categoryId:'',amount:0,accountId:''};
  var cats=S.categories.filter(function(c){return c.kind==='expense'&&c.parentId&&catLive(c.id);});
  var opts=cats.map(function(c){return [c.id,catPath(c.id)];});if(!isNew&&x.categoryId&&catById(x.categoryId)&&!opts.some(function(o){return o[0]===x.categoryId;}))opts.unshift([x.categoryId,catPath(x.categoryId)+(catLive(x.categoryId)?'':' (đã ẩn)')]);
  openForm({title:isNew?'Thêm nút ghi nhanh':'Sửa nút',text:'Tên trên nút lấy theo tên hạng mục.',fields:[{key:'icon',label:'Biểu tượng (emoji)',value:x.icon},{key:'categoryId',label:'Hạng mục',type:'select',value:x.categoryId,options:opts},{key:'amount',label:'Số tiền mặc định (0 = để trống)',type:'money',value:x.amount},{key:'accountId',label:'Tài khoản mặc định',type:'select',value:x.accountId||'',options:[['','(tài khoản dùng gần nhất)']].concat(S.accounts.filter(function(a){return !a.archived&&a.type!=='loan'&&a.type!=='asset'&&a.type!=='receivable';}).map(function(a){return [a.id,a.name];}))}],
-  onSave:function(v){if(!v.categoryId)return toast('Chọn hạng mục',true),false;if((S.settings.quick||[]).some(function(y){return y.id!==x.id&&y.categoryId===v.categoryId;}))return toast('Hạng mục này đã có nút ghim',true),false;if((isNew||!catLive(x.categoryId))&&catLive(v.categoryId)&&livePins().length>=10)return toast('Đã đủ 10 nút ghim',true),false;var q=(S.settings.quick||[]).slice();var o={id:isNew?uid():x.id,label:quickShort((catById(v.categoryId)||{}).name),icon:v.icon,categoryId:v.categoryId,amount:v.amount,accountId:v.accountId||null};if(isNew)q.push(o);else q=q.map(function(y){return y.id===o.id?o:y;});return setSetting('quick',q).then(function(){toast('Đã lưu');render();});},
+  onSave:function(v){if(!v.categoryId)return toast('Chọn hạng mục',true),false;if((S.settings.quick||[]).some(function(y){return y.id!==x.id&&y.categoryId===v.categoryId;}))return toast('Hạng mục này đã có nút ghim',true),false;if((isNew||!catLive(x.categoryId))&&catLive(v.categoryId)&&livePins().length>=QUICK_MAX)return toast('Đã đủ '+QUICK_MAX+' nút ghim',true),false;var q=(S.settings.quick||[]).slice();var o={id:isNew?uid():x.id,label:quickShort((catById(v.categoryId)||{}).name),icon:v.icon,categoryId:v.categoryId,amount:v.amount,accountId:v.accountId||null};if(isNew)q.push(o);else q=q.map(function(y){return y.id===o.id?o:y;});return setSetting('quick',q).then(function(){toast('Đã lưu');render();});},
   onDelete:isNew?null:function(){var q=(S.settings.quick||[]).filter(function(y){return y.id!==x.id;});return setSetting('quick',q).then(function(){toast('Đã xóa');render();});}});
 }
 
@@ -2037,7 +2037,7 @@ function splitHtml(){
   '<div class="btnrow"><button class="btn sm" data-act="e-split-add">+ Thêm người</button><button class="btn sm" data-act="e-split-even">Chia đều '+(E.split.length+1)+' người</button></div><p class="hint">Phần của từng người ghi thành khoản Cho vay theo tên, theo dõi ở Vay nợ theo người.</p>';
 }
 function renderEntry(){
- var pn0=$('#entry .epins');var pinX=pn0?pn0.scrollLeft:0;
+ 
  var el=$('#entry');if(!el){el=document.createElement('div');el.id='entry';el.className='overlay';$('#layers').appendChild(el);}
  var isDebt=!!DEBT[E.type];
  if(E.type==='adjust'){closeEntry();return;}
@@ -2071,7 +2071,7 @@ function renderEntry(){
   '<div class="amt-wrap"><input id="e-amt" class="money" readonly inputmode="none" placeholder="0" aria-label="Số tiền" value="'+(E.amount?grp(E.amount):'')+'"><span class="amt-unit">đ</span></div>'+entryPins()+sub+
   '<div class="card">'+rows+'</div>'+'<div id="e-split">'+splitHtml()+'</div>'+linked+
   (E.id?'<button class="btn danger" data-act="e-delete">Xóa giao dịch</button>':'')+'</div>'+kpHtml();
- var pn=$('.epins',el);$$('.epins',el).forEach(fitPins);if(pn&&pinX)pn.scrollLeft=pinX;fitText($('.ecat .nm',el),13);
+ fitPins($('.epins',el));fitText($('.ecat .nm',el),13);
  kpShow(KP&&$(KP,el)?KP:'');
  if(isDebt)peopleRefresh();
 }
@@ -3437,7 +3437,7 @@ var ACT2={
  'hist-cat-pick':function(){var h=UI.hist;var it=function(c){return {v:c.id,icon:c.icon||'•',label:c.name,on:h.cat===c.id};};
   var par=function(k,ar){return S.categories.filter(function(c){return c.kind===k&&!c.parentId&&!!c.archived===!!ar;}).map(it);};var arc=par('expense',1).concat(par('income',1));
   pickList('Lọc theo hạng mục',[{items:[{v:'',icon:'∗',label:'Tất cả hạng mục',on:!h.cat},{v:'none',icon:'∅',label:'Không có hạng mục',sub:'Khoản thu, chi chưa gắn hạng mục',on:h.cat==='none'}]},{h:'Chi',items:par('expense')},{h:'Thu',items:par('income')}].concat(arc.length?[{h:'Hạng mục đã ẩn',items:arc}]:[]),function(v){UI.hist.cat=v||null;render();});},
- 'quick-pin':function(el){var cid=el.getAttribute('data-id');var x=quickSuggest().filter(function(q){return q.categoryId===cid;})[0];if(!x)return;var l=(S.settings.quick||[]).slice();if(l.some(function(q){return q.categoryId===cid;}))return;if(livePins().length>=10)return toast('Đã đủ 10 nút ghim',true);l.push({id:uid(),icon:x.icon,label:x.n?quickShort(x.label):x.label,categoryId:cid,amount:x.amount||0,accountId:x.accountId||null});setSetting('quick',l).then(function(){toast('Đã ghim '+(x.n?quickShort(x.label):x.label));render();});},
+ 'quick-pin':function(el){var cid=el.getAttribute('data-id');var x=quickSuggest().filter(function(q){return q.categoryId===cid;})[0];if(!x)return;var l=(S.settings.quick||[]).slice();if(l.some(function(q){return q.categoryId===cid;}))return;if(livePins().length>=QUICK_MAX)return toast('Đã đủ '+QUICK_MAX+' nút ghim',true);l.push({id:uid(),icon:x.icon,label:x.n?quickShort(x.label):x.label,categoryId:cid,amount:x.amount||0,accountId:x.accountId||null});setSetting('quick',l).then(function(){toast('Đã ghim '+(x.n?quickShort(x.label):x.label));render();});},
  'quick-edit':function(el){var id=el.getAttribute('data-id');quickForm(id?(S.settings.quick||[]).filter(function(x){return x.id===id;})[0]:null);},
  'budget-edit':function(){budgetForm();},
  'bud-tog':function(el){UI.budOpen=UI.budOpen||{};var k=el.getAttribute('data-k');UI.budOpen[k]=!UI.budOpen[k];render();},
@@ -3488,7 +3488,7 @@ var ACT2={
  'e-who':function(el){syncEntryFromDOM();E.forWho=el.getAttribute('data-v');renderEntry();},
  'e-fund':function(){syncEntryFromDOM();openFundPicker(function(id){E.fundId=id;E.fundAuto=0;E.fundPicked=1;renderEntry();});},
  'tx-sort':function(el){SORT[el.getAttribute('data-ctx')]=el.getAttribute('data-v');if($('#drill'))drillRefresh();else render();},
- 'e-pin':function(el){var x=livePins().concat(entryTop()).filter(function(q){return q.id===el.getAttribute('data-id');})[0];if(!x||!E)return;syncEntryFromDOM();
+ 'e-pin':function(el){var x=entryQuick().filter(function(q){return q.id===el.getAttribute('data-id');})[0];if(!x||!E)return;syncEntryFromDOM();
   E.categoryId=x.categoryId;E.forWho=catAttr(catById(x.categoryId)).forWho;E.need=null;E.freq=null;
   if(!E.amount||E.amount===E.pinAmt){E.amount=x.amount||0;E.pinAmt=E.amount;} /* số tiền anh đã gõ thì giữ nguyên */
   if(!E.accPicked){var a=x.accountId?accById(x.accountId):null;E.accountId=a&&!a.archived?a.id:E.accDef;} /* tài khoản anh đã tự chọn thì giữ nguyên */
@@ -3544,7 +3544,7 @@ function viewMore(){
   item('recurring','🗓️','Khoản định kỳ',(function(){var n=recList().length;var d=recDue().length;return (n?n+' khoản':'Học phí, gói đăng ký, điện nước')+(d?' · '+d+' sắp đến hạn':'');})())+
   item('events','🏷️','Sự kiện',(function(){var n=evList().length,a=evAuto();return (n?n+' sự kiện':'Xem chi tiêu theo chuyến đi, dịp lễ')+(a?' · đang tự gắn '+esc(a.name):'');})())+
   item('categories','🗂️','Hạng mục',S.categories.filter(function(c){return !c.archived;}).length+' hạng mục'+(needOld().length?' · '+needOld().length+' khoản nên xem lại nhóm':''))+
-  item('quick','⚡','Nút ghi nhanh',livePins().length+' nút ghim trong màn ghi giao dịch')+
+  item('quick','⚡','Nút ghi nhanh',Math.min(livePins().length,QUICK_MAX)+' nút ghim trong màn ghi giao dịch')+
   '</div><h2>Dữ liệu và ứng dụng</h2><div class="card menu">'+
   item('sync','☁️','Đồng bộ Google Sheets',inArt()?'Chỉ hoạt động ở bản cài trên iPhone':(S.settings.scriptUrl?(last?'Lần cuối '+pad(last.getDate())+'/'+pad(last.getMonth()+1)+' '+pad(last.getHours())+':'+pad(last.getMinutes()):'Chưa đồng bộ lần nào'):'Chưa cấu hình'),pend&&S.settings.scriptUrl&&!inArt()?pend+' chờ':'')+
   item('export','📤','Xuất dữ liệu, sao lưu','Excel, CSV, JSON')+
