@@ -1,6 +1,6 @@
 /* SỔ TIỀN: phần tính toán. Không đụng màn hình, không tạo HTML, không gọi hàm giao diện (bài thử tests/dot6.js bắt lỗi này).
    Dùng chung phạm vi với src/giao-dien.js sau khi ghep.js ghép vào index.html; chạy riêng được trong Node (tests/tinh-node.js). */
-var APP_VERSION='2.49.0';
+var APP_VERSION='2.49.1';
 
 /* ---------- Tiện ích ---------- */
 var pad=function(n){return String(n).padStart(2,'0');};

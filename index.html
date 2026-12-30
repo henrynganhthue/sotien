@@ -404,7 +404,7 @@ button.hcard:active{opacity:1;transform:scale(.985)}
 /* ===== src/tinh.js ===== */
 /* SỔ TIỀN: phần tính toán. Không đụng màn hình, không tạo HTML, không gọi hàm giao diện (bài thử tests/dot6.js bắt lỗi này).
    Dùng chung phạm vi với src/giao-dien.js sau khi ghep.js ghép vào index.html; chạy riêng được trong Node (tests/tinh-node.js). */
-var APP_VERSION='2.49.0';
+var APP_VERSION='2.49.1';
 
 /* ---------- Tiện ích ---------- */
 var pad=function(n){return String(n).padStart(2,'0');};
@@ -3436,6 +3436,7 @@ function subGuide(){
   '<h3>5zy. Bản 2.47</h3><p>Màn <b>Chi khi nghỉ hưu</b> (mở từ Lương hưu hoặc Dự báo) cho chỉnh từng khoản từ lúc cả nhà đã nghỉ làm: bỏ hẳn, đổi số tiền, hoặc đổi mấy năm một lần. Ví dụ bỏ mua điện thoại, bớt du lịch. App tính lại số tiền chi mỗi tháng, tiền cần để dành và Dự báo. Các khoản đang khai không bị đổi, trước lúc nghỉ vẫn chi như cũ.</p>'+
   '<h3>5zz. Bản 2.48</h3><p>Trong màn <b>Chi khi nghỉ hưu</b>, chạm vào Thiết yếu hoặc Linh hoạt để chỉnh từng hạng mục bên trong, như ăn uống, xăng xe, cà phê: giữ, bỏ, hoặc nhập số khác. Mức ban đầu lấy ở Ngân sách, hạng mục chưa đặt mức thì lấy số thường chi. Vẫn nhập được một tổng cho cả nhóm.</p><p>Màn ghi giao dịch không còn nút Thiết yếu, Linh hoạt: nhóm luôn theo hạng mục nên thống kê không bị lệch. Thay vào đó là nút <b>Không thường xuyên</b>, tự sáng nếu hạng mục được đặt như vậy. Dự báo không coi khoản có dấu này là chi mỗi kỳ; muốn cộng số trung bình của chúng thì bật ở <b>Mức chi thật mỗi kỳ</b>. Khoản cũ từng đổi nhóm có danh sách để xem lại trong <b>Khác, Hạng mục</b>.</p>'+
   '<h3>5zz1. Bản 2.49</h3><p><b>Thu được nợ giữa kỳ</b>: ghi Thu nợ sau khi đã chia lương thì Trang chủ cho biết có thể nạp thêm bao nhiêu vào quỹ. Bấm Nạp quỹ để xem số chia sẵn cho từng quỹ, sửa được trước khi lưu. App tính như Chia lương: chừa đủ tiền chi tới ngày lương, trả vay, trả hết thẻ, rồi mới tới quỹ. Chưa đủ thì app ghi còn thiếu bao nhiêu và khuyên giữ lại. App không tự chuyển tiền. Khoản thu khác không phải thu nợ thì chưa được nhắc.</p>'+
+  '<h3>5zz2. Bản 2.49.1</h3><p><b>Nút ghi nhanh</b>: các hạng mục đã ghim không vừa hàng đầu thì hiện tiếp ở hàng thứ hai, đứng trước các mục hay dùng. Nhiều nút quá thì kéo ngang từng hàng để xem thêm.</p>'+
   '<h3>5zu. Bản 2.42</h3><p><b>Sao lưu và khôi phục an toàn hơn</b>: file được kiểm tra hết trước khi thay dữ liệu, hỏng chỗ nào thì dữ liệu cũ vẫn còn nguyên, và khôi phục nhầm thì bấm Hoàn tác ở màn Xuất dữ liệu. Quá 30 ngày chưa sao lưu thì Trang chủ nhắc.</p><p><b>Khoản ghi ngày sau</b> chưa tính vào số dư, quỹ và tài sản hôm nay, tới ngày mới tính. Dự báo và kế hoạch trả thẻ vẫn trừ trước.</p><p><b>Đối chiếu</b> có ô đánh dấu thẻ đang dư tiền hoặc tài khoản đang âm. <b>Mạng yếu</b>: app chờ tối đa 3 giây rồi mở bản đã lưu.</p>'+
   '<h3>5zt. Bản 2.40</h3><p><b>Lịch chi tiêu</b>: nửa trên mỗi ô luôn là Linh hoạt, nửa dưới luôn là Thiết yếu, không chi thì ghi dấu –. Mỗi mục có thanh tiến độ: vạch xanh là mức nếu chi đều, bên phải ghi đang nhanh hơn hay chậm hơn và mỗi ngày còn lại nên chi bao nhiêu. Với Thiết yếu, khoản từ 15% mức của kỳ trở lên (như học phí) để riêng khi so nhanh chậm. Cột Tuần ghi đã chi bao nhiêu phần trăm mức cả kỳ; tuần này ghi số còn lại nên chi từ giờ tới hết tuần, tuần chưa tới ghi số tiền nên chi. Chạm vào ô tuần để xem chi tiết.</p>'+
   '<h3>6. Sao lưu</h3><p>Dữ liệu chỉ nằm trên điện thoại. Mỗi tuần nên tạo bản sao lưu (.json) ở mục Xuất dữ liệu, hoặc bật tự đồng bộ Google Sheets.</p>'+
@@ -4402,6 +4403,14 @@ function fitPins(row){if(!row)return;var l=$$('button',row).map(function(b){retu
  if(l.length>3){l.forEach(function(x){if(x.t.textContent.length>14)x.b.style.fontSize='12.5px';});return;} /* nhiều nút: kéo ngang như cũ */
  for(var g=0;g<40&&row.scrollWidth>row.clientWidth;g++){var m=l.filter(function(x){return x.z>12.5;}).sort(function(a,b){return b.t.offsetWidth-a.t.offsetWidth;})[0];if(!m)break;m.z-=.5;m.b.style.fontSize=m.z+'px';}
  if(row.scrollWidth>row.clientWidth){row.classList.add('two');l.forEach(function(x){if(x.t.textContent.length<=10)x.b.style.cssText+=';flex:0 0 auto;white-space:nowrap';});}}
+/* 2.49.1: nút ghim không vừa một hàng thì phần còn lại xuống hàng thứ hai, đứng trước các mục hay dùng. Nhiều hơn hai hàng thì chia đều hai hàng, kéo ngang để xem tiếp */
+function splitPins(el){
+ var a=$('.epins:not(.etop)',el);if(!a||a.children.length<=3||a.scrollWidth<=a.clientWidth)return;
+ var l=[].slice.call(a.children),x0=l[0].offsetLeft,end=function(b){return b.offsetLeft+b.offsetWidth-x0;},half=end(l[l.length-1])/2;
+ var k=l.filter(function(b){return end(b)<=a.clientWidth||end(b)<=half;}).length||1;
+ var b=$('.epins.etop',el);if(!b){b=document.createElement('div');b.className='epins etop';a.after(b);}
+ var first=b.firstChild;l.slice(k).forEach(function(x){b.insertBefore(x,first);});
+}
 function homePinRow(){var l=homePins();if(!l.length)return '';return '<div class="hpins">'+l.map(function(x){return '<button data-act="more" data-sub="'+x[0]+'"><span>'+x[1]+'</span><small>'+x[3]+'</small></button>';}).join('')+'</div>';}
 function openPinPicker(){
  var sel=homePins().map(function(x){return x[0];});var el=document.createElement('div');el.className='modal pull';
@@ -4932,7 +4941,7 @@ function adjustForm(t){
 /* ---------- Nút ghi nhanh ---------- */
 function subQuick(){
  var q=S.settings.quick||[];var nLive=livePins().length;var used={};q.forEach(function(x){used[x.categoryId]=1;});var sug=quickSuggest().filter(function(x){return !used[x.categoryId];});
- return subHeader('Nút ghi nhanh')+'<p class="hint" style="margin-top:0">Các nút ghim hiện dưới ô số tiền khi ghi một khoản chi mới. Bấm nút là điền sẵn hạng mục (và số tiền, tài khoản nếu có đặt).</p><h2>Đã ghim ('+nLive+'/10)</h2><div class="card">'+(q.length?q.map(function(x){return '<button class="row" data-act="quick-edit" data-id="'+x.id+'"><span class="row-ic">'+esc(x.icon||'•')+'</span><span class="row-main"><span>'+esc(pinName(x))+'</span><small>'+esc(catPath(x.categoryId)||'(hạng mục đã xóa)')+(catById(x.categoryId)&&!catLive(x.categoryId)?' · hạng mục đã ẩn, không hiện khi ghi':'')+(x.amount?' · '+grp(x.amount):'')+(x.accountId?' · '+esc(accName(x.accountId)):'')+'</small></span><span class="chev">›</span></button>';}).join(''):'<p class="empty">Chưa có nút nào.</p>')+'</div>'+
+ return subHeader('Nút ghi nhanh')+'<p class="hint" style="margin-top:0">Các nút ghim hiện dưới ô số tiền khi ghi một khoản chi mới, không vừa một hàng thì xuống hàng thứ hai. Bấm nút là điền sẵn hạng mục (và số tiền, tài khoản nếu có đặt).</p><h2>Đã ghim ('+nLive+'/10)</h2><div class="card">'+(q.length?q.map(function(x){return '<button class="row" data-act="quick-edit" data-id="'+x.id+'"><span class="row-ic">'+esc(x.icon||'•')+'</span><span class="row-main"><span>'+esc(pinName(x))+'</span><small>'+esc(catPath(x.categoryId)||'(hạng mục đã xóa)')+(catById(x.categoryId)&&!catLive(x.categoryId)?' · hạng mục đã ẩn, không hiện khi ghi':'')+(x.amount?' · '+grp(x.amount):'')+(x.accountId?' · '+esc(accName(x.accountId)):'')+'</small></span><span class="chev">›</span></button>';}).join(''):'<p class="empty">Chưa có nút nào.</p>')+'</div>'+
   '<button class="btn" data-act="quick-edit"'+(nLive>=10?' disabled':'')+'>+ Thêm nút ghim</button>'+(sug.length?'<h2>Gợi ý ghim</h2><div class="card">'+sug.slice(0,15).map(function(x){return '<div class="row"><span class="row-ic">'+esc(x.icon)+'</span><span class="row-main"><span>'+esc(catPath(x.categoryId))+'</span><small>'+(x.n?x.n+' lần trong 60 ngày':'hay dùng')+(x.accountId?' · '+esc(accName(x.accountId)):'')+(x.amount?' · '+grp(x.amount):'')+'</small></span><button class="btn sm" data-act="quick-pin" data-id="'+x.categoryId+'"'+(nLive>=10?' disabled':'')+'>Ghim</button></div>';}).join('')+'</div>':'');
 }
 function quickForm(x){
@@ -5020,7 +5029,7 @@ function splitHtml(){
   '<div class="btnrow"><button class="btn sm" data-act="e-split-add">+ Thêm người</button><button class="btn sm" data-act="e-split-even">Chia đều '+(E.split.length+1)+' người</button></div><p class="hint">Phần của từng người ghi thành khoản Cho vay theo tên, theo dõi ở Vay nợ theo người.</p>';
 }
 function renderEntry(){
- var pn0=$('#entry .epins');var pinX=pn0?pn0.scrollLeft:0;
+ var pinX=$$('#entry .epins').map(function(x){return x.scrollLeft;});
  var el=$('#entry');if(!el){el=document.createElement('div');el.id='entry';el.className='overlay';$('#layers').appendChild(el);}
  var isDebt=!!DEBT[E.type];
  if(E.type==='adjust'){closeEntry();return;}
@@ -5054,7 +5063,7 @@ function renderEntry(){
   '<div class="amt-wrap"><input id="e-amt" class="money" readonly inputmode="none" placeholder="0" aria-label="Số tiền" value="'+(E.amount?grp(E.amount):'')+'"><span class="amt-unit">đ</span></div>'+entryPins()+sub+
   '<div class="card">'+rows+'</div>'+'<div id="e-split">'+splitHtml()+'</div>'+linked+
   (E.id?'<button class="btn danger" data-act="e-delete">Xóa giao dịch</button>':'')+'</div>'+kpHtml();
- var pn=$('.epins',el);$$('.epins',el).forEach(fitPins);if(pn&&pinX)pn.scrollLeft=pinX;fitText($('.ecat .nm',el),13);
+ fitPins($('.epins:not(.etop)',el));splitPins(el);fitPins($('.epins.etop',el));$$('.epins',el).forEach(function(x,i){x.scrollLeft=pinX[i]||0;});fitText($('.ecat .nm',el),13);
  kpShow(KP&&$(KP,el)?KP:'');
  if(isDebt)peopleRefresh();
 }
